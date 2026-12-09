@@ -1,0 +1,146 @@
+.stats-strip {
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+.stats-inner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: 22px;
+}
+.stats-inner > a {
+  padding-left: clamp(14px, 3vw, 52px);
+  border-left: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.stats-inner > a:first-child {
+  border: 0;
+  padding-left: 0;
+}
+.stat-symbol {
+  color: var(--action);
+  background: #eef5f1;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+}
+.stats-inner strong,
+.stats-inner small {
+  display: block;
+}
+.stats-inner strong {
+  font-size: 27px;
+  font-weight: 630;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+}
+.stats-inner small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.bulletin {
+  padding-block: 48px;
+}
+.landing h2 {
+  font-size: clamp(26px, 2.5vw, 36px);
+  letter-spacing: -0.052em;
+  margin: 8px 0 0;
+  font-weight: 610;
+}
+.bulletin .section-head {
+  align-items: end;
+  margin-bottom: 24px;
+}
+.bulletin-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 22px;
+}
+.public-panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 20px;
+}
+.panel-head h3 {
+  gap: 9px;
+  font-size: 16px;
+}
+.panel-head svg {
+  color: var(--action);
+}
+.news-row {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.news-row:last-child {
+  border-bottom: 0;
+}
+.news-row div {
+  display: grid;
+  gap: 3px;
+}
+.news-row small {
+  color: var(--action);
+  font-size: 11px;
+  font-weight: 610;
+}
+.news-row b {
+  font-weight: 500;
+  padding: 0 4px;
+}
+.news-row strong {
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.news-row span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.news-row > svg {
+  color: var(--subtle);
+}
+.topic {
+  display: block;
+  margin: 15px 20px;
+}
+.topic > span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 560;
+}
+.topic > i {
+  height: 5px;
+  background: var(--neutral-bg);
+  display: block;
+  border-radius: 3px;
+  margin-top: 6px;
+}
+.topic b {
+  display: block;
+  background: var(--teal);
+  height: 100%;
+  border-radius: 3px;
+}
+.topic-panel > .text-link {
+  margin: 4px 20px 18px;
+  font-size: 12px;
+}

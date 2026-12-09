@@ -1,0 +1,114 @@
+.pillars-section {
+  background: var(--cream);
+  padding-block: 48px;
+  border-block: 1px solid var(--line);
+}
+.pillars,
+.editor-links {
+  display: grid;
+  gap: 24px;
+}
+.pillars {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 28px;
+}
+.pillars a {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.pillars svg,
+.editor-links svg {
+  color: var(--action);
+}
+.pillars small,
+.editor-links small {
+  display: block;
+  color: var(--subtle);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 16px 0 6px;
+}
+.pillars p,
+.faq p,
+.public-footer p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 12px;
+}
+.editor-links {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.editor-links a {
+  position: relative;
+  border-left: 2px solid var(--teal);
+  background: var(--canvas);
+  padding: 20px;
+  border-radius: 0 8px 8px 0;
+}
+.editor-links a > svg:last-child {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+.editor-links strong {
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+}
+.faq {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 36px;
+  padding: 20px 0 56px;
+}
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 12px;
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq details p {
+  padding-bottom: 8px;
+}
+.faq details[open] summary svg {
+  transform: rotate(180deg);
+}
+.public-footer {
+  border-top: 1px solid var(--line);
+  background: var(--cream);
+  padding: 28px 0;
+}
+.public-footer > .landing-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.public-footer .brand {
+  font-size: 19px;
+}
+.public-footer .brand img {
+  width: 30px;
+  height: 30px;
+}
+.public-footer p {
+  font-size: 12px;
+}
+.public-footer > .landing-wrap > div:last-child {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  font-size: 12px;
+}
+.public-footer small {
+  color: var(--muted);
+  font-size: 10px;
+}

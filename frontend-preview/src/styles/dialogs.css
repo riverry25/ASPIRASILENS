@@ -1,0 +1,101 @@
+.backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  background: rgba(16, 31, 48, 0.5);
+  animation: fade 0.15s ease-out;
+}
+.overlay {
+  position: fixed;
+  z-index: 81;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100vw - 32px));
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 20px 70px #101f3033;
+  animation: fade 0.18s ease-out;
+}
+.overlay h2 {
+  font-size: 21px;
+}
+.overlay-head {
+  margin-bottom: 13px;
+}
+.drawer {
+  left: 0;
+  top: 0;
+  transform: none;
+  width: min(310px, 90vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+.mobile-side .side-nav {
+  margin-top: 16px;
+}
+.directory {
+  display: grid;
+  margin-top: 10px;
+}
+.directory > a,
+.directory > button {
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.directory small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.directory > a:hover,
+.directory > button:hover {
+  color: var(--action);
+}
+.toast-region {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  max-width: 90vw;
+}
+.toast {
+  background: var(--navy);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  box-shadow: 0 4px 16px #101f3022;
+}
+.skip {
+  position: fixed;
+  left: 10px;
+  top: -160px;
+  z-index: 110;
+  background: var(--navy);
+  color: white;
+  border-radius: 6px;
+  padding: 12px;
+}
+.skip:focus {
+  top: 10px;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

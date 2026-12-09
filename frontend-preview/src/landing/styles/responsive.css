@@ -1,0 +1,203 @@
+@media (max-width: 1100px) {
+  .landing-wrap {
+    width: calc(100% - 64px);
+  }
+  .hero-grid {
+    gap: 28px;
+  }
+  .hero-foot > span:last-child {
+    display: none;
+  }
+  .public-head nav {
+    gap: 16px;
+  }
+  .hero-actions .btn {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .atlas-map {
+    height: 200px;
+  }
+}
+@media (max-width: 800px) {
+  .landing-wrap {
+    width: calc(100% - 40px);
+  }
+  .public-head nav {
+    display: none;
+  }
+  .public-head > .landing-wrap {
+    min-height: 64px;
+  }
+  .public-tools {
+    gap: 4px;
+  }
+  .hero-grid {
+    padding-block: 34px;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(38px, 5.7vw, 48px);
+  }
+  .hero-copy > p {
+    font-size: 14px;
+  }
+  .hero-actions {
+    gap: 6px;
+    margin: 14px 0;
+  }
+  .hero-actions .btn {
+    font-size: 12px;
+    padding-inline: 10px;
+    min-height: 40px;
+  }
+  .hero-kicker {
+    font-size: 9px;
+  }
+  .stats-inner > a {
+    gap: 9px;
+    padding-left: 12px;
+  }
+  .stat-symbol {
+    width: 32px;
+    height: 32px;
+  }
+  .stats-inner strong {
+    font-size: 22px;
+  }
+  .stats-inner small {
+    font-size: 11px;
+  }
+  .pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .landing-wrap {
+    width: calc(100% - 32px);
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-block: 30px 22px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(42px, 11.7vw, 64px);
+    margin: 14px 0;
+  }
+  .hero-copy > p {
+    max-width: 480px;
+  }
+  .hero-actions .btn {
+    min-height: 44px;
+  }
+  .hero-actions {
+    margin: 18px 0 12px;
+    gap: 8px;
+  }
+  .hero-foot .preview-pill {
+    font-size: 10px;
+  }
+  .atlas-map {
+    height: 180px;
+  }
+  .atlas-readout {
+    margin-bottom: 8px;
+  }
+  .public-head .brand {
+    font-size: 20px;
+  }
+  .public-head .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .public-head .public-tools {
+    gap: 2px;
+  }
+  .public-tools .enter {
+    padding-inline: 10px;
+    min-height: 44px;
+  }
+  .public-tools .public-controls {
+    width: 32px;
+  }
+  .stats-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 0;
+    gap: 13px;
+  }
+  .stats-inner > a:nth-child(3) {
+    border: 0;
+    padding-left: 0;
+  }
+  .bulletin,
+  .pillars-section {
+    padding-block: 30px;
+  }
+  .bulletin-grid,
+  .editor-links,
+  .faq {
+    grid-template-columns: 1fr;
+  }
+  .faq {
+    gap: 12px;
+  }
+  .public-footer > .landing-wrap {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .public-footer > .landing-wrap > div:last-child {
+    justify-items: start;
+  }
+  .atlas-top {
+    padding-top: 12px;
+  }
+  .atlas-bottom {
+    height: 46px;
+  }
+  .atlas-bottom button,
+  .map-arrows button {
+    min-height: 36px;
+  }
+  .atlas-bottom a {
+    min-height: 40px;
+  }
+  .pillars,
+  .editor-links {
+    gap: 16px;
+  }
+  .pillars h3 {
+    font-size: 16px;
+  }
+  .pillars p {
+    font-size: 13px;
+  }
+  .map-arrows {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .public-head > .landing-wrap {
+    gap: 4px;
+  }
+  .public-tools .enter {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .public-tools .mobile-toggle {
+    width: 36px;
+  }
+  .public-tools .public-controls {
+    width: 28px;
+  }
+  .public-head .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .public-head .brand img {
+    width: 30px;
+    height: 30px;
+  }
+}
