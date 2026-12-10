@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
-  Building2,
   CalendarDays,
   ChartNoAxesColumn,
   ClipboardCheck,
@@ -13,6 +12,8 @@ import {
   Search,
 } from 'lucide-react'
 import { usePreview } from '../state'
+import ProgramOverview from './ProgramOverview'
+import './research-v2.css'
 import { publicItems } from '../community/data'
 import { programs, filterPrograms, periodDates, type Program } from './catalog'
 
@@ -30,7 +31,13 @@ function Measures({ p }: { p: Program }) {
         </strong>
         <span>{pct(p)}%</span>
       </div>
-      <progress aria-label={'Capaian ' + p.title} value={p.realized} max={p.target} />
+      <div className="r-bullet">
+        <progress aria-label={'Capaian ' + p.title} value={p.realized} max={p.target} />
+        <i style={{ left: (p.previous / p.target) * 100 + '%' }} aria-hidden="true" />
+      </div>
+      <small>
+        Pemeriksaan antara · {p.previous} {p.unit}
+      </small>
     </div>
   )
 }
@@ -62,6 +69,7 @@ function ProgramDetail({ p, onBack }: { p: Program; onBack: () => void }) {
           {p.status}
         </div>
       </section>
+      <ProgramOverview list={[p]} />
       <div className="research-split">
         <section className="panel r-panel">
           <div className="r-kicker">
@@ -160,20 +168,14 @@ export default function Programs() {
     selected = programs.find((p) => p.id === params.get('id'))
   const [query, setQuery] = useState(''),
     [filters, setFilters] = useState({ region: '', category: '', period: '', status: '' })
+  const [sort, setSort] = useState('Register')
   if (selected) return <ProgramDetail p={selected} onBack={() => setParams({})} />
-  const shown = filterPrograms(query, filters)
+  const shown = filterPrograms(query, filters).sort((a, b) =>
+    sort === 'Nama A–Z' ? a.title.localeCompare(b.title, 'id') : sort === 'Capaian tertinggi' ? pct(b) - pct(a) : 0,
+  )
   return (
     <div className="research research-stack">
-      <section className="r-ledger">
-        <div className="r-emblem">
-          <Building2 />
-        </div>
-        <div>
-          <div className="r-kicker">Register simulasi</div>
-          <h2>Pemantauan program wilayah</h2>
-          <p>Cermati target, satuan capaian, dan dokumen pelaksanaan setiap program.</p>
-        </div>
-      </section>
+      <ProgramOverview list={shown} onRegion={(region) => setFilters({ ...filters, region })} />
       <section className="panel r-panel">
         <div className="r-filters">
           <label className="field r-wide">
@@ -201,7 +203,14 @@ export default function Programs() {
         </div>
         <div className="r-section">
           <h2>Daftar program</h2>
-          <small>{shown.length} program</small>
+          <label className="r-inline-select">
+            Urutkan
+            <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              {['Register', 'Nama A–Z', 'Capaian tertinggi'].map((o) => (
+                <option key={o}>{o}</option>
+              ))}
+            </select>
+          </label>
         </div>
         {shown.map((p) => (
           <article className="r-program" key={p.id}>

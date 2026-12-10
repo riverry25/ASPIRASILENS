@@ -1,12 +1,27 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { ArrowRight, ChevronRight, FileText, ListFilter, MapPin, Search, X } from 'lucide-react'
-import { formatDate, similarItems, type Aspiration } from './data'
+import {
+  ArrowRight,
+  ChevronRight,
+  CircleCheck,
+  CircleDashed,
+  Forward,
+  ListFilter,
+  MapPin,
+  MessageCircle,
+  ScanText,
+  Search,
+  ShieldCheck,
+  Wrench,
+  X
+} from 'lucide-react'
+import { AttachmentPreview, CategoryMark, HighlightedBody } from './RecordContext'
+import { formatDate, similarItems, statuses, type Aspiration } from './data'
 export function SelectField({
   label,
   value,
   options,
   change,
-  all = true,
+  all = true
 }: {
   label: string
   value: string
@@ -29,7 +44,7 @@ export function SelectField({
 export function SearchField({
   value,
   change,
-  label = 'Cari aspirasi',
+  label = 'Cari aspirasi'
 }: {
   value: string
   change: (v: string) => void
@@ -38,12 +53,7 @@ export function SearchField({
   return (
     <label className="cm-search">
       <Search size={17} />
-      <input
-        aria-label={label}
-        placeholder={label + '…'}
-        value={value}
-        onChange={(e) => change(e.target.value)}
-      />
+      <input aria-label={label} placeholder={label + '…'} value={value} onChange={(e) => change(e.target.value)} />
       {value && (
         <button type="button" aria-label="Hapus pencarian" onClick={() => change('')}>
           <X size={16} />
@@ -54,7 +64,7 @@ export function SearchField({
 }
 export function Empty({
   message = 'Tidak ada aspirasi untuk pilihan ini.',
-  children,
+  children
 }: {
   message?: string
   children?: ReactNode
@@ -68,15 +78,7 @@ export function Empty({
     </div>
   )
 }
-export function PanelTitle({
-  title,
-  note,
-  children,
-}: {
-  title: string
-  note?: string
-  children?: ReactNode
-}) {
+export function PanelTitle({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {
   return (
     <div className="cm-panel-title">
       <div>
@@ -88,6 +90,16 @@ export function PanelTitle({
   )
 }
 export function StatusTag({ value }: { value: string }) {
+  const icon = {
+    Diterima: CircleDashed,
+    Dianalisis: ScanText,
+    'Dalam peninjauan': ShieldCheck,
+    Diteruskan: Forward,
+    Ditanggapi: MessageCircle,
+    Ditindaklanjuti: Wrench,
+    Diselesaikan: CircleCheck
+  }
+  const Icon = icon[value as keyof typeof icon]
   return (
     <span
       className={
@@ -99,24 +111,41 @@ export function StatusTag({ value }: { value: string }) {
             : '')
       }
     >
-      {value}
+      {Icon && <Icon aria-hidden="true" size={13} />} {value}
     </span>
   )
 }
-export function Row({ item, onClick }: { item: Aspiration; onClick: () => void }) {
+export function Row({
+  item,
+  onClick,
+  selected = false,
+  expanded = false
+}: {
+  item: Aspiration
+  onClick: () => void
+  selected?: boolean
+  expanded?: boolean
+}) {
   return (
-    <button className="cm-record" onClick={onClick}>
+    <button className={'cm-record' + (selected ? ' cm-selected-record' : '')} onClick={onClick}>
       <span className="cm-file">
-        <FileText size={19} />
+        <CategoryMark category={item.category} />
       </span>
       <span className="cm-record-text">
         <span className="cm-meta">
           {item.category} <i /> {formatDate(item.date)}
         </span>
         <strong>{item.title}</strong>
+        {expanded && <span className="cm-record-blurb">{item.body}</span>}
         <span className="cm-location">
           <MapPin size={13} />
           {item.region} · {item.id}
+          {expanded && (
+            <>
+              {' '}
+              · {item.type} · {item.sentiment}
+            </>
+          )}
         </span>
       </span>
       <StatusTag value={item.status} />
@@ -124,15 +153,7 @@ export function Row({ item, onClick }: { item: Aspiration; onClick: () => void }
     </button>
   )
 }
-export function Drawer({
-  title,
-  onClose,
-  children,
-}: {
-  title: string
-  onClose: () => void
-  children: ReactNode
-}) {
+export function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
@@ -164,27 +185,35 @@ export function Drawer({
 }
 export function Timeline({ item }: { item: Aspiration }) {
   return (
-    <ol className="cm-timeline">
-      {item.history.map((h, i) => (
-        <li key={i}>
-          <details open={i === item.history.length - 1}>
-            <summary>
-              {h.title} <small>{formatDate(h.date)}</small>
-            </summary>
-            <p>
-              {h.actor} · {h.note}
-            </p>
-          </details>
-        </li>
-      ))}
-    </ol>
+    <div className="cm-history">
+      <ol className="cm-timeline">
+        {item.history.map((h, i) => (
+          <li key={i} className={i === item.history.length - 1 ? 'cm-current-event' : undefined}>
+            <details open={i === item.history.length - 1}>
+              <summary>
+                {h.title} <small>{formatDate(h.date)}</small>
+              </summary>
+              <p>
+                {h.actor} · {h.note}
+              </p>
+            </details>
+          </li>
+        ))}
+      </ol>
+      {item.status !== 'Diselesaikan' && (
+        <details className="cm-future">
+          <summary>Tahap layanan berikutnya</summary>
+          <p>{statuses.slice(statuses.indexOf(item.status) + 1).join(' → ')}. Waktu bergantung pada tindak lanjut.</p>
+        </details>
+      )}
+    </div>
   )
 }
 export function Detail({
   item,
   similar,
   open,
-  onClose,
+  onClose
 }: {
   item: Aspiration
   similar: Aspiration[]
@@ -202,14 +231,14 @@ export function Detail({
           <StatusTag value={item.status} />
           <span className="tag">{item.publication}</span>
         </div>
-        <p className="cm-body">{item.body}</p>
+        <HighlightedBody item={item} />
         <dl className="cm-dl">
           {Object.entries({
             Wilayah: item.region,
             Kategori: item.category,
             Jenis: item.type,
             Sumber: item.source,
-            'Identitas publik': item.anonymous ? 'Warga anonim' : 'Warga demo',
+            'Identitas publik': item.anonymous ? 'Warga anonim' : 'Warga demo'
           }).map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
@@ -217,20 +246,48 @@ export function Detail({
             </div>
           ))}
         </dl>
-        <h3>Analisis teks simulasi</h3>
-        <p>
-          Topik {item.category.toLowerCase()} · Sentimen {item.sentiment.toLowerCase()}. Entitas wilayah
-          diambil dari pilihan formulir.
-        </p>
+        <div className="cm-intel">
+          <span className="eyebrow">Analisis teks simulasi</span>
+          <h3>{item.title.split(' di ')[0]}</h3>
+          <dl className="cm-dl">
+            <div>
+              <dt>Kategori</dt>
+              <dd>{item.category}</dd>
+            </div>
+            <div>
+              <dt>Sentimen</dt>
+              <dd>{item.sentiment}</dd>
+            </div>
+            <div>
+              <dt>Entitas wilayah</dt>
+              <dd>{item.region} · isian formulir</dd>
+            </div>
+          </dl>
+          <small>
+            Sorotan menandai kata persis dari judul atau wilayah. Ekstraksi klaim dan kebutuhan belum tersedia untuk rekaman
+            ini.
+          </small>
+        </div>
         <h3>Lampiran demonstrasi</h3>
         {item.attachments.length ? (
-          item.attachments.map((f) => (
-            <p key={f}>
-              <FileText size={15} /> {f}
-            </p>
-          ))
+          item.attachments.map((f) => <AttachmentPreview key={f} name={f} />)
         ) : (
           <p>Belum ada lampiran.</p>
+        )}
+        <h3>Tanggapan instansi</h3>
+        {item.history.filter((h) => h.title === 'Ditanggapi').length ? (
+          item.history
+            .filter((h) => h.title === 'Ditanggapi')
+            .map((h, i) => (
+              <blockquote key={i}>
+                {h.note}
+                <small>
+                  {h.actor} · {formatDate(h.date)}
+                </small>
+              </blockquote>
+            ))
+        ) : (
+          <p>Belum ada tanggapan yang tercatat.</p>
         )}
         <h3>Riwayat penanganan</h3>
         <Timeline item={item} />

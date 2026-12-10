@@ -1,9 +1,26 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Fingerprint, KeyRound, LoaderCircle, ShieldCheck } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  KeyRound,
+  LoaderCircle,
+  ShieldCheck
+} from 'lucide-react'
 import { roles, usePreview, type Role } from '../state'
 import { Brand, PreviewNotice } from '../components/shared'
 
+const accessNotes: Record<Role, string> = {
+  Pengunjung: 'Baca aspirasi publik, program, dan informasi yang telah ditinjau.',
+  Masyarakat: 'Kirim aspirasi sintetis dan lacak tanggapan untuk kiriman Anda.',
+  Instansi: 'Tinjau antrean wilayah tugas dan catat tanggapan simulasi.',
+  Moderator: 'Periksa privasi kiriman dan catat keputusan publikasi.',
+  Administrator: 'Kelola direktori sumber, eksperimen, dan jejak aktivitas sesi.'
+}
 const authContent = {
   '/login': {
     title: 'Masuk ke ruang partisipasi',
@@ -15,7 +32,11 @@ const authContent = {
     desc: 'Coba alur pendaftaran dengan identitas warga sintetis.',
     action: 'Daftarkan akun demo'
   },
-  '/lupa-sandi': { title: 'Pulihkan akses akun', desc: 'Pilih akun contoh untuk membuka alur pemulihan lokal.', action: 'Siapkan pemulihan' },
+  '/lupa-sandi': {
+    title: 'Pulihkan akses akun',
+    desc: 'Pilih akun contoh untuk membuka alur pemulihan lokal.',
+    action: 'Siapkan pemulihan'
+  },
   '/reset-sandi': {
     title: 'Atur ulang sandi demo',
     desc: 'Gunakan contoh sandi yang disediakan untuk mencoba konfirmasi.',
@@ -76,7 +97,12 @@ export default function Auth({ path }: { path: AuthPath }) {
           <h2>Setiap suara punya tempat.</h2>
           <p>Dari Suara Masyarakat Menjadi Informasi, Bukti, dan Perbaikan.</p>
         </div>
-        <svg className="op-auth-atlas" viewBox="0 0 420 220" role="img" aria-label="Diagram aliran aspirasi warga menuju pusat informasi">
+        <svg
+          className="op-auth-atlas"
+          viewBox="0 0 420 220"
+          role="img"
+          aria-label="Diagram aliran aspirasi warga menuju pusat informasi"
+        >
           <defs>
             <pattern id="authDots" width="16" height="16" patternUnits="userSpaceOnUse">
               <circle cx="2" cy="2" r="1" fill="currentColor" opacity=".3" />
@@ -146,6 +172,12 @@ export default function Auth({ path }: { path: AuthPath }) {
                     ))}
                   </select>
                 </label>
+                {path === '/login' && (
+                  <p className="op-role-note" aria-live="polite">
+                    <ShieldCheck size={16} />
+                    {accessNotes[selected]}
+                  </p>
+                )}
                 {hasPassword && (
                   <div className="op-password">
                     <label className="field">

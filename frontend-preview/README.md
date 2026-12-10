@@ -202,3 +202,9 @@ src/styles/responsive.css
 src/styles/shell.css
 tests/review.spec.ts
 ~~~
+
+## Review desain V2
+
+Buka [dashboard simulasi](http://localhost:5173/dashboard) untuk menjelajahi peta dengan data sintetis, [dashboard terhubung](http://localhost:5173/terhubung/dashboard) untuk data Supabase proyek, atau [panduan reviewer](http://localhost:5173/preview-guide) untuk memilih halaman dan peran. Server pengembangan menggunakan perintah Vite yang dijelaskan di atas.
+
+[Galeri sebelum dan sesudah](review/redesign/index.html) dapat dibuka langsung dari berkas HTML atau melalui [server lokal](http://localhost:5173/review/redesign/index.html). Pilih halaman dan ukuran layar, lalu klik gambar untuk melihat ukuran aslinya. [Catatan verifikasi dan batas data](review/redesign/REVIEW.md).

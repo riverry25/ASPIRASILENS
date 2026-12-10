@@ -31,7 +31,7 @@ async function enter(page: Page, path: string) {
   await expect(page.locator('h1').first()).toBeVisible()
   if (await denied.isVisible()) await denied.click()
 }
-for (const width of [1440, 1280, 768, 390, 320]) {
+for (const width of [1920, 1440, 1280, 768, 390, 320]) {
   test('Review semua halaman pada ' + width + ' px', async ({ page }) => {
     test.setTimeout(180000)
     const problems: string[] = []
@@ -41,10 +41,11 @@ for (const width of [1440, 1280, 768, 390, 320]) {
     })
     page.on('request', (r) => {
       const url = new URL(r.url())
-      if (['http:', 'https:'].includes(url.protocol) && url.hostname !== 'localhost') problems.push('Permintaan eksternal ' + url.hostname)
+      if (['http:', 'https:'].includes(url.protocol) && url.hostname !== 'localhost')
+        problems.push('Permintaan eksternal ' + url.hostname)
     })
     await page.setViewportSize({ width, height: width <= 390 ? 844 : 960 })
-    const captureFolder = width === 390 ? 'review/screenshots/mobile' : 'review/screenshots'
+    const captureFolder = width === 390 ? 'review/redesign/routes/mobile' : 'review/redesign/routes/desktop'
     if (width === 1440 || width === 390) mkdirSync(captureFolder, { recursive: true })
     for (const path of paths) {
       await enter(page, path)
@@ -88,4 +89,17 @@ test('Navigasi atlas, pencarian, kondisi gagal, reset, dan akses langsung', asyn
   await page.getByRole('button', { name: 'Reset Preview Data' }).click()
   await page.getByRole('button', { name: 'Ya, reset preview' }).click()
   await expect(page.getByRole('button', { name: 'Coba sebagai Administrator' })).toBeVisible()
+})
+
+test('Panduan menampilkan thumbnail aktual dan membuka peran simulasi yang dipilih', async ({ page }) => {
+  await page.goto('/preview-guide')
+  await page.getByRole('searchbox', { name: 'Cari halaman atau peran' }).fill('Moderation')
+  const card = page.getByRole('button', { name: /Moderation Center/ })
+  await expect(card).toBeVisible()
+  const thumb = card.locator('img')
+  await thumb.scrollIntoViewIfNeeded()
+  await expect.poll(() => thumb.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await card.click()
+  await expect(page).toHaveURL(/moderasi$/)
+  await expect(page.getByRole('button', { name: 'Coba sebagai Moderator' })).toHaveCount(0)
 })

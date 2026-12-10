@@ -11,15 +11,16 @@ import {
   suggestedCategory,
   types,
   validateStep,
-  type Draft,
+  type Draft
 } from './data'
 import { SelectField } from './parts'
+import { AttachmentPreview } from './RecordContext'
 const steps = [
   'Informasi dasar',
   'Wilayah dan kategori',
   'Deskripsi aspirasi',
   'Lampiran dan privasi',
-  'Review dan konfirmasi',
+  'Review dan konfirmasi'
 ]
 export default function Submit() {
   const { items, setItems, role, notify, log } = usePreview()
@@ -56,7 +57,7 @@ export default function Submit() {
   }
   if (success)
     return (
-      <section className="cm panel cm-success">
+      <section className="cm panel cm-success" role="status">
         <CheckCheck size={36} />
         <span className="cm-overline">Konfirmasi pengiriman</span>
         <h2>Aspirasi berhasil diterima</h2>
@@ -143,11 +144,7 @@ export default function Submit() {
                 <div>
                   <b>Saran kategori dari judul</b>
                   <p>{recommendation} · simulasi pencocokan kata.</p>
-                  <button
-                    type="button"
-                    className="cm-text"
-                    onClick={() => set('category', recommendation)}
-                  >
+                  <button type="button" className="cm-text" onClick={() => set('category', recommendation)}>
                     Gunakan saran
                   </button>
                 </div>
@@ -184,12 +181,7 @@ export default function Submit() {
                       className="cm-text"
                       onClick={() => {
                         const t = draft.body.trim().replace(/\s+/g, ' ')
-                        set(
-                          'body',
-                          t.charAt(0).toLocaleUpperCase('id') +
-                            t.slice(1) +
-                            (/[.!?]$/.test(t) ? '' : '.'),
-                        )
+                        set('body', t.charAt(0).toLocaleUpperCase('id') + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.'))
                       }}
                     >
                       Rapikan ejaan dasar
@@ -210,20 +202,14 @@ export default function Submit() {
                 <button
                   type="button"
                   className="btn"
-                  onClick={() =>
-                    set('attachments', draft.attachments.length ? [] : ['Sketsa lokasi demonstrasi.svg'])
-                  }
+                  onClick={() => set('attachments', draft.attachments.length ? [] : ['Sketsa lokasi demonstrasi.svg'])}
                 >
                   {draft.attachments.length ? 'Lepaskan contoh' : 'Lampirkan contoh'}
                 </button>
               </div>
-              {draft.attachments.length > 0 && <small>{draft.attachments[0]}</small>}
+              {draft.attachments.length > 0 && <AttachmentPreview name={draft.attachments[0]} />}
               <label className="cm-check">
-                <input
-                  type="checkbox"
-                  checked={draft.anonymous}
-                  onChange={(e) => set('anonymous', e.target.checked)}
-                />
+                <input type="checkbox" checked={draft.anonymous} onChange={(e) => set('anonymous', e.target.checked)} />
                 Tampilkan sebagai warga anonim
               </label>
               <label className="cm-check">
@@ -256,7 +242,7 @@ export default function Submit() {
                   Wilayah: draft.region,
                   Kategori: draft.category,
                   Lampiran: draft.attachments[0] ?? 'Tanpa lampiran',
-                  Identitas: draft.anonymous ? 'Warga anonim' : 'Warga demo',
+                  Identitas: draft.anonymous ? 'Warga anonim' : 'Warga demo'
                 }).map(([k, v]) => (
                   <div key={k}>
                     <dt>{k}</dt>

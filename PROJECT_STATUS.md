@@ -1,5 +1,7 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+10 Desember 2026 · **Frontend V2 masuk review desain pemilik.** Pekerjaan ini melanjutkan frontend React pada baseline Gemini. Ruang lingkupnya mencakup visualisasi wilayah dan waktu, penelusuran bukti, alur operasional simulasi, dan navigasi menuju data publik. TypeScript, ESLint, build, tes database lokal dan 43 tes Playwright lulus. [Laporan review V2](frontend-preview/review/redesign/REVIEW.md) · [Usulan desain](docs/design/DESIGN_V2_PROPOSAL.md).
+
 10 Desember 2026 · Paket integrasi lokal Supabase untuk F-01/02/03/07/11/12/13/17 tersedia di `/terhubung/dashboard`. Migrasi PostgreSQL dan penugasan petugas di proyek tujuan menunggu pemilik. Pengujian kontrak database memakai PGlite, Auth dan Data API pada tes browser menggunakan respons sintetis. [Keputusan dan lingkup](docs/decisions/ADR-001-mode-supabase.md).
 
 Verifikasi lokal paket integrasi: `npm run test:database`, `npm run lint`, `npm run build`, dan `npm test` lulus dengan exit 0. Sebanyak 26 tes Playwright lulus. Lima halaman pengunjung mode terhubung juga diperiksa di Chrome pada lebar 320 px.

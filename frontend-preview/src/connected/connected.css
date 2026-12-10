@@ -1252,8 +1252,8 @@ button.exec-cell .kpi-val {
   color: #94a3b8;
 }
 .cmd-mode-pills button.active {
-  background: var(--teal);
-  color: #ffffff;
+  background: var(--mint);
+  color: var(--deep-navy);
 }
 
 .cmd-deck-body {
@@ -1625,13 +1625,13 @@ button.exec-cell .kpi-val {
   gap: 8px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: var(--teal);
+  background: var(--action);
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
 }
 .cmd-cta-btn:hover {
-  background: var(--action);
+  background: var(--hover);
 }
 
 @media (max-width: 1180px) {

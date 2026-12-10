@@ -18,6 +18,7 @@ import {
 import { motion } from 'motion/react'
 import { nav, allowed } from './navigation'
 import { usePreview, roles, type Role } from './state'
+import { programs, articles } from './research/catalog'
 import { publicItems } from './community/data'
 import { Brand, Overlay, PreviewNotice } from './components/shared'
 import { Reviewer } from './Reviewer'
@@ -35,7 +36,10 @@ export default function Shell({ children }: { children: ReactNode }) {
       : role === 'Masyarakat'
         ? items
             .filter((i) => i.owner === 'saya')
-            .map((i) => ({ date: i.history.at(-1)?.date ?? i.date, message: i.id + ' · ' + (i.history.at(-1)?.title ?? i.status) }))
+            .map((i) => ({
+              date: i.history.at(-1)?.date ?? i.date,
+              message: i.id + ' · ' + (i.history.at(-1)?.title ?? i.status),
+            }))
             .sort((a, b) => b.date.localeCompare(a.date))
             .map((e) => e.message)
         : []
@@ -82,11 +86,33 @@ export default function Shell({ children }: { children: ReactNode }) {
       </button>
     </>
   )
-  const results = query.trim()
-    ? publicItems(items)
-        .filter((a) => (a.title + ' ' + a.category + ' ' + a.region).toLowerCase().includes(query.trim().toLowerCase()))
-        .slice(0, 6)
-    : []
+  const term = query.trim().toLocaleLowerCase('id')
+  const published = publicItems(items)
+  const taxonomy = (field: 'region' | 'category', param: string, type: string) =>
+    [...new Set(published.map((a) => a[field]))].map((title) => ({
+      title,
+      type,
+      path: '/aspirasi?' + param + '=' + encodeURIComponent(title),
+    }))
+  const results = [
+    ...visible.map((n) => ({ path: n.path, title: n.title, type: 'Halaman' })),
+    ...(term
+      ? [
+          ...taxonomy('region', 'wilayah', 'Wilayah'),
+          ...taxonomy('category', 'kategori', 'Kategori'),
+          ...programs.map((p) => ({ path: '/program?id=' + p.id, title: p.title, type: 'Program simulasi' })),
+          ...articles.map((a) => ({ path: '/informasi?id=' + a.id, title: a.title, type: 'Artikel simulasi' })),
+          ...published.map((a) => ({
+            path: '/aspirasi?id=' + a.id,
+            title: a.title,
+            type: 'Aspirasi publik',
+            context: a.region + ' ' + a.category,
+          })),
+        ]
+      : []),
+  ]
+    .filter((r) => (r.title + ' ' + ('context' in r ? r.context : '')).toLocaleLowerCase('id').includes(term))
+    .slice(0, 15)
   return (
     <div className={'shell ' + (compact ? 'compact' : '')}>
       <a href="#main-content" className="skip">
@@ -95,7 +121,11 @@ export default function Shell({ children }: { children: ReactNode }) {
       <aside className="sidebar">{allNav}</aside>
       <div className="shell-body">
         <header className="topbar">
-          <button className="icon-btn desktop-toggle" aria-label="Ringkas sidebar" onClick={() => setCompact((v) => !v)}>
+          <button
+            className="icon-btn desktop-toggle"
+            aria-label="Ringkas sidebar"
+            onClick={() => setCompact((v) => !v)}
+          >
             <PanelLeftClose size={19} />
           </button>
           <button className="icon-btn mobile-toggle" aria-label="Buka navigasi" onClick={() => setPopup('nav')}>
@@ -108,20 +138,27 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div className="top-actions">
             <PreviewNotice />
             <button
-              className="icon-btn"
+              className="demo-search"
               aria-label="Pencarian global"
               onClick={() => {
                 setQuery('')
                 setPopup('search')
               }}
             >
-              <Search size={19} />
+              <Search size={17} />
+              <span>Cari halaman dan data…</span>
+              <kbd>Ctrl K</kbd>
             </button>
             <button className="icon-btn bell" aria-label="Notifikasi" onClick={() => setPopup('bell')}>
               <Bell size={18} />
               {events.length > 0 && prefs?.updates !== false && <i />}
             </button>
-            <button className="user-switch" aria-label={role} title="Profil dan peran simulasi" onClick={() => setPopup('profile')}>
+            <button
+              className="user-switch"
+              aria-label={role}
+              title="Profil dan peran simulasi"
+              onClick={() => setPopup('profile')}
+            >
               <span className="avatar">
                 <UserRound size={16} />
               </span>
@@ -130,8 +167,13 @@ export default function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
-        <main id="main-content" className="workspace">
-          <motion.div key={pathname} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.16 }}>
+        <main id="main-content" className={pathname === '/dashboard' ? 'workspace atlas-workspace' : 'workspace'}>
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16 }}
+          >
             <header className="page-head">
               <div className="eyebrow">
                 <span className="dash" />
@@ -193,29 +235,25 @@ export default function Shell({ children }: { children: ReactNode }) {
       <Overlay open={popup === 'search'} title="Pencarian global" onClose={() => setPopup('')}>
         <label className="field">
           Halaman atau aspirasi
-          <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari kata kunci…" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari wilayah, kategori, program, artikel…"
+          />
         </label>
         <div className="directory">
-          {[
-            ...visible
-              .filter((n) => n.title.toLowerCase().includes(query.toLowerCase()))
-              .map((n) => ({ path: n.path, title: n.title, type: 'Halaman' })),
-            ...results.map((a) => ({ path: '/aspirasi?id=' + a.id, title: a.title, type: 'Aspirasi publik' })),
-          ]
-            .slice(0, 15)
-            .map((r) => (
-              <Link key={r.path} to={r.path} onClick={() => setPopup('')}>
-                <span>
-                  {r.title}
-                  <small>{r.type}</small>
-                </span>
-                <ArrowRight size={15} />
-              </Link>
-            ))}
+          {results.map((r) => (
+            <Link key={r.path} to={r.path} onClick={() => setPopup('')}>
+              <span>
+                {r.title}
+                <small>{r.type}</small>
+              </span>
+              <ArrowRight size={15} />
+            </Link>
+          ))}
         </div>
-        {!results.length && !visible.some((n) => n.title.toLowerCase().includes(query.toLowerCase())) && (
-          <p>Belum ada hasil untuk pencarian ini.</p>
-        )}
+        {!results.length && <p>Belum ada hasil untuk pencarian ini.</p>}
       </Overlay>
       <Overlay open={popup === 'bell'} title="Notifikasi sesi" onClose={() => setPopup('')}>
         <div className="stack">

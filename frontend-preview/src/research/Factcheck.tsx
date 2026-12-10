@@ -1,31 +1,30 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import {
-  BookOpenCheck,
-  Check,
-  ChevronRight,
-  FileSearch,
-  Files,
-  History,
-  Link2,
-  ListChecks,
-  ScanText,
-  Scale,
-} from 'lucide-react'
+import { Check, ChevronRight, FileSearch, History, Link2, ScanText, Scale } from 'lucide-react'
 import { useMemory } from '../state'
 import { checkClaim, factCases } from './catalog'
+import EvidenceExplorer, { ClaimReading } from './EvidenceExplorer'
+import './research-v2.css'
 
-const stages = ['Mengidentifikasi klaim', 'Mencari bukti', 'Membandingkan informasi', 'Menyusun hasil']
+const stages = [
+  'Mengidentifikasi klaim',
+  'Menemukan sumber',
+  'Membandingkan bukti',
+  'Meninjau relevansi',
+  'Menyusun hasil',
+]
 type RecordItem = { id: string; text: string; caseId?: string; mode: 'text' | 'url' }
 export default function Factcheck() {
   const [params] = useSearchParams()
-  const initial = factCases.find((c) => c.id === params.get('contoh')) ?? factCases[0]
-  const [mode, setMode] = useState<'text' | 'url'>('text')
-  const [claim, setClaim] = useState(initial.claim)
-  const [url, setUrl] = useState('')
-  const [error, setError] = useState('')
+  const example = factCases.find((c) => c.id === params.get('contoh'))
   const [history, setHistory] = useMemory<RecordItem[]>('research.fact.history', [])
   const [active, setActive] = useMemory<string>('research.fact.active', '')
+  const record = history.find((r) => r.id === active)
+  const restored = example ? undefined : record
+  const [mode, setMode] = useState<'text' | 'url'>(restored?.mode ?? 'text')
+  const [claim, setClaim] = useState(restored?.mode === 'text' ? restored.text : (example ?? factCases[0]).claim)
+  const [url, setUrl] = useState(restored?.mode === 'url' ? restored.text : '')
+  const [error, setError] = useState('')
   const [job, setJob] = useState<RecordItem | null>(null)
   const [stage, setStage] = useState(0)
   useEffect(() => {
@@ -40,7 +39,7 @@ export default function Factcheck() {
     }, 320)
     return () => window.clearTimeout(timer)
   }, [stage, job, setActive, setHistory])
-  const result = history.find((r) => r.id === active)
+  const result = record?.mode === mode && record.text === (mode === 'text' ? claim : url).trim() ? record : undefined
   const match = factCases.find((c) => c.id === result?.caseId)
   const run = () => {
     const input = (mode === 'url' ? url : claim).trim()
@@ -63,7 +62,7 @@ export default function Factcheck() {
   }
   return (
     <div className="research research-stack">
-      <div className="research-split">
+      <div className="research-split r-facts">
         <section className="panel r-panel">
           <div className="r-kicker">
             <ScanText size={17} /> Meja pemeriksaan
@@ -78,6 +77,7 @@ export default function Factcheck() {
                 disabled={!!job}
                 onClick={() => {
                   setMode(m)
+                  setActive('')
                   setError('')
                 }}
               >
@@ -97,7 +97,10 @@ export default function Factcheck() {
               {mode === 'text' ? (
                 <textarea
                   value={claim}
-                  onChange={(e) => setClaim(e.target.value)}
+                  onChange={(e) => {
+                    setClaim(e.target.value)
+                    setActive('')
+                  }}
                   maxLength={1500}
                   rows={4}
                   disabled={!!job}
@@ -105,7 +108,10 @@ export default function Factcheck() {
               ) : (
                 <input
                   value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  onChange={(e) => {
+                    setUrl(e.target.value)
+                    setActive('')
+                  }}
                   placeholder="https://contoh.invalid/dokumen"
                   maxLength={500}
                   disabled={!!job}
@@ -119,6 +125,7 @@ export default function Factcheck() {
               {job ? 'Memeriksa…' : 'Periksa klaim'}
             </button>
           </form>
+          {mode === 'text' && <ClaimReading example={checkClaim(claim)} />}
           <h3>Contoh klaim</h3>
           <div className="r-index">
             {factCases.map((c) => (
@@ -129,6 +136,7 @@ export default function Factcheck() {
                 onClick={() => {
                   setMode('text')
                   setClaim(c.claim)
+                  setActive('')
                   setError('')
                 }}
               >
@@ -138,13 +146,20 @@ export default function Factcheck() {
             ))}
           </div>
         </section>
-        <section className="panel r-panel r-tinted" aria-live="polite">
+        <section className="panel r-panel r-casefile" aria-live="polite">
           <div className="r-kicker">
             <Scale size={17} /> Berkas bukti · simulasi
           </div>
           {job ? (
             <>
               <h2>Pemeriksaan berlangsung</h2>
+              <p>Simulasi alur lima tahap pada koleksi lokal.</p>
+              <progress
+                className="r-retrieval"
+                aria-label="Kemajuan simulasi bukti"
+                value={stage + 1}
+                max={stages.length}
+              />
               <ol className="r-steps">
                 {stages.map((s, i) => (
                   <li key={s} aria-current={i === stage ? 'step' : undefined}>
@@ -162,18 +177,7 @@ export default function Factcheck() {
                 {match?.reason ??
                   'Masukan ini berada di luar katalog contoh. Belum tersedia sumber untuk memeriksa pernyataan tersebut.'}
               </p>
-              {match?.evidence.map((v, i) => (
-                <details className="r-details" key={v.source} open={i === 0}>
-                  <summary>
-                    <span>
-                      Relevansi {i + 1} · {v.source}
-                    </span>
-                  </summary>
-                  <small>Dokumen fiktif · {v.date}</small>
-                  <blockquote>{v.quote}</blockquote>
-                  <p>{v.scope}</p>
-                </details>
-              ))}
+              {match && <EvidenceExplorer key={result.id} example={match} completed />}
               <details className="r-details">
                 <summary>Batas pemeriksaan</summary>
                 <p>
@@ -184,16 +188,14 @@ export default function Factcheck() {
             </>
           ) : (
             <>
-              <h2>Dokumen pembanding</h2>
-              <div className="r-evidence-art" aria-hidden="true">
-                <Files />
-                <span />
-                <FileSearch />
-              </div>
-              <p>Jalankan pemeriksaan untuk melihat urutan bukti, kutipan sumber, dan batas kesimpulan.</p>
-              <div className="r-legend">
-                <BookOpenCheck /> Kutipan dokumen <ListChecks /> Perbandingan sumber
-              </div>
+              {mode === 'text' && checkClaim(claim) ? (
+                <EvidenceExplorer key={claim} example={checkClaim(claim)!} completed={false} />
+              ) : (
+                <>
+                  <h2>Dokumen pembanding</h2>
+                  <p>Pilih sebuah klaim contoh untuk membuka katalog sumber sintetis.</p>
+                </>
+              )}
             </>
           )}
         </section>

@@ -186,3 +186,18 @@
     opacity: 0.45;
   }
 }
+
+.demo-search {display:inline-flex;align-items:center;gap:12px;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--surface);font-size:13px}
+.demo-search kbd {font:11px ui-monospace,monospace;padding:2px 5px;border:1px solid var(--line);border-radius:4px}
+@media(max-width:850px){.demo-search{border:0;min-width:40px;min-height:44px;justify-content:center}.demo-search span,.demo-search kbd{display:none}}
+
+@media(min-width:1050px){
+  .workspace.atlas-workspace {max-width:1760px;padding:18px clamp(20px,2vw,32px) 52px}
+  .atlas-workspace .page-head {display:flex;align-items:baseline;gap:18px;margin:0 0 12px}
+  .atlas-workspace .page-head .eyebrow {display:none}
+  .atlas-workspace .page-head h1 {margin:0;line-height:1.25;font-size:clamp(26px,2.4vw,34px)}
+  .atlas-workspace .page-head p {font-size:13px}
+  .atlas-workspace .cm-flow {gap:12px}
+  .atlas-workspace .cm-kpis button {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border-radius:0}
+  .atlas-workspace .cm-kpis button strong {margin:0;font-size:26px;line-height:1.1}
+}

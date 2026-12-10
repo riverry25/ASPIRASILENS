@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review desain AspirasiLens</title><style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#122f40;background:#edf2f5}
+*{box-sizing:border-box}body{margin:0}header{background:#0b1826;color:white;padding:24px max(24px,4vw)}
+h1{margin:0;font-size:clamp(24px,4vw,40px)}header p{margin:6px 0;color:#c8d7df}main{padding:20px max(16px,3vw) 40px}form{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px}label{display:grid;gap:4px;font-weight:600}select,a{font:inherit}select{padding:7px 10px;border:1px solid #9aadb9;border-radius:5px;color:inherit;background:white}section{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+figure{margin:0;background:white;border:1px solid #c9d7df;border-radius:8px;overflow:hidden}figcaption{padding:10px 14px;font-weight:650;border-top:3px solid #95a7af}figure:last-child figcaption{border-color:#0d9488}img{display:block;width:100%;height:auto}body.mobile img{max-width:390px;margin:auto}
+@media(max-width:720px){section{grid-template-columns:1fr}}
+</style></head><body><header><h1>Review desain AspirasiLens</h1><p>Bandingkan tangkapan layar aplikasi lokal sebelum dan sesudah pengerjaan lanjutan. Seluruh contoh memakai mode simulasi.</p></header>
+<main><form><label>Halaman<select id="page"></select></label><label>Ukuran layar<select id="width"><option value="1440">Desktop · 1440 px</option><option value="390">Ponsel · 390 px</option></select></label></form>
+<section aria-label="Perbandingan"><figure><figcaption>Sebelum</figcaption><a id="before"><img alt="Tampilan sebelum perubahan"></a></figure><figure><figcaption>Sesudah</figcaption><a id="after"><img alt="Tampilan sesudah perubahan"></a></figure></section>
+<p>Interaksi yang dapat diperiksa lebih dekat · <a href="interactions/peta-bandung.png">Wilayah Bandung</a> · <a href="interactions/factcheck-bukti.png">Kutipan dan hasil FactCheck</a> · <a href="interactions/program-capaian.png">Perbandingan program</a></p>
+</main><script>
+const pages={dashboard:'Dashboard',map:'Peta wilayah',aspirasi:'Aspirasi Publik',kebutuhan:'Analisis Kebutuhan',factcheck:'AI FactCheck',assistant:'AI Assistant',program:'Program Pemerintah',informasi:'Informasi Publik',transparansi:'Transparansi Data','preview-guide':'Panduan Preview'};
+const page=document.querySelector('#page'),size=document.querySelector('#width');
+Object.entries(pages).forEach(([key,label])=>page.add(new Option(label,key)));
+function update(){document.body.classList.toggle('mobile',size.value==='390');for(const stage of ['before','after']){const link=document.getElementById(stage);link.href=stage+'/'+page.value+'-'+size.value+'.png';link.firstElementChild.src=link.href;link.firstElementChild.alt=pages[page.value]+' · '+(stage==='after'?'sesudah':'sebelum')+' · '+size.value+' px'}}
+page.onchange=size.onchange=update;update()
+</script></body></html>

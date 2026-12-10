@@ -4,13 +4,18 @@ import { ArrowUpRight, Edit3, FilePlus2, ShieldCheck, Trash2 } from 'lucide-reac
 import { useMemory, usePreview, roles } from '../state'
 import { categories, hasPersonalData, institutionRegion, regions } from '../community/data'
 import { initialSources, initialCollections, sampleComments, modelRegistry, type ManagedRecord } from './services'
+import { Overlay } from '../components/shared'
 import { Dialog, Empty, Metric, Section, SummaryTable, Tabs } from './parts'
 
 const panels = ['Direktori', 'Referensi', 'Audit & keamanan'] as const
 type Panel = (typeof panels)[number]
 const entities = ['Sumber data', 'Koleksi konten', 'Akun kerja'] as const
 type Entity = (typeof entities)[number]
-const accounts: ManagedRecord[] = roles.map((role, i) => ({ id: 'USR-0' + (i + 1), name: 'Akun demo ' + (i + 1), description: role }))
+const accounts: ManagedRecord[] = roles.map((role, i) => ({
+  id: 'USR-0' + (i + 1),
+  name: 'Akun demo ' + (i + 1),
+  description: role
+}))
 export default function Admin() {
   const { logs, log, notify, items } = usePreview()
   const [sources, setSources] = useMemory('op:sources', initialSources)
@@ -24,11 +29,17 @@ export default function Admin() {
   const [editing, setEditing] = useState<ManagedRecord | null>(null)
   const [removing, setRemoving] = useState<ManagedRecord | null>(null)
   const [detail, setDetail] = useState<ManagedRecord | null>(null)
+  const [auditQuery, setAuditQuery] = useState('')
+  const audit = logs
+    .map((entry, i) => ({ entry, id: logs.length - i }))
+    .filter((r) => r.entry.toLowerCase().includes(auditQuery.trim().toLowerCase()))
   const [error, setError] = useState('')
   const [reference, setReference] = useState('Kategori')
   const records = entity === entities[0] ? sources : entity === entities[1] ? collections : users
   const update = entity === entities[0] ? setSources : entity === entities[1] ? setCollections : setUsers
-  const filtered = records.filter((row) => (row.name + ' ' + row.id + ' ' + row.description).toLowerCase().includes(query.trim().toLowerCase()))
+  const filtered = records.filter((row) =>
+    (row.name + ' ' + row.id + ' ' + row.description).toLowerCase().includes(query.trim().toLowerCase())
+  )
   function save(e: FormEvent) {
     e.preventDefault()
     if (!editing) return
@@ -52,9 +63,15 @@ export default function Admin() {
     setEditing(null)
   }
   const refs: Record<string, { heads: string[]; rows: (string | number)[][] }> = {
-    Kategori: { heads: ['Kategori', 'Aspirasi'], rows: categories.map((c) => [c, items.filter((i) => i.category === c).length]) },
+    Kategori: {
+      heads: ['Kategori', 'Aspirasi'],
+      rows: categories.map((c) => [c, items.filter((i) => i.category === c).length])
+    },
     Wilayah: { heads: ['Wilayah', 'Aspirasi'], rows: regions.map((r) => [r, items.filter((i) => i.region === r).length]) },
-    Instansi: { heads: ['Instansi fiktif', 'Wilayah', 'Kanal'], rows: [['Unit Layanan Demo', institutionRegion, 'Simulasi']] },
+    Instansi: {
+      heads: ['Instansi fiktif', 'Wilayah', 'Kanal'],
+      rows: [['Unit Layanan Demo', institutionRegion, 'Simulasi']]
+    },
     Model: { heads: ['Model', 'Pendekatan', 'Status'], rows: modelRegistry.map((r) => [...r]) },
     Role: {
       heads: ['Role', 'Lingkup simulasi'],
@@ -115,7 +132,9 @@ export default function Admin() {
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nama atau ID" />
             </label>
           </div>
-          {entity === entities[2] && <p>Akun kerja adalah entri direktori. Akses reviewer dipilih melalui kontrol peran preview.</p>}
+          {entity === entities[2] && (
+            <p>Akun kerja adalah entri direktori. Akses reviewer dipilih melalui kontrol peran preview.</p>
+          )}
           {filtered.length ? (
             <div className="table-wrap op-table">
               <table>
@@ -180,17 +199,26 @@ export default function Admin() {
       {tab === 'Audit & keamanan' && (
         <div className="op-cols">
           <Section title="Jejak perubahan" kicker="AUDIT LOG">
-            {logs.length ? (
+            <label className="field">
+              Cari aktivitas
+              <input
+                type="search"
+                value={auditQuery}
+                onChange={(e) => setAuditQuery(e.target.value)}
+                placeholder="ID atau jenis tindakan"
+              />
+            </label>
+            {audit.length ? (
               <ol className="op-log">
-                {logs.map((entry, i) => (
-                  <li key={logs.length - i}>
-                    <small>EVENT {String(logs.length - i).padStart(3, '0')}</small>
+                {audit.map(({ entry, id }) => (
+                  <li key={id}>
+                    <small>EVENT {String(id).padStart(3, '0')}</small>
                     {entry}
                   </li>
                 ))}
               </ol>
             ) : (
-              <Empty>Belum ada aktivitas. Perubahan direktori atau tindakan moderasi akan muncul di sini.</Empty>
+              <Empty>Belum ada aktivitas yang cocok. Perubahan direktori dan tindakan moderasi muncul pada sesi ini.</Empty>
             )}
           </Section>
           <Section title="Lingkungan preview" kicker="KEAMANAN">
@@ -217,18 +245,30 @@ export default function Admin() {
           <form onSubmit={save}>
             <label className="field">
               Nama sintetis
-              <input autoFocus maxLength={64} value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+              <input
+                autoFocus
+                maxLength={64}
+                value={editing.name}
+                onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+              />
             </label>
             <label className="field">
               {entity === entities[2] ? 'Role direktori' : 'Keterangan'}
               {entity === entities[2] ? (
-                <select value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })}>
+                <select
+                  value={editing.description}
+                  onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                >
                   {roles.map((r) => (
                     <option key={r}>{r}</option>
                   ))}
                 </select>
               ) : (
-                <input maxLength={90} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+                <input
+                  maxLength={90}
+                  value={editing.description}
+                  onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                />
               )}
             </label>
             {error && <p role="alert">{error}</p>}
@@ -237,16 +277,34 @@ export default function Admin() {
         </Dialog>
       )}
       {detail && (
-        <Dialog title={detail.name} onClose={() => setDetail(null)}>
-          <dl className="op-definition">
-            <dt>ID direktori</dt>
-            <dd>{detail.id}</dd>
-            <dt>Jenis entitas</dt>
-            <dd>{entity}</dd>
-            <dt>Keterangan</dt>
-            <dd>{detail.description}</dd>
-          </dl>
-        </Dialog>
+        <Overlay open drawer title={detail.name} onClose={() => setDetail(null)}>
+          <div className="op-admin-detail">
+            <dl className="op-definition">
+              <dt>ID direktori</dt>
+              <dd>{detail.id}</dd>
+              <dt>Jenis entitas</dt>
+              <dd>{entity}</dd>
+              <dt>Keterangan</dt>
+              <dd>{detail.description}</dd>
+              {entity === entities[0] && (
+                <>
+                  <dt>Komentar terkait</dt>
+                  <dd>{comments.filter((c) => c.source === detail.id).length}</dd>
+                </>
+              )}
+            </dl>
+            <button
+              className="btn"
+              onClick={() => {
+                setError('')
+                setEditing({ ...detail })
+                setDetail(null)
+              }}
+            >
+              Edit entitas
+            </button>
+          </div>
+        </Overlay>
       )}
       {removing && (
         <Dialog title="Hapus entitas simulasi?" onClose={() => setRemoving(null)}>

@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Bell, Check, Inbox, LayoutList, List, MapPin, RefreshCw, Search, Tag } from 'lucide-react'
+import { readCollection } from './readCollection'
+import { inSnapshot } from './geoData'
 import { getCategoryColor } from '../styles/tokens'
 import { rpc, message, type Account, type Row, type Article } from './api'
 
-export function useRead<T>(name: string, args: Record<string, unknown>, version: number) {
+export function useRead<T>(name: string, args: Record<string, unknown>, version: number, collection = false) {
   const [result, setResult] = useState<{ data?: T; error?: string }>({})
   const key = JSON.stringify(args)
   useEffect(() => {
     let active = true
     setResult({})
-    rpc<T>(name, JSON.parse(key))
+    const pending = collection
+      ? (readCollection(name, JSON.parse(key), () => active) as Promise<T>)
+      : rpc<T>(name, JSON.parse(key))
+    pending
       .then((data) => {
         if (active) setResult({ data })
       })
@@ -20,33 +25,12 @@ export function useRead<T>(name: string, args: Record<string, unknown>, version:
     return () => {
       active = false
     }
-  }, [name, key, version])
+  }, [name, key, version, collection])
   return result
 }
 
 export function useAllPublic(version: number) {
-  const [result, setResult] = useState<{ data?: Row[]; error?: string }>({})
-  useEffect(() => {
-    let active = true
-    setResult({})
-    ;(async () => {
-      try {
-        const all: Row[] = []
-        for (let page = 0; page < 20; page++) {
-          const batch = await rpc<Row[]>('al_list', { p_scope: 'publik', p_page: page })
-          all.push(...batch)
-          if (batch.length < 25) break
-        }
-        if (active) setResult({ data: all })
-      } catch (err) {
-        if (active) setResult({ error: message(err) })
-      }
-    })()
-    return () => {
-      active = false
-    }
-  }, [version])
-  return result
+  return useRead<Row[]>('al_list', { p_scope: 'publik' }, version, true)
 }
 
 export function stageTone(value: string) {
@@ -198,13 +182,13 @@ type Entry = Row & Article & { kind: string; note: string; total: number; create
 const STAGE_FILTERS = ['Semua', 'Diterima', 'Diteruskan', 'Ditanggapi', 'Ditindaklanjuti', 'Diselesaikan']
 
 export function LiveData({ scope, account }: { scope: string; account: Account }) {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [page, setPage] = useState(0),
     [version, setVersion] = useState(0),
-    [query, setQuery] = useState(() => searchParams.get('wilayah') || searchParams.get('kategori') || ''),
+    [query, setQuery] = useState(''),
     [stageFilter, setStageFilter] = useState(() => searchParams.get('tahap') || 'Semua'),
     [compactView, setCompactView] = useState(false),
-    [selectedId, setSelectedId] = useState<string | null>(null)
+    [selectedId, setSelectedId] = useState<string | null>(searchParams.get('id'))
 
   const catalog = scope === 'artikel' || scope === 'program',
     notifications = scope === 'notifikasi'
@@ -214,29 +198,62 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
     : catalog
       ? { p_kind: scope, p_page: page }
       : { p_scope: scope, p_page: page }
-  const { data, error } = useRead<Entry[]>(name, args, version)
+  const collection = catalog || scope === 'publik'
+  const { data, error } = useRead<Entry[]>(name, collection ? { ...args, p_page: 0 } : args, version, collection)
+  const cross = useMemo(
+    () => ({
+      region: searchParams.get('wilayah') || '',
+      category: searchParams.get('kategori') || '',
+      date: searchParams.get('hingga') || '',
+      id: searchParams.get('id') || '',
+    }),
+    [searchParams],
+  )
+  function clearLinkFilters() {
+    const params = new URLSearchParams(searchParams)
+    for (const key of ['wilayah', 'kategori', 'hingga', 'id']) params.delete(key)
+    setSearchParams(params, { replace: true })
+  }
   const refresh = () => setVersion((v) => v + 1)
 
   const filtered = useMemo(() => {
     if (!data) return []
-    if (catalog || notifications) return data
+    if (notifications) return data
     const q = query.trim().toLowerCase()
     return data.filter((r) => {
-      if (stageFilter !== 'Semua' && r.stage !== stageFilter) return false
+      if (cross.id && r.id !== cross.id) return false
+      if (cross.region && r.region?.toLowerCase() !== cross.region.toLowerCase()) return false
+      if (cross.category && r.category !== cross.category) return false
+      if (cross.date && !inSnapshot(r, cross.date)) return false
+      if (!catalog && stageFilter !== 'Semua' && r.stage !== stageFilter) return false
       if (!q) return true
-      return (r.title + ' ' + r.body + ' ' + r.region + ' ' + r.category).toLowerCase().includes(q)
+      return [r.title, r.body, r.region, r.category, r.period, r.unit]
+        .filter(Boolean)
+        .join(' ')
+        .toLocaleLowerCase('id')
+        .includes(q)
     })
-  }, [data, catalog, notifications, query, stageFilter])
+  }, [data, catalog, notifications, query, stageFilter, cross])
 
+  const displayed = collection ? filtered.slice(page * 25, (page + 1) * 25) : filtered
   const selected = useMemo(() => {
-    if (!filtered.length) return null
-    return filtered.find((r) => r.id === selectedId) ?? filtered[0]
-  }, [filtered, selectedId])
+    if (!displayed.length) return null
+    return displayed.find((r) => r.id === selectedId) ?? displayed[0]
+  }, [displayed, selectedId])
 
   return (
     <div className="stack">
       {catalog && account.role === 'Administrator' && <Publish kind={scope} refresh={refresh} />}
 
+      {Object.values(cross).some(Boolean) && (
+        <div className="row">
+          <strong>Filter aktif</strong>
+          <span>{Object.values(cross).filter(Boolean).join(' · ')}</span>
+          <button className="btn" onClick={clearLinkFilters}>
+            Lepas filter tautan
+          </button>
+        </div>
+      )}
       <div className="filter-bar">
         {!catalog && !notifications ? (
           <div className="filter-chips" role="group" aria-label="Filter tahap">
@@ -245,7 +262,10 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
                 key={st}
                 type="button"
                 className={'chip-btn ' + (stageFilter === st ? 'active' : '')}
-                onClick={() => setStageFilter(st)}
+                onClick={() => {
+                  setStageFilter(st)
+                  setPage(0)
+                }}
               >
                 {st}
               </button>
@@ -270,12 +290,30 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
                 <input
                   type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    setPage(0)
+                  }}
                   placeholder="Cari judul, wilayah, kategori…"
                   aria-label="Cari aspirasi"
                 />
               </label>
             </>
+          )}
+          {catalog && (
+            <label className="live-search">
+              <Search size={16} />
+              <input
+                type="search"
+                aria-label="Cari dalam katalog"
+                placeholder="Cari judul atau isi…"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setPage(0)
+                }}
+              />
+            </label>
           )}
           <button className="btn" onClick={refresh}>
             <RefreshCw size={15} /> Muat ulang
@@ -322,7 +360,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         </section>
       ) : notifications ? (
         <section className="panel tl-list">
-          {filtered.map((r, i) => (
+          {displayed.map((r, i) => (
             <article key={i} className="tl-item">
               <span className="tl-dot" aria-hidden="true">
                 <Bell size={11} />
@@ -338,16 +376,16 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
           ))}
         </section>
       ) : catalog ? (
-        <section className="catalog-grid">
-          {filtered.map((r) => {
+        <section className={scope === 'artikel' ? 'catalog-grid editorial-list' : 'catalog-grid program-register'}>
+          {displayed.map((r) => {
             const pct =
-              scope === 'program' && r.target && r.target > 0
-                ? Math.min(100, Math.round(((r.realized ?? 0) / r.target) * 100))
-                : null
+              scope === 'program' && r.target && r.target > 0 ? Math.round(((r.realized ?? 0) / r.target) * 100) : null
             return (
               <article key={r.id} className="panel stack">
                 <div className="md-item-meta">
-                  <span className="st-pill info">{scope === 'program' ? 'Program Pemerintah' : 'Informasi Publik'}</span>
+                  <span className="st-pill info">
+                    {scope === 'program' ? 'Program Pemerintah' : 'Informasi Publik'}
+                  </span>
                   {r.period && <span>{r.period}</span>}
                   {r.updated_at && <span>· {new Date(r.updated_at).toLocaleDateString('id-ID')}</span>}
                 </div>
@@ -364,7 +402,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
                       <strong>{pct}%</strong>
                     </div>
                     <div className="prog-track">
-                      <div className="prog-fill" style={{ width: `${pct}%` }} />
+                      <div className="prog-fill" style={{ width: `${Math.min(100, pct)}%` }} />
                     </div>
                   </div>
                 )}
@@ -375,7 +413,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
       ) : (
         <section className="md-grid">
           <div className="md-list" role="list" aria-label="Daftar aspirasi">
-            {filtered.map((r) => (
+            {displayed.map((r) => (
               <button
                 key={r.id}
                 type="button"
@@ -451,13 +489,17 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         </section>
       )}
 
-      {(page > 0 || (data && data.length >= 25)) && (
+      {(page > 0 || (collection ? filtered.length > 25 : data && data.length >= 25)) && (
         <div className="row" style={{ alignItems: 'center' }}>
           <button className="btn" disabled={!page} onClick={() => setPage(page - 1)}>
             Sebelumnya
           </button>
           <span>Halaman {page + 1}</span>
-          <button className="btn" disabled={!data || data.length < 25} onClick={() => setPage(page + 1)}>
+          <button
+            className="btn"
+            disabled={collection ? (page + 1) * 25 >= filtered.length : !data || data.length < 25}
+            onClick={() => setPage(page + 1)}
+          >
             Berikutnya
           </button>
         </div>

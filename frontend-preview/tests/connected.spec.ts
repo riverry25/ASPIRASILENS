@@ -111,3 +111,40 @@ test('Pendaftaran, login warga, pengiriman dan pelacakan lewat antarmuka Supabas
   await expect(page.getByRole('heading', { name: 'Penerangan area pasar', exact: true })).toBeVisible()
   expect(submitted?.p_region).toBe('Bandung')
 })
+
+test('Pencarian publik membuka data di halaman kedua dan mempertahankan batas baca publik', async ({ page }) => {
+  const rows = Array.from({ length: 26 }, (_, i) => ({
+    id: 'record-' + i,
+    title: i === 25 ? 'Lampu taman contoh' : 'Catatan ' + i,
+    body: 'Catatan pengujian antarmuka.',
+    region: i === 25 ? 'Bandung' : 'Medan',
+    category: 'Lingkungan',
+    stage: 'Diterima',
+    publication: 'disetujui',
+    history: [],
+  }))
+  const scopes = new Set<string>()
+  await page.route('**/rest/v1/rpc/**', async (route) => {
+    const method = new URL(route.request().url()).pathname.split('/').pop()
+    const args = route.request().postDataJSON()
+    if (method === 'al_list') scopes.add(args.p_scope)
+    const data =
+      method === 'al_account'
+        ? { role: 'Pengunjung', alias: null, region: null }
+        : method === 'al_list'
+          ? rows.slice(args.p_page * 25, (args.p_page + 1) * 25)
+          : []
+    await route.fulfill({ json: data })
+  })
+  await page.goto('/terhubung/publik')
+  await page.getByRole('button', { name: 'Buka pencarian cepat' }).click()
+  await page.getByRole('searchbox', { name: 'Cari halaman' }).fill('lampu')
+  await page.getByRole('button', { name: /Lampu taman contoh/ }).click()
+  await expect(page).toHaveURL(/publik\?id=record-25/)
+  await expect(page.getByRole('heading', { name: 'Lampu taman contoh' })).toBeVisible()
+  await page.getByRole('button', { name: 'Lepas filter tautan' }).click()
+  await expect(page).toHaveURL(/terhubung\/publik$/)
+  await page.getByRole('searchbox', { name: 'Cari aspirasi' }).fill('lampu')
+  await expect(page.getByRole('heading', { name: 'Lampu taman contoh' })).toBeVisible()
+  expect([...scopes]).toEqual(['publik'])
+})

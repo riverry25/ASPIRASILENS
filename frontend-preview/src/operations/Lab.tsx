@@ -5,6 +5,7 @@ import { analyzeText, labelChoices, labSamples, modelRegistry, modelMetrics } fr
 import { Empty, Metric, Section, SummaryTable, Tabs } from './parts'
 
 import Evaluation from './EvaluationPanel'
+import { DistributionPlot, TokenView } from './Presentation'
 
 const tabs = ['Playground', 'Dataset', 'Model & evaluasi', 'Eksperimen'] as const
 type LabTab = (typeof tabs)[number]
@@ -48,8 +49,8 @@ export default function Laboratory() {
         </div>
         <div>
           <small>RUANG EKSPERIMEN</small>
-          <h2>Laboratorium bahasa Indonesia</h2>
-          <p>Telusuri perubahan satu kalimat pada setiap tahap pengolahan.</p>
+          <h2>AspirasiLens AI Intelligence Lab</h2>
+          <p>Uji preprocessing bahasa Indonesia dan telusuri keluaran setiap tahap pada fixture lokal.</p>
         </div>
         <span className="op-banner-stamp">NLP / 01</span>
       </div>
@@ -84,7 +85,10 @@ export default function Laboratory() {
             </form>
             <div className="op-technical-note">
               <Braces />
-              <p>Aturan contoh memakai kamus kecil. Negasi seperti “tidak” dan “belum” dipertahankan.</p>
+              <p>
+                Simulasi preprocessing klasik menggunakan kamus kecil dan mempertahankan negasi. Tokenizer IndoBERT belum
+                tersedia di playground.
+              </p>
             </div>
           </Section>
           <Section title="Inspektur pipeline" kicker="02 / TRANSFORMASI">
@@ -93,7 +97,7 @@ export default function Laboratory() {
                 <ScanText size={15} /> TAHAP {String(step + 1).padStart(2, '0')} / 12
               </span>
               <h3>{result[step].label}</h3>
-              <output>{result[step].value}</output>
+              <TokenView step={step} result={result} />
             </div>
             <ol className="op-pipeline">
               {result.map((row, i) => (
@@ -118,7 +122,18 @@ export default function Laboratory() {
           </div>
           <div className="op-cols">
             <Section title="Distribusi dataset" kicker="DATASET ASP-DEMO · V1">
-              <SummaryTable heads={['Kategori', 'Rekaman']} rows={categories.map((c) => [c, items.filter((i) => i.category === c).length])} />
+              <DistributionPlot
+                category
+                rows={categories
+                  .map((c) => ({ name: c, count: items.filter((i) => i.category === c).length }))
+                  .sort((a, b) => b.count - a.count)}
+              />
+              <h3>Kanal data</h3>
+              <p>
+                {Array.from(new Set(items.map((i) => i.source)))
+                  .map((source) => source + ' · ' + items.filter((i) => i.source === source).length)
+                  .join(' / ')}
+              </p>
               <h3>Distribusi label</h3>
               <SummaryTable
                 heads={['Label sentimen', 'Jumlah']}
@@ -180,7 +195,9 @@ export default function Laboratory() {
                 heads={['Metrik', 'Rule-based', compare]}
                 rows={modelMetrics.map((m) => [m, 'Belum dievaluasi', 'Belum dievaluasi'])}
               />
-              <p>Evaluasi model aktual memerlukan label rujukan, prediksi teruji, dan versi artefak yang dapat ditelusuri.</p>
+              <p>
+                Evaluasi model aktual memerlukan label rujukan, prediksi teruji, dan versi artefak yang dapat ditelusuri.
+              </p>
             </Section>
           </div>
           <Evaluation />
@@ -223,7 +240,10 @@ export default function Laboratory() {
           </Section>
           <Section title="Riwayat eksperimen" kicker="SESI INI">
             {experiments.length ? (
-              <SummaryTable heads={['ID', 'Metode', 'Split', 'Status']} rows={experiments.map((x) => [x.id, x.method, x.split, 'Draf'])} />
+              <SummaryTable
+                heads={['ID', 'Metode', 'Split', 'Status']}
+                rows={experiments.map((x) => [x.id, x.method, x.split, 'Draf'])}
+              />
             ) : (
               <Empty>Belum ada konfigurasi. Simpan draf untuk membandingkan rencana eksperimen.</Empty>
             )}

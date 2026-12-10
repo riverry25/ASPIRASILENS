@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import '../connected/connected.css'
+import { TopicNetwork } from '../connected/TopicNetwork'
+import { getCategoryColor } from '../styles/tokens'
 
 const GeoIntelligenceMap = lazy(() => import('../connected/GeoIntelligenceMap'))
 import { AreaChart, Area, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -145,7 +147,12 @@ function Distribution({
                 <b>{value}</b>
               </div>
               <div className="cm-bar">
-                <i style={{ width: (100 * value) / (values[0]?.value || 1) + '%' }} />
+                <i
+                  style={{
+                    width: (100 * value) / (values[0]?.value || 1) + '%',
+                    background: field === 'category' ? getCategoryColor(name) : undefined,
+                  }}
+                />
               </div>
             </div>
           ))}
@@ -154,30 +161,45 @@ function Distribution({
     </section>
   )
 }
+function asGeoRows(items: Aspiration[]) {
+  return items
+    .map((a) => ({
+      id: a.id,
+      title: a.title,
+      body: a.body,
+      region: a.region,
+      category: a.category,
+      publication: 'disetujui',
+      stage: a.status,
+      created_at: a.date,
+      history: a.history.map((h) => ({ kind: h.title, note: h.note, date: h.date })),
+    }))
+    .map((row, i) => ({ ...row, sentiment: items[i].sentiment }))
+}
 function RegionMap({
   items,
   selectedRegion,
   pick,
   selectedCategory,
   pickCategory,
+  stage,
+  pickStage,
+  until,
+  onUntil,
+  params,
 }: {
   items: Aspiration[]
   selectedRegion: string
   pick: (v: string) => void
   selectedCategory: string
   pickCategory: (v: string) => void
+  stage: string
+  pickStage: (v: string) => void
+  until: string
+  onUntil: (v: string) => void
+  params: URLSearchParams
 }) {
-  const adapted = items.map((a) => ({
-    id: a.id,
-    title: a.title,
-    body: a.body,
-    region: a.region,
-    category: a.category,
-    publication: 'disetujui',
-    stage: a.status,
-    created_at: a.date,
-    history: a.history.map((h) => ({ kind: h.title, note: h.detail, date: h.date })),
-  }))
+  const adapted = asGeoRows(items)
   return (
     <Suspense
       fallback={
@@ -190,10 +212,16 @@ function RegionMap({
     >
       <GeoIntelligenceMap
         items={adapted}
+        linkedPrograms={programs}
         selectedRegion={selectedRegion}
         onSelectRegion={pick}
         selectedCategory={selectedCategory}
         onSelectCategory={pickCategory}
+        selectedStage={stage}
+        onSelectStage={pickStage}
+        until={until}
+        onUntil={onUntil}
+        exploreParams={params}
         exploreBasePath="/aspirasi"
         sourceLabel="Preview · Data Simulasi"
       />
@@ -203,10 +231,32 @@ function RegionMap({
 export default function Analytics({ needs = false }: { needs?: boolean }) {
   const { items } = usePreview(),
     navigate = useNavigate()
-  const [period, setPeriod] = useState('30 hari'),
-    [region, setRegion] = useState(''),
-    [cat, setCat] = useState(''),
-    [source, setSource] = useState('')
+  const [params, setParams] = useSearchParams()
+  function update(key: string, value: string) {
+    setParams(
+      (old) => {
+        const n = new URLSearchParams(old)
+        if (value) n.set(key, value)
+        else n.delete(key)
+        return n
+      },
+      { replace: true },
+    )
+  }
+  const period = periods.includes((params.get('periode') ?? '30') + ' hari')
+    ? (params.get('periode') ?? '30') + ' hari'
+    : '30 hari'
+  const region = params.get('wilayah') ?? '',
+    cat = params.get('kategori') ?? '',
+    source = params.get('kanal') ?? '',
+    stage = params.get('status') ?? '',
+    until = params.get('hingga') ?? ''
+  const setRegion = (v: string) => update('wilayah', v),
+    setCat = (v: string) => update('kategori', v),
+    setSource = (v: string) => update('kanal', v),
+    setPeriod = (v: string) => update('periode', String(parseInt(v))),
+    setUntil = (v: string) => update('hingga', v),
+    setStage = (v: string) => update('status', v)
   const [compare, setCompare] = useState(regions[1]),
     [focus, setFocus] = useState('')
   const days = parseInt(period),
@@ -215,18 +265,22 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
     (a) =>
       (!region || a.region === region) &&
       (!cat || a.category === cat) &&
-      (!source || a.source === source),
+      (!source || a.source === source) &&
+      (!stage || a.status === stage),
   )
-  const data = base.filter((a) => a.date >= daysBefore(days - 1))
-  const previous = base.filter(
-    (a) => a.date < daysBefore(days - 1) && a.date >= daysBefore(2 * days - 1),
+  const windowStart = daysBefore(days - 1)
+  const data = base.filter((a) => a.date >= windowStart && (!until || a.date <= until))
+  const exploreParams = new URLSearchParams(params)
+  exploreParams.set(
+    'periode',
+    String(until ? Math.max(1, 1 + Math.round((Date.parse(until) - Date.parse(windowStart)) / 86400000)) : days),
   )
+  const mapItems = all.filter((a) => (!source || a.source === source) && a.date >= windowStart)
+  const previous = base.filter((a) => a.date < daysBefore(days - 1) && a.date >= daysBefore(2 * days - 1))
   const sorted = [...data].sort((a, b) => b.date.localeCompare(a.date))
   const cats = categoryCounts(data),
     locations = counts(data, 'region'),
-    matchPrograms = programs.filter(
-      (p) => (!region || p.region === region) && (!cat || p.category === cat),
-    )
+    matchPrograms = programs.filter((p) => (!region || p.region === region) && (!cat || p.category === cat))
   const sent = counts(data, 'sentiment'),
     topics = Array.from(new Set(data.map((a) => a.title.split(' di ')[0])))
       .map((name) => ({ name, value: data.filter((a) => a.title.split(' di ')[0] === name).length }))
@@ -263,10 +317,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
         <button
           className="cm-text"
           onClick={() => {
-            setPeriod('30 hari')
-            setRegion('')
-            setCat('')
-            setSource('')
+            setParams({}, { replace: true })
             setFocus('')
           }}
         >
@@ -282,8 +333,8 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
             </span>
             <h2>{cats[0]?.name ?? 'Belum ada data'}</h2>
             <p>
-              {cats[0]?.value ?? 0} dari {data.length} aspirasi dalam filter ini. Frekuensi laporan
-              menggambarkan partisipasi pada sampel sintetis.
+              {cats[0]?.value ?? 0} dari {data.length} aspirasi dalam filter ini. Frekuensi laporan menggambarkan
+              partisipasi pada sampel sintetis.
             </p>
           </div>
           <Layers3 size={66} strokeWidth={1} />
@@ -291,16 +342,45 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
       ) : (
         <div className="cm-kpis">
           {stats.map(({ name, value, Icon }) => (
-            <div key={name}>
+            <button
+              type="button"
+              key={name}
+              aria-pressed={name === 'Aspirasi publik' ? !stage : stage === name}
+              onClick={() => setStage(name === 'Aspirasi publik' || name === stage ? '' : name)}
+            >
               <div>
                 <Icon size={18} />
                 <span>{name}</span>
               </div>
               <strong>{value.toLocaleString('id-ID')}</strong>
-            </div>
+            </button>
           ))}
         </div>
       )}
+      {needs && (
+        <TopicNetwork
+          items={asGeoRows(data)}
+          selectedCategory={cat}
+          onSelectCategory={setCat}
+          onSelectRegion={setRegion}
+          onSelectStage={setStage}
+          sourceLabel="Aspirasi sintetis"
+          exploreBasePath="/aspirasi"
+        />
+      )}
+      <RegionMap
+        items={mapItems}
+        selectedRegion={region}
+        pick={setRegion}
+        selectedCategory={cat}
+        pickCategory={setCat}
+        stage={stage}
+        pickStage={setStage}
+        until={until}
+        onUntil={setUntil}
+        params={exploreParams}
+      />
+
       <div className="cm-two">
         <Trend items={data} days={days} />
         <Distribution
@@ -354,13 +434,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
           {!related.length && <Empty />}
         </section>
       )}
-      <RegionMap
-        items={all.filter((a) => (!source || a.source === source) && a.date >= daysBefore(days - 1))}
-        selectedRegion={region}
-        pick={setRegion}
-        selectedCategory={cat}
-        pickCategory={setCat}
-      />
+
       <div className="cm-two">
         <section className="panel cm-panel">
           <PanelTitle
@@ -373,13 +447,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
           />
           {needs ? (
             <>
-              <SelectField
-                label="Pembanding"
-                value={compare}
-                options={regions}
-                change={setCompare}
-                all={false}
-              />
+              <SelectField label="Pembanding" value={compare} options={regions} change={setCompare} all={false} />
               <dl className="cm-dl">
                 <div>
                   <dt>{region || 'Seluruh wilayah'}</dt>
@@ -472,8 +540,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
             </span>
           </div>
           <p className="muted">
-            {sent.length} label sentimen teramati. Frekuensi laporan belum mewakili kebutuhan seluruh
-            populasi.
+            {sent.length} label sentimen teramati. Frekuensi laporan belum mewakili kebutuhan seluruh populasi.
           </p>
           <Link className="cm-text" to="/transparansi">
             Lihat metodologi <ArrowRight size={14} />

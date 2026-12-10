@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowUp,
+  ArrowDown,
   ArrowUpRight,
   BookOpen,
   Check,
@@ -9,6 +10,8 @@ import {
   FileText,
   MessageCircle,
   Paperclip,
+  PanelRightOpen,
+  Search,
   Plus,
   RefreshCw,
   Square,
@@ -16,9 +19,11 @@ import {
   X,
 } from 'lucide-react'
 import { useMemory, usePreview } from '../state'
+import AssistantContext, { AnswerChart, replyData, type ReplyData } from './AssistantContext'
+import './research-v2.css'
 import { answer, prompts, type Reply } from './assistant-service'
 
-type Message = Reply & { id: string; speaker: 'warga' | 'asisten'; attachment?: boolean }
+type Message = Reply & { id: string; speaker: 'warga' | 'asisten'; attachment?: boolean; chart?: ReplyData }
 type Conversation = { id: string; title: string; messages: Message[] }
 const first: Conversation = { id: 'percakapan-awal', title: 'Percakapan baru', messages: [] }
 export default function Assistant() {
@@ -27,11 +32,17 @@ export default function Assistant() {
   const [selected, setSelected] = useMemory('research.chat.selected', first.id)
   const current = threads.find((t) => t.id === selected) ?? threads[0]
   const [input, setInput] = useState('')
+  const [threadQuery, setThreadQuery] = useState('')
+  const [contextOpen, setContextOpen] = useState(() => window.matchMedia('(min-width:1250px)').matches)
   const [attached, setAttached] = useState(false)
-  const [stream, setStream] = useState<{ thread: string; message: string; reply: Reply } | null>(null)
+  const [stream, setStream] = useState<{ thread: string; message: string; reply: Reply; chart?: ReplyData } | null>(
+    null,
+  )
   const [clipboard, setClipboard] = useState('')
   const [feedback, setFeedback] = useState('')
   const bottom = useRef<HTMLDivElement>(null)
+  const follow = useRef(true)
+  const contextToggle = useRef<HTMLButtonElement>(null)
   const writer = useRef(setThreads)
   useEffect(() => {
     writer.current = setThreads
@@ -50,7 +61,14 @@ export default function Assistant() {
             : {
                 ...t,
                 messages: t.messages.map((m) =>
-                  m.id !== stream.message ? m : { ...m, text: chunk, ref: done ? stream.reply.ref : undefined },
+                  m.id !== stream.message
+                    ? m
+                    : {
+                        ...m,
+                        text: chunk,
+                        ref: done ? stream.reply.ref : undefined,
+                        chart: done ? stream.chart : undefined,
+                      },
                 ),
               },
         ),
@@ -63,10 +81,14 @@ export default function Assistant() {
     return () => window.clearInterval(timer)
   }, [stream])
   useEffect(() => {
-    if (current.messages.length) bottom.current?.scrollIntoView({ block: 'nearest' })
-  }, [current.messages.length])
+    if (current.messages.length && follow.current && stream) {
+      const pane = bottom.current?.parentElement
+      if (pane) pane.scrollTop = pane.scrollHeight
+    }
+  }, [current.messages, stream])
   const send = (question: string, regenerate = false) => {
     if (stream || !question.trim()) return
+    follow.current = true
     const text = question.trim(),
       id = crypto.randomUUID(),
       reply = answer(text, items)
@@ -83,13 +105,14 @@ export default function Assistant() {
         }
       }),
     )
-    setStream({ thread: current.id, message: id, reply })
+    setStream({ thread: current.id, message: id, reply, chart: replyData(reply, items) })
     setInput('')
     setAttached(false)
     setFeedback('')
   }
   const newThread = () => {
     setStream(null)
+    setThreadQuery('')
     if (current.messages.length === 0) {
       setInput('')
       setAttached(false)
@@ -110,9 +133,11 @@ export default function Assistant() {
       setFeedback('Penyalinan otomatis belum tersedia. Pilih teks jawaban untuk menyalin.')
     }
   }
-  const lastRef = [...current.messages].reverse().find((m) => m.ref)?.ref
+  const lastAnswer = [...current.messages].reverse().find((m) => m.speaker === 'asisten')
+  const lastRef = lastAnswer?.ref
+  const threadResults = threads.filter((t) => t.title.toLowerCase().includes(threadQuery.trim().toLowerCase()))
   return (
-    <section className="research r-chat panel">
+    <section className={'research r-chat panel ' + (contextOpen ? 'r-with-context' : '')}>
       <aside className="r-chat-aside">
         <div className="r-kicker">
           <MessageCircle /> Percakapan
@@ -121,8 +146,18 @@ export default function Assistant() {
           <Plus />
           Percakapan baru
         </button>
+        <label className="r-search r-thread-search">
+          <Search />
+          <input
+            aria-label="Cari percakapan"
+            placeholder="Cari percakapan"
+            value={threadQuery}
+            onChange={(e) => setThreadQuery(e.target.value)}
+          />
+        </label>
         <nav aria-label="Riwayat percakapan">
-          {threads.map((t) => (
+          {!threadResults.length && <p className="muted">Percakapan belum ditemukan.</p>}
+          {threadResults.map((t) => (
             <button
               key={t.id}
               aria-current={t.id === current.id ? 'page' : undefined}
@@ -147,8 +182,30 @@ export default function Assistant() {
             <strong>Asisten AspirasiLens</strong>
             <small>Jawaban terprogram · sesi lokal</small>
           </div>
+          <button
+            ref={contextToggle}
+            className="btn r-context-toggle"
+            aria-expanded={contextOpen}
+            aria-controls="research-context"
+            onClick={() => {
+              setContextOpen(!contextOpen)
+              if (!contextOpen) requestAnimationFrame(() => document.getElementById('research-context')?.focus())
+            }}
+          >
+            <PanelRightOpen size={17} />
+            Konteks
+          </button>
         </header>
-        <div className="r-messages" role="log" aria-label="Pesan percakapan" aria-live="off">
+        <div
+          className="r-messages"
+          onScroll={(e) => {
+            const el = e.currentTarget
+            follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48
+          }}
+          role="log"
+          aria-label="Pesan percakapan"
+          aria-live="off"
+        >
           {!current.messages.length && (
             <div className="r-chat-intro">
               <div className="r-emblem">
@@ -168,6 +225,7 @@ export default function Assistant() {
                 </div>
               )}
               <p>{m.text || (stream?.message === m.id ? 'Sedang mengetik…' : 'Respons dihentikan.')}</p>
+              {m.chart && <AnswerChart data={m.chart} />}
               {m.ref && (
                 <Link className="r-textlink" to={m.ref.path}>
                   <BookOpen />
@@ -191,6 +249,18 @@ export default function Assistant() {
           ))}
           <div ref={bottom} />
         </div>
+        {current.messages.length > 2 && (
+          <button
+            className="r-back"
+            onClick={() => {
+              follow.current = true
+              bottom.current?.scrollIntoView({ block: 'nearest' })
+            }}
+          >
+            <ArrowDown size={16} />
+            Pesan terbaru
+          </button>
+        )}
         <details className="r-prompts" open={!current.messages.length}>
           <summary>Pertanyaan contoh</summary>
           <div>
@@ -259,6 +329,16 @@ export default function Assistant() {
         </div>
         <span role="status">{feedback}</span>
       </div>
+      {contextOpen && (
+        <AssistantContext
+          items={items}
+          reply={lastAnswer}
+          onClose={() => {
+            setContextOpen(false)
+            contextToggle.current?.focus()
+          }}
+        />
+      )}
     </section>
   )
 }

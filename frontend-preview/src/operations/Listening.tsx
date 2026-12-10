@@ -3,6 +3,7 @@ import { Database, Download, FileClock, ListFilter, MessageSquareText, Pause, Pl
 import { useMemory, usePreview } from '../state'
 import { initialSources, nextComment, sampleComments, type CommentItem, type ManagedRecord } from './services'
 import { Empty, Metric, Section } from './parts'
+import { DistributionPlot } from './Presentation'
 
 export default function Listening() {
   const { log, notify } = usePreview()
@@ -37,6 +38,15 @@ export default function Listening() {
   }
   return (
     <div className="op-workspace">
+      <div className="op-banner">
+        <div className="op-banner-icon">
+          <Radio />
+        </div>
+        <div>
+          <h2>Public Signal Intelligence</h2>
+          <p>Telusuri topik percakapan dan sumbernya dalam aliran komentar sintetis.</p>
+        </div>
+      </div>
       <div className="op-metrics">
         <Metric name="Sumber terdaftar" value={sources.length} caption="Registri sumber sintetis" />
         <Metric name="Komentar" value={rows.length} caption="Terpisah dari aspirasi warga" />
@@ -67,6 +77,11 @@ export default function Listening() {
               </button>
             ))}
           </Section>
+          <Section title="Distribusi kanal">
+            <DistributionPlot
+              rows={sources.map((s) => ({ name: s.name, count: rows.filter((r) => r.source === s.id).length }))}
+            />
+          </Section>
           <Section title="Provenance">
             <dl className="op-definition">
               <dt>Asal</dt>
@@ -87,7 +102,11 @@ export default function Listening() {
                 <small>INGESTION PREVIEW</small>
                 <p>{activeSource ? 'Tambahkan contoh dari ' + activeSource.name + '.' : 'Pilih sumber yang tersedia.'}</p>
               </div>
-              <button className="btn primary" disabled={!activeSource || paused.includes(activeSource.id) || busy} onClick={ingest}>
+              <button
+                className="btn primary"
+                disabled={!activeSource || paused.includes(activeSource.id) || busy}
+                onClick={ingest}
+              >
                 <Download size={15} />
                 {busy ? 'Memuat contoh…' : 'Simulasikan impor'}
               </button>
@@ -96,7 +115,9 @@ export default function Listening() {
               <button
                 className="op-text-action"
                 onClick={() => {
-                  setPaused((old) => (old.includes(current.id) ? old.filter((id) => id !== current.id) : [...old, current.id]))
+                  setPaused((old) =>
+                    old.includes(current.id) ? old.filter((id) => id !== current.id) : [...old, current.id]
+                  )
                   log('Status simulasi sumber ' + current.id + ' diubah')
                 }}
               >
@@ -104,14 +125,30 @@ export default function Listening() {
                 {paused.includes(current.id) ? 'Aktifkan sumber' : 'Jeda sumber'}
               </button>
             )}
+            <details className="op-topic-explorer">
+              <summary>Telusuri distribusi topik</summary>
+              <DistributionPlot
+                value={topic}
+                choose={(name) => setTopic(topic === name ? 'Semua' : name)}
+                rows={topics.map((name) => ({
+                  name,
+                  count: rows.filter((r) => (selected === 'Semua' || r.source === selected) && r.topic === name).length
+                }))}
+              />
+            </details>
             <div className="op-filters">
               <label className="field">
                 Cari komentar
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Kata dalam komentar" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Kata dalam komentar"
+                />
               </label>
               <label className="field">
                 Topik
-                <select value={topic} onChange={(e) => setTopic(e.target.value)}>
+                <select aria-label="Topik" value={topic} onChange={(e) => setTopic(e.target.value)}>
                   <option>Semua</option>
                   {topics.map((t) => (
                     <option key={t}>{t}</option>
@@ -143,8 +180,8 @@ export default function Listening() {
           <div className="op-technical-note">
             <FileClock />
             <p>
-              Sumber dan komentar bersifat sintetis. Penggunaan data eksternal untuk analitik atau pelatihan memerlukan pemeriksaan izin,
-              kebijakan sumber, dan retensi.
+              Sumber dan komentar bersifat sintetis. Penggunaan data eksternal untuk analitik atau pelatihan memerlukan
+              pemeriksaan izin, kebijakan sumber, dan retensi.
             </p>
           </div>
         </div>

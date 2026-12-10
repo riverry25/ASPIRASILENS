@@ -3,18 +3,53 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { nav, authRoutes } from './navigation'
 import { roles, usePreview, type Role, type Scenario } from './state'
+import './styles/guide.css'
 import { Overlay } from './components/shared'
 export function Guide() {
   const { role, setRole } = usePreview(),
     navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const pages = [
+    {
+      path: '/',
+      title: 'Beranda',
+      section: 'Mulai',
+      desc: 'Pilih ruang data terhubung atau jelajahi simulasi.',
+      roles: undefined,
+    },
+    ...nav.filter((n) => n.path !== '/preview-guide'),
+    ...authRoutes.map(([path, title]) => ({
+      path,
+      title,
+      section: 'Akun',
+      desc: 'Coba alur akun demonstrasi.',
+      roles: undefined,
+    })),
+  ]
+  const matches = pages.filter((n) =>
+    [n.title, n.section, ...(n.roles || [])]
+      .join(' ')
+      .toLocaleLowerCase('id')
+      .includes(query.trim().toLocaleLowerCase('id')),
+  )
   return (
-    <div className="stack">
-      <div className="notice">
-        Semua halaman menggunakan data sintetis. Akun, tanggapan instansi, FactCheck, dan percakapan AI disimulasikan di memori browser.
-        Model ML belum dievaluasi.
-      </div>
-      <section className="panel">
-        <h2>Peran reviewer</h2>
+    <div className="stack review-atlas">
+      <div className="guide-tools">
+        <div>
+          <h2>Jelajahi alur aplikasi</h2>
+          <p>
+            Halaman di panduan ini memakai data simulasi. Membuka halaman khusus akan mengaktifkan peran yang sesuai.
+          </p>
+        </div>
+        <label className="field">
+          Cari halaman atau peran
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Misalnya, moderator"
+          />
+        </label>
         <label className="field">
           Peran aktif
           <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
@@ -23,31 +58,41 @@ export function Guide() {
             ))}
           </select>
         </label>
-      </section>
-      <section className="panel">
-        <h2>Direktori halaman</h2>
-        <div className="directory">
-          {[
-            { path: '/', title: 'Beranda', roles: undefined },
-            ...nav.filter((n) => n.path != '/preview-guide'),
-            ...authRoutes.map(([path, title]) => ({ path, title, roles: undefined })),
-          ].map((n) => (
-            <button
-              key={n.path}
-              onClick={() => {
-                if (n.roles && !n.roles.includes(role)) setRole(n.roles[0])
-                navigate(n.path)
-              }}
-            >
-              <span>
-                {n.title}
-                <small>{n.roles?.join(' / ') || 'Semua peran'} · Preview interaktif</small>
-              </span>
+      </div>
+      {!matches.length && (
+        <p role="status">
+          Tidak ada halaman yang cocok.{' '}
+          <button className="btn" onClick={() => setQuery('')}>
+            Tampilkan semua
+          </button>
+        </p>
+      )}
+      <div className="guide-grid" aria-label="Direktori halaman">
+        {matches.map((n) => (
+          <button
+            key={n.path}
+            className="guide-preview"
+            onClick={() => {
+              if (n.roles && !n.roles.includes(role)) setRole(n.roles[0])
+              navigate(n.path)
+            }}
+          >
+            <img
+              loading="lazy"
+              width="480"
+              height="320"
+              alt=""
+              src={'/review-thumbs/' + (n.path.slice(1).replaceAll('/', '-') || 'beranda') + '.webp'}
+            />
+            <span>
+              <strong>{n.title}</strong>
               <ArrowUpRight size={16} />
-            </button>
-          ))}
-        </div>
-      </section>
+              <small>{n.desc}</small>
+              <small>{n.roles?.join(' / ') || 'Semua peran'} · Preview interaktif</small>
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

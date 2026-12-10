@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import { publicItems } from '../community/data'
 import { usePreview } from '../state'
+import JourneyDetail from './JourneyDetail'
+import './research-v2.css'
 const pipeline = [
   {
     label: 'Aspirasi',
@@ -86,6 +88,7 @@ export default function Transparency() {
   const { items } = usePreview(),
     [idx, setIdx] = useState(0),
     p = pipeline[idx]
+  const collection = publicItems(items)
   return (
     <div className="research research-stack">
       <section className="r-ledger">
@@ -93,7 +96,7 @@ export default function Transparency() {
           <Database />
         </div>
         <div>
-          <div className="r-kicker">Provenance data</div>
+          <div className="r-kicker">Sumber data · simulasi lokal</div>
           <h2>Dari mana angka berasal?</h2>
           <p>
             {publicItems(items).length} aspirasi publik pada sesi ini dapat ditelusuri ke koleksi sintetis yang sama.
@@ -110,6 +113,13 @@ export default function Transparency() {
           Metodologi
         </div>
         <h2>Perjalanan satu aspirasi</h2>
+        <div className="r-journey-meter">
+          <span>Posisi dalam alur</span>
+          <progress aria-label="Posisi tahap" value={idx + 1} max={pipeline.length} />
+          <strong>
+            {idx + 1} / {pipeline.length}
+          </strong>
+        </div>
         <div className="r-pipeline">
           {pipeline.map(({ label, icon: Icon }, i) => (
             <button key={label} aria-pressed={idx === i} onClick={() => setIdx(i)}>
@@ -126,6 +136,7 @@ export default function Transparency() {
           <p>{p.body}</p>
           <strong>Keluaran</strong>
           <p>{p.output}</p>
+          <JourneyDetail stage={idx} example={collection[0]} count={collection.length} />
         </div>
       </section>
       <div className="research-split">
@@ -151,7 +162,11 @@ export default function Transparency() {
           <dl className="r-dl">
             {[
               ['Data asli', 'Catatan yang diperoleh dari peristiwa nyata. Semua catatan preview bersifat sintetis.'],
-              ['Prediksi', 'Usulan label dari suatu metode, yang memerlukan evaluasi.'],
+              ['Data anonim', 'Catatan yang identitasnya telah dilindungi menurut proses peninjauan yang berlaku.'],
+              ['Hasil rule-based', 'Label berdasarkan aturan atau kamus yang ditetapkan.'],
+              ['Hasil model', 'Prediksi dari model yang dilatih dan dievaluasi pada data berizin.'],
+              ['Hasil simulasi', 'Data atau keluaran contoh untuk mengevaluasi desain.'],
+              ['Kesimpulan', 'Penilaian atas klaim dalam lingkup bukti yang diperiksa.'],
               ['Opini', 'Penilaian atau pengalaman menurut penuturnya.'],
               ['Klaim', 'Pernyataan faktual dengan konteks yang dapat diperiksa.'],
               ['Bukti', 'Catatan yang dapat ditelusuri dan dinilai relevansinya terhadap klaim.'],

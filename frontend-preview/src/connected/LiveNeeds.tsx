@@ -1,6 +1,19 @@
+import { useSearchParams } from 'react-router-dom'
+import { DatedTrend } from './DatedTrend'
+import { inSnapshot } from './geoData'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Inbox, RefreshCw, RotateCcw } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { getCategoryColor } from '../styles/tokens'
 import { useAllPublic } from './LiveData'
 import { TopicNetwork } from './TopicNetwork'
@@ -9,8 +22,26 @@ const GeoIntelligenceMap = lazy(() => import('./GeoIntelligenceMap'))
 
 export function LiveNeeds() {
   const [version, setVersion] = useState(0)
-  const [selectedRegion, setSelectedRegion] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
+  const [params, setParams] = useSearchParams()
+  const selectedRegion = params.get('wilayah') ?? '',
+    selectedCategory = params.get('kategori') ?? '',
+    stage = params.get('tahap') ?? '',
+    until = params.get('hingga') ?? ''
+  function update(key: string, value: string) {
+    setParams(
+      (old) => {
+        const next = new URLSearchParams(old)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      },
+      { replace: true },
+    )
+  }
+  const setSelectedRegion = (v: string) => update('wilayah', v),
+    setSelectedCategory = (v: string) => update('kategori', v),
+    setStage = (v: string) => update('tahap', v),
+    setUntil = (v: string) => update('hingga', v)
   const { data, error } = useAllPublic(version)
   const refresh = () => setVersion((v) => v + 1)
 
@@ -19,9 +50,9 @@ export function LiveNeeds() {
     return data.filter((r) => {
       if (selectedRegion && r.region.trim().toLowerCase() !== selectedRegion.trim().toLowerCase()) return false
       if (selectedCategory && r.category !== selectedCategory) return false
-      return true
+      return (!stage || r.stage === stage) && inSnapshot(r, until)
     })
-  }, [data, selectedRegion, selectedCategory])
+  }, [data, selectedRegion, selectedCategory, stage, until])
 
   const categoryRank = useMemo(() => {
     const map = new Map<string, number>()
@@ -35,12 +66,13 @@ export function LiveNeeds() {
 
   // Category x Region Matrix (Heatmap)
   const heatmap = useMemo(() => {
-    if (!data) return { regions: [] as string[], categories: [] as string[], matrix: new Map<string, number>(), max: 1 }
+    if (!data)
+      return { regions: [] as string[], categories: [] as string[], matrix: new Map<string, number>(), max: 1 }
     const regSet = new Map<string, string>()
     const catSet = new Set<string>()
     const matrix = new Map<string, number>()
     let max = 1
-    for (const r of data) {
+    for (const r of filtered) {
       const rk = r.region.trim().toLowerCase()
       if (!rk) continue
       if (!regSet.has(rk)) regSet.set(rk, r.region.trim())
@@ -56,7 +88,7 @@ export function LiveNeeds() {
       matrix,
       max,
     }
-  }, [data])
+  }, [data, filtered])
 
   if (error) {
     return (
@@ -88,12 +120,11 @@ export function LiveNeeds() {
           {selectedCategory ? ` · Kategori: ${selectedCategory}` : ''}.
         </p>
         <div className="row">
-          {(selectedRegion || selectedCategory) && (
+          {(selectedRegion || selectedCategory || stage || until) && (
             <button
               className="btn"
               onClick={() => {
-                setSelectedRegion('')
-                setSelectedCategory('')
+                setParams({}, { replace: true })
               }}
             >
               <RotateCcw size={14} /> Reset filter
@@ -116,7 +147,8 @@ export function LiveNeeds() {
       ) : (
         <>
           <TopicNetwork
-            items={data}
+            items={filtered}
+            onSelectStage={setStage}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
             onSelectRegion={setSelectedRegion}
@@ -131,9 +163,20 @@ export function LiveNeeds() {
               </section>
             }
           >
-            <GeoIntelligenceMap items={data} selectedRegion={selectedRegion} onSelectRegion={setSelectedRegion} />
+            <GeoIntelligenceMap
+              items={data}
+              selectedRegion={selectedRegion}
+              onSelectRegion={setSelectedRegion}
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+              selectedStage={stage}
+              onSelectStage={setStage}
+              until={until}
+              onUntil={setUntil}
+            />
           </Suspense>
 
+          <DatedTrend rows={filtered} />
           <section className="dash-split">
             <article className="panel stack">
               <div>
@@ -145,7 +188,11 @@ export function LiveNeeds() {
               ) : (
                 <div className="chart-box">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={categoryRank} layout="vertical" margin={{ top: 6, right: 28, left: 20, bottom: 6 }}>
+                    <BarChart
+                      data={categoryRank}
+                      layout="vertical"
+                      margin={{ top: 6, right: 28, left: 20, bottom: 6 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                       <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} />
                       <YAxis type="category" dataKey="name" width={116} tick={{ fontSize: 12, fill: '#0f172a' }} />
@@ -154,7 +201,11 @@ export function LiveNeeds() {
                         contentStyle={{ borderRadius: 10, borderColor: '#cbd5e1', fontSize: 13 }}
                       />
                       <Bar dataKey="jumlah" radius={[0, 6, 6, 0]} maxBarSize={26}>
-                        <LabelList dataKey="jumlah" position="right" style={{ fontSize: 12, fill: '#0f172a', fontWeight: 600 }} />
+                        <LabelList
+                          dataKey="jumlah"
+                          position="right"
+                          style={{ fontSize: 12, fill: '#0f172a', fontWeight: 600 }}
+                        />
                         {categoryRank.map((entry) => (
                           <Cell
                             key={entry.name}
@@ -206,7 +257,18 @@ export function LiveNeeds() {
                                 background: val ? `rgba(13, 148, 136, ${alpha.toFixed(2)})` : 'transparent',
                               }}
                             >
-                              {val}
+                              <button
+                                type="button"
+                                aria-label={cat + ' · ' + rk + ' · ' + val + ' aspirasi'}
+                                onClick={() => {
+                                  const next = new URLSearchParams(params)
+                                  next.set('kategori', cat)
+                                  next.set('wilayah', heatmap.regions.find(([k]) => k === rk)?.[1] ?? rk)
+                                  setParams(next, { replace: true })
+                                }}
+                              >
+                                {val}
+                              </button>
                             </td>
                           )
                         })}

@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Clock, Newspaper, Searc
 import { useMemory } from '../state'
 import { articles, filterArticles, type Article } from './catalog'
 import Art from './Art'
+import ReadingProgress from './ReadingProgress'
+import './research-v2.css'
 
 function Metadata({ a }: { a: Article }) {
   return (
@@ -41,6 +43,7 @@ export default function News() {
           Kembali ke redaksi
         </button>
         <article className="panel r-article">
+          <ReadingProgress articleId={selected.id} />
           <div className="r-article-mast">
             <div className="r-kicker">
               <Newspaper />
@@ -54,7 +57,7 @@ export default function News() {
             </div>
           </div>
           <Art kind={selected.art} />
-          <div className="r-prose">
+          <div className="r-prose r-journal-prose">
             {selected.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
@@ -77,7 +80,12 @@ export default function News() {
               .slice(0, 2)
               .map((a) => (
                 <Link key={a.id} to={'?id=' + a.id}>
-                  {a.title}
+                  <span>
+                    <small>
+                      {a.category} · {a.minutes} menit baca
+                    </small>
+                    <strong>{a.title}</strong>
+                  </span>
                   <ArrowRight />
                 </Link>
               ))}

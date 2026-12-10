@@ -1,10 +1,32 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Clock, FileCheck2, Inbox, MapPin, RefreshCw, RotateCcw, Wrench } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  Inbox,
+  MapPin,
+  RefreshCw,
+  RotateCcw,
+  Wrench,
+} from 'lucide-react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { getCategoryColor, STAGE_COLORS, STAGE_ORDER } from '../styles/tokens'
 import { stageTone, useAllPublic, useRead } from './LiveData'
 
+import { DatedTrend } from './DatedTrend'
+import { exploreUrl, inSnapshot, rowDate } from './geoData'
 const GeoIntelligenceMap = lazy(() => import('./GeoIntelligenceMap'))
 
 type StageRow = { stage: string; total: number }
@@ -14,13 +36,14 @@ export function LiveDashboard() {
   const [lastUpdated, setLastUpdated] = useState(() => new Date())
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: stages, error: stageErr } = useRead<StageRow[]>('al_dashboard', {}, version)
-  const { data: publicRows } = useAllPublic(version)
+  const { data: publicRows, error: rowsError } = useAllPublic(version)
 
+  const until = searchParams.get('hingga') ?? ''
   const region = searchParams.get('wilayah') ?? ''
   const category = searchParams.get('kategori') ?? ''
   const stageFilter = searchParams.get('tahap') ?? ''
 
-  const setParam = (key: 'wilayah' | 'kategori' | 'tahap', val: string) => {
+  const setParam = (key: 'wilayah' | 'kategori' | 'tahap' | 'hingga', val: string) => {
     const next = new URLSearchParams(searchParams)
     if (val) next.set(key, val)
     else next.delete(key)
@@ -45,7 +68,9 @@ export function LiveDashboard() {
   }, [allRows])
 
   const categoryOptions = useMemo(() => {
-    return Array.from(new Set(allRows.map((r) => r.category).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id-ID'))
+    return Array.from(new Set(allRows.map((r) => r.category).filter(Boolean))).sort((a, b) =>
+      a.localeCompare(b, 'id-ID'),
+    )
   }, [allRows])
 
   const filtered = useMemo(() => {
@@ -53,16 +78,24 @@ export function LiveDashboard() {
       if (region && r.region.trim().toLowerCase() !== region.trim().toLowerCase()) return false
       if (category && r.category !== category) return false
       if (stageFilter && r.stage !== stageFilter) return false
-      return true
+      return inSnapshot(r, until)
     })
-  }, [allRows, region, category, stageFilter])
+  }, [allRows, region, category, stageFilter, until])
 
-  const hasFilter = Boolean(region || category || stageFilter)
+  const hasFilter = Boolean(region || category || stageFilter || until)
 
-  if (stageErr) {
+  if (stageErr || rowsError) {
     return (
       <section className="panel stack">
-        <p role="alert">{stageErr}</p>
+        {stages && (
+          <>
+            <h2>{stages.reduce((sum, r) => sum + Number(r.total), 0)} aspirasi publik</h2>
+            <p className="muted">
+              Agregat nasional. Rincian wilayah dan filter memerlukan daftar aspirasi yang sedang tidak tersedia.
+            </p>
+          </>
+        )}
+        <p role="alert">{stageErr || rowsError}</p>
         <div className="row">
           <button className="btn" onClick={refresh}>
             <RefreshCw size={15} /> Muat ulang
@@ -72,7 +105,7 @@ export function LiveDashboard() {
     )
   }
 
-  if (!stages) {
+  if (!stages || !publicRows) {
     return (
       <section className="stack" role="status">
         <div className="exec-strip">
@@ -89,17 +122,13 @@ export function LiveDashboard() {
   }
 
   const nationalTotal = stages.reduce((sum, r) => sum + Number(r.total), 0)
-  const total = hasFilter ? filtered.length : nationalTotal
+  const total = filtered.length
 
   const byStage = new Map<string, number>()
-  if (hasFilter) {
-    for (const r of filtered) byStage.set(r.stage, (byStage.get(r.stage) ?? 0) + 1)
-  } else {
-    for (const s of stages) byStage.set(s.stage, Number(s.total))
-  }
+  for (const r of filtered) byStage.set(r.stage, (byStage.get(r.stage) ?? 0) + 1)
 
   const forwarded = byStage.get('Diteruskan') ?? 0
-  const activeHandling = (byStage.get('Ditanggapi') ?? 0) + (byStage.get('Ditindaklanjuti') ?? 0)
+  const activeHandling = byStage.get('Ditanggapi') ?? 0
   const resolved = byStage.get('Diselesaikan') ?? 0
   const trackedRegions = new Set(allRows.map((r) => r.region.trim().toLowerCase()).filter(Boolean)).size
 
@@ -134,7 +163,11 @@ export function LiveDashboard() {
               </option>
             ))}
           </select>
-          <select aria-label="Filter kategori" value={category} onChange={(e) => setParam('kategori', e.target.value)}>
+          <select
+            aria-label="Filter kategori"
+            value={category}
+            onChange={(e) => setParam('kategori', e.target.value)}
+          >
             <option value="">Semua kategori</option>
             {categoryOptions.map((c) => (
               <option key={c} value={c}>
@@ -142,7 +175,11 @@ export function LiveDashboard() {
               </option>
             ))}
           </select>
-          <select aria-label="Filter tahap" value={stageFilter} onChange={(e) => setParam('tahap', e.target.value)}>
+          <select
+            aria-label="Filter tahap"
+            value={stageFilter}
+            onChange={(e) => setParam('tahap', e.target.value)}
+          >
             <option value="">Semua tahap</option>
             {STAGE_ORDER.map((st) => (
               <option key={st} value={st}>
@@ -163,7 +200,11 @@ export function LiveDashboard() {
 
       {/* Clickable Executive Statistical Overview Strip */}
       <section className="exec-strip" aria-label="Ringkasan statistik aspirasi">
-        <button type="button" className={'exec-cell ' + (!stageFilter ? 'active-kpi' : '')} onClick={() => setParam('tahap', '')}>
+        <button
+          type="button"
+          className={'exec-cell ' + (!stageFilter ? 'active-kpi' : '')}
+          onClick={() => setParam('tahap', '')}
+        >
           <div className="kpi-card-top">
             <span>{hasFilter ? 'Aspirasi Tersaring' : 'Total Aspirasi Publik'}</span>
             <FileCheck2 size={18} />
@@ -189,11 +230,11 @@ export function LiveDashboard() {
           onClick={() => setParam('tahap', stageFilter === 'Ditanggapi' ? '' : 'Ditanggapi')}
         >
           <div className="kpi-card-top">
-            <span>Sedang Ditangani</span>
+            <span>Ditanggapi</span>
             <Wrench size={18} />
           </div>
           <div className="kpi-val">{activeHandling}</div>
-          <span className="kpi-sub">Ditanggapi & ditindaklanjuti</span>
+          <span className="kpi-sub">Tanggapan telah dicatat</span>
         </button>
         <button
           type="button"
@@ -209,14 +250,20 @@ export function LiveDashboard() {
         </button>
       </section>
 
-      {nationalTotal === 0 ? (
+      {nationalTotal > allRows.length && (
+        <p className="notice">
+          Visualisasi mencakup {allRows.length} dari {nationalTotal} aspirasi publik yang tercatat.
+        </p>
+      )}
+      {allRows.length === 0 ? (
         <section className="empty-box">
           <span className="empty-icon" aria-hidden="true">
             <Inbox size={20} />
           </span>
           <strong>Belum ada aspirasi publik yang disetujui.</strong>
           <p className="muted" style={{ maxWidth: 460 }}>
-            Data Command Center dihitung langsung dari aspirasi masyarakat yang telah lolos moderasi di database Supabase.
+            Data Command Center dihitung langsung dari aspirasi masyarakat yang telah lolos moderasi di database
+            Supabase.
           </p>
         </section>
       ) : (
@@ -232,6 +279,8 @@ export function LiveDashboard() {
           >
             <GeoIntelligenceMap
               items={allRows}
+              until={until}
+              onUntil={(day) => setParam('hingga', day)}
               selectedRegion={region}
               onSelectRegion={(r) => setParam('wilayah', r)}
               selectedCategory={category}
@@ -241,6 +290,7 @@ export function LiveDashboard() {
             />
           </Suspense>
 
+          <DatedTrend rows={filtered} />
           <section className="dash-split">
             <div className="stack">
               <article className="panel stack">
@@ -260,7 +310,11 @@ export function LiveDashboard() {
                         contentStyle={{ borderRadius: 10, borderColor: '#cbd5e1', fontSize: 13 }}
                       />
                       <Bar dataKey="jumlah" radius={[6, 6, 0, 0]} maxBarSize={44}>
-                        <LabelList dataKey="jumlah" position="top" style={{ fontSize: 12, fill: '#0f172a', fontWeight: 600 }} />
+                        <LabelList
+                          dataKey="jumlah"
+                          position="top"
+                          style={{ fontSize: 12, fill: '#0f172a', fontWeight: 600 }}
+                        />
                         {stageChartData.map((entry) => (
                           <Cell
                             key={entry.stage}
@@ -284,16 +338,29 @@ export function LiveDashboard() {
                   </div>
                   <div className="chart-box" style={{ height: Math.max(180, categoryChartData.length * 44) }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={categoryChartData} layout="vertical" margin={{ top: 4, right: 28, left: 16, bottom: 4 }}>
+                      <BarChart
+                        data={categoryChartData}
+                        layout="vertical"
+                        margin={{ top: 4, right: 28, left: 16, bottom: 4 }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                         <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} />
-                        <YAxis type="category" dataKey="name" width={118} tick={{ fontSize: 12, fill: '#0f172a' }} />
+                        <YAxis
+                          type="category"
+                          dataKey="name"
+                          width={118}
+                          tick={{ fontSize: 12, fill: '#0f172a' }}
+                        />
                         <Tooltip
                           formatter={(val) => [`${val} aspirasi`, 'Jumlah']}
                           contentStyle={{ borderRadius: 10, borderColor: '#cbd5e1', fontSize: 13 }}
                         />
                         <Bar dataKey="jumlah" radius={[0, 6, 6, 0]} maxBarSize={24}>
-                          <LabelList dataKey="jumlah" position="right" style={{ fontSize: 12, fill: '#0f172a', fontWeight: 600 }} />
+                          <LabelList
+                            dataKey="jumlah"
+                            position="right"
+                            style={{ fontSize: 12, fill: '#0f172a', fontWeight: 600 }}
+                          />
                           {categoryChartData.map((entry) => (
                             <Cell
                               key={entry.name}
@@ -316,7 +383,10 @@ export function LiveDashboard() {
                   <span className="eyebrow-tag">ALIRAN PUBLIK</span>
                   <h3>Aspirasi Publik Terbaru</h3>
                 </div>
-                <Link className="text-link" to="/terhubung/publik">
+                <Link
+                  className="text-link"
+                  to={exploreUrl('/terhubung/publik', undefined, region, category, stageFilter, until)}
+                >
                   Lihat semua <ArrowRight size={14} />
                 </Link>
               </div>
@@ -326,21 +396,36 @@ export function LiveDashboard() {
                 <p className="muted">Tidak ada aspirasi publik yang cocok dengan filter aktif.</p>
               ) : (
                 <div>
-                  {filtered.slice(0, 8).map((item) => (
-                    <div key={item.id} className="feed-row">
-                      <strong>{item.title}</strong>
-                      <div className="md-item-meta">
-                        <span className={'st-pill ' + stageTone(item.stage)}>{item.stage}</span>
-                        <span className="cat-chip">
-                          <i style={{ background: getCategoryColor(item.category) }} />
-                          {item.category}
-                        </span>
-                        <span>
-                          <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {item.region}
-                        </span>
+                  {[...filtered]
+                    .sort((a, b) => rowDate(b).localeCompare(rowDate(a)))
+                    .slice(0, 8)
+                    .map((item) => (
+                      <div key={item.id} className="feed-row">
+                        <Link
+                          to={exploreUrl(
+                            '/terhubung/publik',
+                            undefined,
+                            region,
+                            category,
+                            stageFilter,
+                            until,
+                            item.id,
+                          )}
+                        >
+                          {item.title}
+                        </Link>
+                        <div className="md-item-meta">
+                          <span className={'st-pill ' + stageTone(item.stage)}>{item.stage}</span>
+                          <span className="cat-chip">
+                            <i style={{ background: getCategoryColor(item.category) }} />
+                            {item.category}
+                          </span>
+                          <span>
+                            <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {item.region}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               )}
             </article>

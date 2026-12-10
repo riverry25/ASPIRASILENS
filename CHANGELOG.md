@@ -3,6 +3,13 @@
 Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat release ini. Gunakan Added / Changed / Fixed / Security / Deprecated / Removed, sesuai perubahan aktual.
 
 ## [Unreleased]
+
+### Changed — 2026-12-10 · Review frontend V2
+
+- Dashboard, eksplorasi aspirasi, dan analisis kebutuhan meneruskan filter wilayah, kategori, tahap, serta tanggal lewat URL. Peta dan panel wilayah memakai pilihan yang sama.
+- FactCheck, Assistant, program, jurnal, transparansi, dan ruang operasional mendapat interaksi untuk memeriksa isi serta asal data. Panduan reviewer menyertakan thumbnail aktual dan navigasi berbasis peran.
+- Pencarian data terhubung menelusuri seluruh halaman RPC publik yang tersedia. [Review visual dan hasil regresi](frontend-preview/review/redesign/REVIEW.md).
+
 ### Added & Changed — 2026-12-10 · SUP-001
 - Penyatuan jalur utama Beranda (`frontend-preview/src/landing/Landing.tsx`) dan AppShell (`Connected.tsx`) ke satu Dashboard utama Supabase (`/terhubung/dashboard`), sementara fitur AI tetap berlabel `Demo`.
 - Pembaruan desain eksekutif anti-AI-slop (`connected.css`, `LiveDashboard.tsx`) dengan *single-surface metric strip*, filter sinkron URL (`wilayah`, `kategori`, `tahap`), grafik Recharts berlabel angka langsung, dan ruang kerja Master-Detail + Linimasa (`LiveData.tsx`).

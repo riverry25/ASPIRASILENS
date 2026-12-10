@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate, useParams } from 'react-router-dom'
+import { Link, NavLink, useNavigate, useParams, useLocation } from 'react-router-dom'
 import {
   Bell,
   Building2,
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { Brand, Overlay } from '../components/shared'
 import { database, type Account } from './api'
+import { PublicSearch } from './publicSearch'
 import { LiveData, useRead } from './LiveData'
 import { LiveDashboard } from './LiveDashboard'
 import { LiveNeeds } from './LiveNeeds'
@@ -185,6 +186,7 @@ function Workspace({
     [error, setError] = useState('')
   const { data: account, error: readError } = useRead<Account>('al_account', {}, version)
   const active = pages.find((p) => p.path === scope)
+  const location = useLocation()
   const visible = pages.filter((p) => !p.roles || p.roles.includes(account?.role ?? ''))
 
   useEffect(() => {
@@ -242,7 +244,7 @@ function Workspace({
   const pageHeading =
     scope === 'instansi' && account?.region
       ? `Tanggapan Instansi — Wilayah ${account.region}`
-      : active?.title ?? 'Halaman tidak tersedia'
+      : (active?.title ?? 'Halaman tidak tersedia')
 
   return (
     <div className={'shell ' + (compact ? 'compact' : '')}>
@@ -276,7 +278,7 @@ function Workspace({
               aria-label="Buka pencarian cepat"
             >
               <Search size={15} />
-              <span>Cari halaman…</span>
+              <span>Cari halaman dan data…</span>
               <kbd>Ctrl K</kbd>
             </button>
             <span className="live-pill">Data Terhubung · Supabase</span>
@@ -306,7 +308,7 @@ function Workspace({
           </div>
         </header>
 
-        <main id="main-content" className="workspace">
+        <main id="main-content" className={scope === 'dashboard' ? 'workspace atlas-workspace' : 'workspace'}>
           {!['transparansi', 'factcheck', 'assistant', 'laboratorium'].includes(scope) && (
             <div className="live-page-head">
               <div>
@@ -365,7 +367,7 @@ function Workspace({
               )}
             </Suspense>
           ) : (
-            <LiveData key={scope} scope={scope} account={account} />
+            <LiveData key={scope + location.search} scope={scope} account={account} />
           )}
         </main>
       </div>
@@ -383,13 +385,15 @@ function Workspace({
               type="search"
               value={cmdQuery}
               onChange={(e) => setCmdQuery(e.target.value)}
-              placeholder="Ketik nama halaman atau fitur (mis. Dashboard, Kebutuhan, Moderasi)…"
+              placeholder="Cari halaman, wilayah, aspirasi, program, atau artikel…"
               aria-label="Cari halaman"
             />
           </label>
           <div className="cmd-list">
             {visible
-              .filter((p) => (p.title + ' ' + p.section + ' ' + p.subtitle).toLowerCase().includes(cmdQuery.trim().toLowerCase()))
+              .filter((p) =>
+                (p.title + ' ' + p.section + ' ' + p.subtitle).toLowerCase().includes(cmdQuery.trim().toLowerCase()),
+              )
               .map((p) => (
                 <button
                   key={p.path}
@@ -403,11 +407,22 @@ function Workspace({
                   <p.icon size={17} />
                   <div>
                     <strong>{p.title}</strong>
-                    <small>{p.section} · {p.subtitle}</small>
+                    <small>
+                      {p.section} · {p.subtitle}
+                    </small>
                   </div>
                 </button>
               ))}
           </div>
+          {cmdOpen && cmdQuery.trim().length >= 2 && (
+            <PublicSearch
+              query={cmdQuery}
+              choose={(path) => {
+                setCmdOpen(false)
+                navigate('/terhubung/' + path)
+              }}
+            />
+          )}
         </div>
       </Overlay>
     </div>
