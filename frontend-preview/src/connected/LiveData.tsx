@@ -7,9 +7,7 @@ import {
   Check,
   Clock3,
   Copy,
-  FileText,
   Inbox,
-  Landmark,
   LayoutList,
   List,
   MapPin,
@@ -199,6 +197,51 @@ type Entry = Row & Article & { kind: string; note: string; total: number; create
 
 const STAGE_FILTERS = ['Semua', 'Diterima', 'Diteruskan', 'Ditanggapi', 'Ditindaklanjuti', 'Diselesaikan']
 
+function ProgramRegister({ rows }: { rows: Entry[] }) {
+  return (
+    <section className="v41-register" aria-label="Daftar program pemerintah">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Program</th>
+            <th scope="col">Periode</th>
+            <th scope="col">Target</th>
+            <th scope="col">Realisasi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const percent = row.target && row.target > 0 ? Math.round(((row.realized ?? 0) / row.target) * 100) : null
+            return (
+              <tr key={row.id}>
+                <th scope="row"><strong>{row.title}</strong><p>{row.body}</p></th>
+                <td>{row.period || (row.updated_at ? new Date(row.updated_at).toLocaleDateString('id-ID') : '?')}</td>
+                <td>{row.target == null ? '?' : [row.target, row.unit].filter(Boolean).join(' ')}</td>
+                <td>
+                  {row.realized == null ? '?' : [row.realized, row.unit].filter(Boolean).join(' ')}
+                  {percent !== null && <small>{percent}% dari target</small>}
+                </td>
+              </tr>
+            )
+          })}
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={4}>
+                <div className="v41-register-empty">
+                  <h2>Belum ada program yang dipublikasikan</h2>
+                  <p>Periode, target, dan realisasi akan tersedia ketika pengelola memublikasikan program.</p>
+                  <Link className="btn" to="/program">Lihat Contoh Demo <ArrowRight size={15} /></Link>
+                  <Link className="text-link" to="/terhubung/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
+                </div>
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
 export function LiveData({ scope, account }: { scope: string; account: Account }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [page, setPage] = useState(0),
@@ -259,9 +302,9 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
 
   const displayed = collection ? filtered.slice(page * 25, (page + 1) * 25) : filtered
   const selected = useMemo(() => {
-    if (!displayed.length) return null
+    if (catalog || notifications || !displayed.length) return null
     return displayed.find((r) => r.id === selectedId) ?? displayed[0]
-  }, [displayed, selectedId])
+  }, [catalog, notifications, displayed, selectedId])
 
   async function copyTrackingId(idVal: string) {
     try {
@@ -291,7 +334,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
   }, [selected, recordedStages])
 
   return (
-    <div className="stack">
+    <div className={catalog ? 'stack v4-live-catalog' : 'stack'}>
       {catalog && account.role === 'Administrator' && <Publish kind={scope} refresh={refresh} />}
 
       {Object.values(cross).some(Boolean) && (
@@ -405,75 +448,19 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         </section>
       ) : !filtered.length ? (
         catalog && !query ? (
-          <div className="stack">
-            <CalmEmptyState
-              icon={scope === 'program' ? <Landmark size={22} /> : <FileText size={22} />}
-              title={
-                scope === 'program'
-                  ? 'Belum ada program yang dipublikasikan'
-                  : 'Belum ada informasi publik yang diterbitkan'
-              }
-              description={
-                scope === 'program'
-                  ? 'Daftar program pemerintah beserta target, realisasi, satuan capaian, dan periode pemantauan akan tampil di sini setelah diterbitkan oleh pengelola.'
-                  : 'Artikel kebijakan, ringkasan layanan, dan edukasi publik bersumber akan tampil di sini setelah diterbitkan oleh redaksi pengelola.'
-              }
-              actions={
-                <>
-                  <Link className="btn primary" to="/terhubung/dashboard">
-                    Buka Dashboard <ArrowRight size={15} />
-                  </Link>
-                  <Link className="btn" to={scope === 'program' ? '/program' : '/informasi'}>
-                    Lihat Contoh Demo
-                  </Link>
-                </>
-              }
-            />
-            <div className="empty-blueprint-grid">
-              {(scope === 'program'
-                ? [
-                    [
-                      'STRUKTUR INDIKATOR',
-                      'Target & Realisasi Terukur',
-                      'Setiap program wajib mencantumkan angka target, capaian terkini, dan satuan unit yang jelas.',
-                    ],
-                    [
-                      'PROVENANCE DATA',
-                      'Sumber & Periode Terverifikasi',
-                      'Progres realisasi disandingkan dengan periode pemantauan dan catatan pemeriksaan lapangan.',
-                    ],
-                    [
-                      'KONTEKS WARGA',
-                      'Berdampingan dengan Aspirasi',
-                      'Aspirasi masyarakat pada wilayah dan kategori serupa dapat ditelusuri tanpa mencampur data.',
-                    ],
-                  ]
-                : [
-                    [
-                      'REDAKSI BERSUMBER',
-                      'Fakta & Panduan Terverifikasi',
-                      'Memisahkan informasi program resmi, ringkasan kebijakan, dan panduan partisipasi publik.',
-                    ],
-                    [
-                      'JEJAK REVISI',
-                      'Tanggal Terbit & Pembaruan',
-                      'Setiap publikasi mencatat waktu pembaruan agar pembaca memahami konteks informasinya.',
-                    ],
-                    [
-                      'TERHUBUNG KE DATA',
-                      'Tautan ke Dashboard & Peta',
-                      'Pembaca dapat melompat langsung dari artikel menuju ringkasan wilayah terkait.',
-                    ],
-                  ]
-              ).map(([k, t, p]) => (
-                <article key={t} className="empty-blueprint-card">
-                  <small>{k}</small>
-                  <strong>{t}</strong>
-                  <p>{p}</p>
-                </article>
-              ))}
-            </div>
-          </div>
+          scope === 'program' ? (
+            <ProgramRegister rows={[]} />
+          ) : (
+            <section className="v41-publication v41-publication-empty" aria-label="Koleksi informasi publik">
+              <header><span>Informasi publik</span></header>
+              <article>
+                <h2>Belum ada informasi publik yang diterbitkan</h2>
+                <p>Artikel kebijakan, ringkasan layanan, dan panduan warga akan tampil setelah diterbitkan.</p>
+                <Link className="btn" to="/informasi">Lihat Contoh Demo <ArrowRight size={15} /></Link>
+              </article>
+              <Link className="text-link" to="/terhubung/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
+            </section>
+          )
         ) : (
           <CalmEmptyState
             icon={<Inbox size={22} />}
@@ -544,44 +531,25 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
           </section>
         </div>
       ) : catalog ? (
-        <section className={scope === 'artikel' ? 'editorial-catalog' : 'catalog-grid program-register'}>
-          {displayed.map((r) => {
-            const pct =
-              scope === 'program' && r.target && r.target > 0 ? Math.round(((r.realized ?? 0) / r.target) * 100) : null
-            const pubDate = r.updated_at ? new Date(r.updated_at).toLocaleDateString('id-ID') : 'Terbit'
-            return (
-              <article key={r.id} className="panel calm-catalog-card">
-                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="eyebrow-tag" style={{ marginBottom: 0 }}>
-                    {scope === 'program' ? 'PROGRAM PEMERINTAH' : 'INFORMASI PUBLIK'}
-                  </span>
-                  <span className="tag">{r.period || pubDate}</span>
-                </div>
-                <h3 style={{ fontSize: scope === 'artikel' ? 20 : 18 }}>{r.title}</h3>
-                <p className="muted" style={{ whiteSpace: 'pre-wrap', fontSize: 14.5, lineHeight: 1.68 }}>
-                  {r.body}
-                </p>
-                {scope === 'program' && pct !== null && (
-                  <div className="stack" style={{ gap: 6, marginTop: 6 }}>
-                    <div className="row" style={{ justifyContent: 'space-between', fontSize: 13 }}>
-                      <span>
-                        Realisasi <strong>{r.realized}</strong> dari target <strong>{r.target}</strong> {r.unit}
-                      </span>
-                      <strong>{pct}%</strong>
-                    </div>
-                    <div className="prog-track">
-                      <div className="prog-fill" style={{ width: `${Math.min(100, pct)}%` }} />
-                    </div>
-                  </div>
-                )}
+        scope === 'program' ? (
+          <ProgramRegister rows={displayed} />
+        ) : (
+          <section className="v41-publication" aria-label="Koleksi informasi publik">
+            <header><span>Informasi publik</span></header>
+            {displayed.map((r) => (
+              <article key={r.id}>
+                {r.updated_at && <time dateTime={r.updated_at}>{new Date(r.updated_at).toLocaleDateString('id-ID')}</time>}
+                <h2>{r.title}</h2>
+                <p>{r.body}</p>
               </article>
-            )
-          })}
-        </section>
+            ))}
+          </section>
+        )
       ) : (
-        <section className={'md-grid ' + (mobileDetailOpen ? 'md-mobile-detail' : 'md-mobile-list')}>
+        <section className={'md-grid v41-live-inbox ' + (mobileDetailOpen ? 'md-mobile-detail' : 'md-mobile-list')}>
           {/* Left Master List (34%) */}
-          <div className="md-list" role="list" aria-label="Daftar aspirasi">
+          <div className="md-list" role="group" aria-label="Daftar aspirasi">
+            <div className="v41-list-heading">Daftar aspirasi <span>{filtered.length} hasil</span></div>
             {displayed.map((r) => {
               const catColor = getCategoryColor(r.category)
               const isSelected = selected?.id === r.id
@@ -589,6 +557,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
                 <button
                   key={r.id}
                   type="button"
+                  aria-current={isSelected || undefined}
                   className={'md-item ' + (isSelected ? 'active ' : '') + (compactView ? 'is-compact' : '')}
                   onClick={() => {
                     setSelectedId(r.id)

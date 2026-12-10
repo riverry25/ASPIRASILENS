@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import '../connected/connected.css'
 import { TopicNetwork } from '../connected/TopicNetwork'
+import { NeedsViews } from '../components/NeedsViews'
 
 const GeoIntelligenceMap = lazy(() => import('../connected/GeoIntelligenceMap'))
 import { AreaChart, Area, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -47,6 +48,8 @@ function trend(items: Aspiration[], days: number) {
 function Trend({ items, days }: { items: Aspiration[]; days: number }) {
   const data = trend(items, days)
   const [visible, setVisible] = useState(true)
+  const dates = new Set(items.map((item) => item.date).filter(Boolean))
+  if (dates.size < 2) return null
   return (
     <section className="panel cm-panel">
       <PanelTitle title="Tren aspirasi" note="Jumlah aspirasi publik per interval" />
@@ -186,6 +189,10 @@ function RegionMap({
   until,
   onUntil,
   params,
+  timelineDetail,
+  summary,
+  filters,
+  detail,
 }: {
   items: Aspiration[]
   selectedRegion: string
@@ -197,6 +204,10 @@ function RegionMap({
   until: string
   onUntil: (v: string) => void
   params: URLSearchParams
+  timelineDetail?: ReactNode
+  summary?: ReactNode
+  filters?: ReactNode
+  detail?: ReactNode
 }) {
   const adapted = asGeoRows(items)
   return (
@@ -223,6 +234,10 @@ function RegionMap({
         exploreParams={params}
         exploreBasePath="/aspirasi"
         sourceLabel="Preview · Data Simulasi"
+        timelineDetail={timelineDetail}
+        summary={summary}
+        filters={filters}
+        detail={detail}
       />
     </Suspense>
   )
@@ -270,6 +285,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
   const windowStart = daysBefore(days - 1)
   const data = base.filter((a) => a.date >= windowStart && (!until || a.date <= until))
   const exploreParams = new URLSearchParams(params)
+  exploreParams.delete('tampilan')
   exploreParams.set(
     'periode',
     String(until ? Math.max(1, 1 + Math.round((Date.parse(until) - Date.parse(windowStart)) / 86400000)) : days),
@@ -301,251 +317,282 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
       Icon: CheckCheck,
     },
   ]
-  return (
-    <div className="cm cm-flow">
-      <div className="cm-filter-band">
-        <SelectField label="Periode" value={period} options={periods} change={setPeriod} all={false} />
-        <SelectField label="Wilayah" value={region} options={regions} change={setRegion} />
-        <SelectField label="Kategori" value={cat} options={categories} change={setCat} />
-        <SelectField
-          label="Sumber"
-          value={source}
-          options={['Formulir warga', 'Forum simulasi']}
-          change={setSource}
-        />
+  const metrics = (
+    <div className="cm-kpis">
+      {stats.map(({ name, value, Icon }) => (
         <button
-          className="cm-text"
-          onClick={() => {
-            setParams({}, { replace: true })
-            setFocus('')
-          }}
+          type="button"
+          key={name}
+          aria-pressed={name === 'Aspirasi publik' ? !stage : stage === name}
+          onClick={() => setStage(name === 'Aspirasi publik' || name === stage ? '' : name)}
         >
-          Atur ulang
-        </button>
-      </div>
-      {needs ? (
-        <section className="cm-dark-feature">
           <div>
-            <span className="cm-overline">
-              <Telescope size={16} />
-              Kebutuhan paling sering dilaporkan
-            </span>
-            <h2>{cats[0]?.name ?? 'Belum ada data'}</h2>
-            <p>
-              {cats[0]?.value ?? 0} dari {data.length} aspirasi dalam filter ini. Frekuensi laporan menggambarkan
-              partisipasi pada sampel sintetis.
-            </p>
+            <Icon size={18} />
+            <span>{name}</span>
           </div>
-          <Layers3 size={66} strokeWidth={1} />
-        </section>
-      ) : (
-        <div className="cm-kpis">
-          {stats.map(({ name, value, Icon }) => (
-            <button
-              type="button"
-              key={name}
-              aria-pressed={name === 'Aspirasi publik' ? !stage : stage === name}
-              onClick={() => setStage(name === 'Aspirasi publik' || name === stage ? '' : name)}
-            >
-              <div>
-                <Icon size={18} />
-                <span>{name}</span>
-              </div>
-              <strong>{value.toLocaleString('id-ID')}</strong>
-            </button>
-          ))}
-        </div>
-      )}
-      {needs && (
-        <TopicNetwork
-          items={asGeoRows(data)}
-          selectedCategory={cat}
-          onSelectCategory={setCat}
-          onSelectRegion={setRegion}
-          onSelectStage={setStage}
-          sourceLabel="Aspirasi sintetis"
-          exploreBasePath="/aspirasi"
-        />
-      )}
-      <RegionMap
-        items={mapItems}
-        selectedRegion={region}
-        pick={setRegion}
-        selectedCategory={cat}
-        pickCategory={setCat}
-        stage={stage}
-        pickStage={setStage}
-        until={until}
-        onUntil={setUntil}
-        params={exploreParams}
+          <strong>{value.toLocaleString('id-ID')}</strong>
+        </button>
+      ))}
+    </div>
+  )
+  const filters = (
+    <div className="cm-filter-band v41-filter-group">
+      <SelectField label="Periode" value={period} options={periods} change={setPeriod} all={false} />
+      <SelectField label="Wilayah" value={region} options={regions} change={setRegion} />
+      <SelectField label="Kategori" value={cat} options={categories} change={setCat} />
+      <SelectField
+        label="Sumber"
+        value={source}
+        options={['Formulir warga', 'Forum simulasi']}
+        change={setSource}
       />
-
-      <div className="cm-two">
-        <Trend items={data} days={days} />
-        <Distribution
-          title={needs ? 'Peringkat kebutuhan' : 'Distribusi kategori'}
-          items={data}
-          field="category"
-          onSelect={needs ? setFocus : setCat}
-        />
-      </div>
-      {needs && (
-        <section className="panel cm-panel">
-          <PanelTitle
-            title="Telusuri klaster topik"
-            note="Pengelompokan demonstrasi berdasarkan kategori yang sama."
-          />
-          <div className="cm-pills">
-            {cats.map((c) => (
-              <button
-                className={'cm-chip ' + (picked === c.name ? 'selected' : '')}
-                key={c.name}
-                onClick={() => setFocus(c.name)}
-              >
-                {c.name} · {c.value}
-              </button>
+      <button
+        className="cm-text"
+        onClick={() => {
+          const view = params.get('tampilan')
+          setParams(needs && view ? { tampilan: view } : {}, { replace: true })
+          setFocus('')
+        }}
+      >
+        Atur ulang
+      </button>
+    </div>
+  )
+  const mapView = (
+    <RegionMap
+      items={mapItems}
+      selectedRegion={region}
+      pick={setRegion}
+      selectedCategory={cat}
+      pickCategory={setCat}
+      stage={stage}
+      pickStage={setStage}
+      until={until}
+      onUntil={setUntil}
+      params={exploreParams}
+      timelineDetail={!needs && <Trend items={data} days={days} />}
+      summary={!needs && metrics}
+      filters={!needs && filters}
+      detail={!needs && (
+        <>
+          <h3>Topik yang dibicarakan</h3>
+          <p className="v41-panel-source">Dikelompokkan dari judul aspirasi sintetis.</p>
+          <ul className="v41-direct-list">
+            {topics.slice(0, 8).map(({ name, value }) => (
+              <li key={name} className="v41-direct-value"><span>{name}</span><strong>{value}</strong></li>
             ))}
-          </div>
-          {related[0] && (
-            <>
-              <p>
-                Aspirasi acuan:{' '}
-                <button className="cm-text" onClick={() => go(related[0].id)}>
-                  {related[0].title}
-                </button>
-              </p>
-              <small>Topik serupa dihitung dari istilah yang sama dan padanan kata sintetis.</small>
-              {similarItems(related[0], data)
-                .slice(0, 3)
-                .map(({ candidate, score }) => (
-                  <button key={candidate.id} className="cm-line-link" onClick={() => go(candidate.id)}>
-                    <span>
-                      {candidate.title}
-                      <small>
-                        {candidate.region} · kecocokan istilah {Math.round(score * 100)}%
-                      </small>
-                    </span>
-                    <ArrowRight size={15} />
-                  </button>
-                ))}
-            </>
-          )}
-          {!related.length && <Empty />}
-        </section>
+          </ul>
+          <Link className="cm-text" to="/transparansi">Lihat metodologi <ArrowRight size={14} /></Link>
+        </>
       )}
-
-      <div className="cm-two">
-        <section className="panel cm-panel">
-          <PanelTitle
-            title={needs ? 'Perbandingan wilayah' : 'Topik yang dibicarakan'}
-            note={
-              needs
-                ? 'Periode, kategori, dan sumber mengikuti filter.'
-                : 'Dikelompokkan dari judul aspirasi sintetis.'
-            }
+    />
+  )
+  const networkView = (
+    <TopicNetwork
+      items={asGeoRows(data)}
+      selectedCategory={cat}
+      onSelectCategory={setCat}
+      onSelectRegion={setRegion}
+      onSelectStage={setStage}
+      sourceLabel="Aspirasi sintetis"
+      exploreBasePath="/aspirasi"
+    />
+  )
+  const summary = (
+    <div className="v4-analytics-index">
+        <div className="cm-two v4-distribution-row">
+          {needs && <Trend items={data} days={days} />}
+          <Distribution
+            title={needs ? 'Peringkat kebutuhan' : 'Distribusi kategori'}
+            items={data}
+            field="category"
+            onSelect={needs ? setFocus : setCat}
           />
-          {needs ? (
-            <>
-              <SelectField label="Pembanding" value={compare} options={regions} change={setCompare} all={false} />
-              <dl className="cm-dl">
-                <div>
-                  <dt>{region || 'Seluruh wilayah'}</dt>
-                  <dd>{data.length} aspirasi</dd>
-                </div>
-                <div>
-                  <dt>{compare}</dt>
-                  <dd>
-                    {
-                      all.filter(
-                        (a) =>
-                          a.region === compare &&
-                          a.date >= daysBefore(days - 1) &&
-                          (!cat || a.category === cat) &&
-                          (!source || a.source === source),
-                      ).length
-                    }{' '}
-                    aspirasi
-                  </dd>
-                </div>
-                <div>
-                  <dt>Periode sebelumnya · {region || 'seluruh wilayah'}</dt>
-                  <dd>{previous.length} aspirasi</dd>
-                </div>
-              </dl>
-            </>
-          ) : (
-            topics.slice(0, 5).map((t) => (
-              <button
-                className="cm-line-link"
-                key={t.name}
-                onClick={() => go(data.find((a) => a.title.split(' di ')[0] === t.name)!.id)}
-              >
-                {t.name}
-                <b>{t.value}</b>
-              </button>
-            ))
-          )}
-        </section>
-      </div>
-      <div className="cm-two">
-        <section className="panel cm-panel">
-          <PanelTitle title="Aspirasi terbaru">
-            <Link aria-label="Jelajahi semua aspirasi" className="cm-icon" to="/aspirasi">
-              <ArrowUpRight size={18} />
-            </Link>
-          </PanelTitle>
-          {sorted.slice(0, 4).map((a) => (
-            <Row key={a.id} item={a} onClick={() => go(a.id)} />
-          ))}
-          {!data.length && <Empty />}
-        </section>
-        <Distribution title="Distribusi sentimen" items={data} field="sentiment" />
-      </div>
-      <div className="cm-two">
-        <section className="panel cm-panel">
-          <PanelTitle title="Program terkait" note="Capaian indikator program demonstrasi" />
-          {matchPrograms.slice(0, 3).map((p) => (
-            <Link className="cm-line-link" key={p.id} to={'/program?id=' + p.id}>
+        </div>
+        {needs && (
+          <section className="panel cm-panel">
+            <PanelTitle
+              title="Telusuri klaster topik"
+              note="Pengelompokan demonstrasi berdasarkan kategori yang sama."
+            />
+            <div className="cm-pills">
+              {cats.map((c) => (
+                <button
+                  className={'cm-chip ' + (picked === c.name ? 'selected' : '')}
+                  key={c.name}
+                  onClick={() => setFocus(c.name)}
+                >
+                  {c.name} · {c.value}
+                </button>
+              ))}
+            </div>
+            {related[0] && (
+              <>
+                <p>
+                  Aspirasi acuan:{' '}
+                  <button className="cm-text" onClick={() => go(related[0].id)}>
+                    {related[0].title}
+                  </button>
+                </p>
+                <small>Topik serupa dihitung dari istilah yang sama dan padanan kata sintetis.</small>
+                {similarItems(related[0], data)
+                  .slice(0, 3)
+                  .map(({ candidate, score }) => (
+                    <button key={candidate.id} className="cm-line-link" onClick={() => go(candidate.id)}>
+                      <span>
+                        {candidate.title}
+                        <small>
+                          {candidate.region} · kecocokan istilah {Math.round(score * 100)}%
+                        </small>
+                      </span>
+                      <ArrowRight size={15} />
+                    </button>
+                  ))}
+              </>
+            )}
+            {!related.length && <Empty />}
+          </section>
+        )}
+
+        <div className="cm-two">
+          <section className="panel cm-panel">
+            <PanelTitle
+              title={needs ? 'Perbandingan wilayah' : 'Topik yang dibicarakan'}
+              note={
+                needs
+                  ? 'Periode, kategori, dan sumber mengikuti filter.'
+                  : 'Dikelompokkan dari judul aspirasi sintetis.'
+              }
+            />
+            {needs ? (
+              <>
+                <SelectField label="Pembanding" value={compare} options={regions} change={setCompare} all={false} />
+                <dl className="cm-dl">
+                  <div>
+                    <dt>{region || 'Seluruh wilayah'}</dt>
+                    <dd>{data.length} aspirasi</dd>
+                  </div>
+                  <div>
+                    <dt>{compare}</dt>
+                    <dd>
+                      {
+                        all.filter(
+                          (a) =>
+                            a.region === compare &&
+                            a.date >= daysBefore(days - 1) &&
+                            (!cat || a.category === cat) &&
+                            (!source || a.source === source),
+                        ).length
+                      }{' '}
+                      aspirasi
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Periode sebelumnya · {region || 'seluruh wilayah'}</dt>
+                    <dd>{previous.length} aspirasi</dd>
+                  </div>
+                </dl>
+              </>
+            ) : (
+              topics.slice(0, 5).map((t) => (
+                <button
+                  className="cm-line-link"
+                  key={t.name}
+                  onClick={() => go(data.find((a) => a.title.split(' di ')[0] === t.name)!.id)}
+                >
+                  {t.name}
+                  <b>{t.value}</b>
+                </button>
+              ))
+            )}
+          </section>
+        </div>
+        <div className="cm-two">
+          <section className="panel cm-panel">
+            <PanelTitle title="Aspirasi terbaru">
+              <Link aria-label="Jelajahi semua aspirasi" className="cm-icon" to="/aspirasi">
+                <ArrowUpRight size={18} />
+              </Link>
+            </PanelTitle>
+            {sorted.slice(0, 4).map((a) => (
+              <Row key={a.id} item={a} onClick={() => go(a.id)} />
+            ))}
+            {!data.length && <Empty />}
+          </section>
+          <Distribution title="Distribusi sentimen" items={data} field="sentiment" />
+        </div>
+        <div className="cm-two">
+          <section className="panel cm-panel">
+            <PanelTitle title="Program terkait" note="Capaian indikator program demonstrasi" />
+            {matchPrograms.slice(0, 3).map((p) => (
+              <Link className="cm-line-link" key={p.id} to={'/program?id=' + p.id}>
+                <span>
+                  {p.title}
+                  <small>
+                    {p.region} · {p.realized} dari {p.target} {p.unit}
+                  </small>
+                </span>
+                <ArrowRight size={15} />
+              </Link>
+            ))}
+            {!matchPrograms.length && <Empty message="Belum ada program yang cocok." />}
+          </section>
+          <section className="panel cm-panel">
+            <PanelTitle title="Catatan analisis" note="Ringkasan otomatis · simulasi" />
+            <p>
+              {cats.length
+                ? 'Kategori ' +
+                  cats[0].name.toLowerCase() +
+                  ' paling banyak tercatat, dengan ' +
+                  cats[0].value +
+                  ' aspirasi publik.'
+                : 'Belum ada aspirasi dalam pilihan.'}
+            </p>
+            <div className="cm-facts">
               <span>
-                {p.title}
-                <small>
-                  {p.region} · {p.realized} dari {p.target} {p.unit}
-                </small>
+                <MapPin size={16} />
+                {locations.length} wilayah
               </span>
-              <ArrowRight size={15} />
+              <span>
+                <ArrowDownRight size={16} />
+                {data.filter((a) => a.status === 'Ditindaklanjuti').length} ditindaklanjuti
+              </span>
+            </div>
+            <p className="muted">
+              {sent.length} label sentimen teramati. Frekuensi laporan belum mewakili kebutuhan seluruh populasi.
+            </p>
+            <Link className="cm-text" to="/transparansi">
+              Lihat metodologi <ArrowRight size={14} />
             </Link>
-          ))}
-          {!matchPrograms.length && <Empty message="Belum ada program yang cocok." />}
-        </section>
-        <section className="panel cm-panel">
-          <PanelTitle title="Catatan analisis" note="Ringkasan otomatis · simulasi" />
-          <p>
-            {cats.length
-              ? 'Kategori ' +
-                cats[0].name.toLowerCase() +
-                ' paling banyak tercatat, dengan ' +
-                cats[0].value +
-                ' aspirasi publik.'
-              : 'Belum ada aspirasi dalam pilihan.'}
-          </p>
-          <div className="cm-facts">
-            <span>
-              <MapPin size={16} />
-              {locations.length} wilayah
-            </span>
-            <span>
-              <ArrowDownRight size={16} />
-              {data.filter((a) => a.status === 'Ditindaklanjuti').length} ditindaklanjuti
-            </span>
-          </div>
-          <p className="muted">
-            {sent.length} label sentimen teramati. Frekuensi laporan belum mewakili kebutuhan seluruh populasi.
-          </p>
-          <Link className="cm-text" to="/transparansi">
-            Lihat metodologi <ArrowRight size={14} />
-          </Link>
-        </section>
-      </div>
+          </section>
+        </div>
+    </div>
+  )
+  if (!needs) return <div className="cm v41-dashboard">{mapView}</div>
+  return (
+    <div className="cm cm-flow needs-page">
+      {filters}
+      <NeedsViews
+          map={mapView}
+          network={networkView}
+          summary={<>
+            <section className="cm-dark-feature v4-needs-lead">
+              <div>
+                <span className="cm-overline">
+                  <Telescope size={16} />
+                  Kebutuhan paling sering dilaporkan
+                </span>
+                <h2>{cats[0]?.name ?? 'Belum ada data'}</h2>
+                <p>
+                  {cats[0]?.value ?? 0} dari {data.length} aspirasi dalam filter ini. Frekuensi laporan menggambarkan
+                  partisipasi pada sampel sintetis.
+                </p>
+              </div>
+              <Layers3 size={66} strokeWidth={1} />
+            </section>
+            {summary}
+          </>}
+      />
     </div>
   )
 }

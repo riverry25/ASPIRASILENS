@@ -36,6 +36,8 @@ export function CivicTimeMachine({
     setPlaying(false)
     select(choices[i]?.until ?? '')
   }
+  if (!isPlayable && !until) return null
+
   return (
     <section className="cmd-time-strip" aria-label="Civic Time Machine">
       <div className="geo-time-controls">

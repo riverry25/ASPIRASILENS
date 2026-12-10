@@ -35,6 +35,7 @@ export function StatusBadge({ value }: { value: string }) {
   return (
     <span
       className="v3-status-badge"
+      data-tone={visual.tone}
       style={{
         color: visual.fg,
         backgroundColor: visual.bg,

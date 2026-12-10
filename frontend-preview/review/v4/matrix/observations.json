@@ -1,0 +1,716 @@
+[
+  {
+    "width": 320,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 360,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 768,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1024,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1920,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  }
+]

@@ -16,7 +16,7 @@ import {
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { counts, publicItems } from '../community/data'
-import { getCategoryColor } from '../styles/tokens'
+import { getCategoryColor, MAP_BORDER_COLOR, MAP_CANVAS_COLOR, MAP_HIGHLIGHT_COLOR } from '../styles/tokens'
 import { usePreview } from '../state'
 
 maplibregl.setWorkerUrl(workerUrl)
@@ -78,6 +78,7 @@ function makeHex(lon: number, lat: number, r: number): [number, number][] {
 export default function Atlas() {
   const { items } = usePreview()
   const [selected, select] = useState(1)
+  const [focusedCity, setFocusedCity] = useState(false)
   const [mode, setMode] = useState(0)
   const [stage, setStage] = useState(0)
   const [webglOk, setWebglOk] = useState(() => hasWebGL())
@@ -109,7 +110,15 @@ export default function Atlas() {
 
   const current = cityStats[selected]
   const maxVal = Math.max(1, ...cityStats.map((c) => c.total))
-  const choose = (delta: number) => select((i) => (i + delta + places.length) % places.length)
+  function pickCity(index: number) {
+    setFocusedCity(true)
+    select(index)
+  }
+
+  function choose(delta: number) {
+    setFocusedCity(true)
+    select((i) => (i + delta + places.length) % places.length)
+  }
 
   const geoSources = useMemo(() => {
     const columns = {
@@ -120,7 +129,7 @@ export default function Atlas() {
           idx,
           name: c.name,
           height: Math.round((c.total / maxVal) * 380000) + 60000,
-          color: idx === selected ? '#38B9C5' : c.color,
+          color: idx === selected ? MAP_HIGHLIGHT_COLOR : c.color,
         },
         geometry: {
           type: 'Polygon' as const,
@@ -132,7 +141,7 @@ export default function Atlas() {
       type: 'FeatureCollection' as const,
       features: cityStats.map((c, idx) => ({
         type: 'Feature' as const,
-        properties: { idx, selected: idx === selected ? 1 : 0, color: idx === selected ? '#38B9C5' : c.color },
+        properties: { idx, selected: idx === selected ? 1 : 0, color: idx === selected ? MAP_HIGHLIGHT_COLOR : c.color },
         geometry: { type: 'Point' as const, coordinates: [c.lon, c.lat] },
       })),
     }
@@ -154,10 +163,10 @@ export default function Atlas() {
 
         const instance = new maplibregl.Map({
           container: mapBoxRef.current,
-          center: [109.5, -4.4],
-          zoom: 4.15,
-          pitch: reduced ? 0 : 54,
-          bearing: reduced ? 0 : -12,
+          bounds: [[94, -11], [142, 7]],
+          fitBoundsOptions: { padding: 28 },
+          pitch: reduced ? 0 : 34,
+          bearing: reduced ? 0 : -5,
           attributionControl: false,
           interactive: true,
           renderWorldCopies: false,
@@ -169,7 +178,7 @@ export default function Atlas() {
               rings: { type: 'geojson', data: geoSources.rings },
             },
             layers: [
-              { id: 'bg', type: 'background', paint: { 'background-color': '#0B1521' } },
+              { id: 'bg', type: 'background', paint: { 'background-color': MAP_CANVAS_COLOR } },
               {
                 id: 'other-land',
                 type: 'fill',
@@ -182,7 +191,7 @@ export default function Atlas() {
                 type: 'line',
                 source: 'world',
                 filter: ['==', ['get', 'isIndonesia'], true],
-                paint: { 'line-color': '#38B9C5', 'line-width': 3, 'line-opacity': 0.25 },
+                paint: { 'line-color': MAP_BORDER_COLOR, 'line-width': 3, 'line-opacity': 0.2 },
               },
               {
                 id: 'id-land',
@@ -196,7 +205,7 @@ export default function Atlas() {
                 type: 'line',
                 source: 'world',
                 filter: ['==', ['get', 'isIndonesia'], true],
-                paint: { 'line-color': '#38B9C5', 'line-width': 1.1, 'line-opacity': 0.85 },
+                paint: { 'line-color': MAP_BORDER_COLOR, 'line-width': 1.1, 'line-opacity': 0.75 },
               },
               {
                 id: 'city-halo',
@@ -231,7 +240,7 @@ export default function Atlas() {
         })
         instance.on('click', 'city-pillars', (e) => {
           const idx = Number(e.features?.[0]?.properties?.idx)
-          if (!Number.isNaN(idx)) select(idx)
+          if (!Number.isNaN(idx)) pickCity(idx)
         })
         instance.on('mouseenter', 'city-pillars', () => {
           instance.getCanvas().style.cursor = 'pointer'
@@ -260,6 +269,7 @@ export default function Atlas() {
     if (!map || !mapReady) return
     ;(map.getSource('columns') as maplibregl.GeoJSONSource | undefined)?.setData(geoSources.columns)
     ;(map.getSource('rings') as maplibregl.GeoJSONSource | undefined)?.setData(geoSources.rings)
+    if (!focusedCity) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     map.easeTo({
       center: [current.lon + 1.2, current.lat + 0.6],
@@ -268,7 +278,7 @@ export default function Atlas() {
       bearing: reduced ? 0 : -14 + selected * 4,
       duration: reduced ? 0 : 620,
     })
-  }, [geoSources, current.lon, current.lat, selected, mapReady])
+  }, [geoSources, current.lon, current.lat, selected, mapReady, focusedCity])
 
   return (
     <section className="atlas-v3" aria-label="Atlas aspirasi interaktif">
@@ -327,11 +337,11 @@ export default function Atlas() {
                         role="button"
                         tabIndex={0}
                         aria-label={`${c.name} · ${c.total} aspirasi`}
-                        onClick={() => select(i)}
+                        onClick={() => pickCity(i)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault()
-                            select(i)
+                            pickCity(i)
                           }
                         }}
                         className="atlas-v3-pin"
@@ -341,7 +351,7 @@ export default function Atlas() {
                           cy={y}
                           rx={isSel ? 16 : 9}
                           ry={isSel ? 8 : 4.5}
-                          fill={isSel ? '#38B9C5' : c.color}
+                          fill={isSel ? MAP_HIGHLIGHT_COLOR : c.color}
                           fillOpacity="0.28"
                         />
                         <rect
@@ -350,8 +360,8 @@ export default function Atlas() {
                           width={isSel ? 10 : 7}
                           height={h}
                           rx="3"
-                          fill={isSel ? '#38B9C5' : c.color}
-                          stroke="#0B1521"
+                          fill={isSel ? MAP_HIGHLIGHT_COLOR : c.color}
+                          stroke={MAP_CANVAS_COLOR}
                           strokeWidth="1.2"
                         />
                         <text
@@ -380,9 +390,10 @@ export default function Atlas() {
                   key={c.name}
                   type="button"
                   className={i === selected ? 'active' : ''}
-                  onClick={() => select(i)}
+                  aria-pressed={i === selected}
+                  onClick={() => pickCity(i)}
                 >
-                  <i style={{ background: i === selected ? '#38B9C5' : c.color }} />
+                  <i style={{ background: i === selected ? MAP_HIGHLIGHT_COLOR : c.color }} />
                   {c.name}
                 </button>
               ))}

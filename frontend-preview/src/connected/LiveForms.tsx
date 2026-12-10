@@ -66,7 +66,7 @@ export function Login({ onSignedIn }: { onSignedIn?: () => void }) {
   }
 
   return (
-    <div className="auth-layout-calm">
+    <div className="auth-layout-calm v41-account">
       <form className="panel stack auth-card-focused" onSubmit={submit}>
         <div>
           <span className="eyebrow-tag">AKUN ASPIRASILENS</span>
@@ -130,26 +130,26 @@ export function Login({ onSignedIn }: { onSignedIn?: () => void }) {
         )}
       </form>
 
-      <aside className="panel auth-guide-calm">
-        <span className="eyebrow-tag">
-          <ShieldCheck size={13} style={{ display: 'inline', verticalAlign: '-2px' }} /> KEAMANAN & PERAN AKUN
-        </span>
-        <h3>Hak akses sesuai peran</h3>
-        <p className="muted" style={{ fontSize: 13.5 }}>
-          Sesi aktif dijaga per tab demi keamanan perangkat bersama. Identitas pribadi Anda tidak ditampilkan di ruang
-          aspirasi publik.
-        </p>
-        <div className="role-cards-calm">
-          {ROLE_GUIDE.map((r) => (
-            <div key={r.name} className="role-card-calm">
-              <div>
-                <strong>{r.name}</strong>
-                <small>{r.scope}</small>
+      <aside className="v41-account-context">
+        <h2>Akses ruang kerja</h2>
+        <details className="auth-guide-calm">
+          <summary>Keamanan dan hak akses akun</summary>
+          <p className="muted" style={{ fontSize: 13.5 }}>
+            Sesi aktif dijaga per tab demi keamanan perangkat bersama. Identitas pribadi Anda tidak ditampilkan di ruang
+            aspirasi publik.
+          </p>
+          <div className="role-cards-calm">
+            {ROLE_GUIDE.map((r) => (
+              <div key={r.name} className="role-card-calm">
+                <div>
+                  <strong>{r.name}</strong>
+                  <small>{r.scope}</small>
+                </div>
+                <span className="tag">{r.tag}</span>
               </div>
-              <span className="tag">{r.tag}</span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </details>
       </aside>
     </div>
   )

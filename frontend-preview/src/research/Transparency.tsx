@@ -155,7 +155,7 @@ export default function Transparency({ mode = 'demo' }: { mode?: 'live' | 'demo'
   const collection = publicItems(items)
 
   return (
-    <div className="research research-stack">
+    <div className="research research-stack v4-provenance">
       <section className="r-ledger">
         <div className="r-emblem">
           <Database />
@@ -190,26 +190,28 @@ export default function Transparency({ mode = 'demo' }: { mode?: 'live' | 'demo'
             {idx + 1} / {pipeline.length}
           </strong>
         </div>
-        <div className="r-pipeline">
-          {pipeline.map(({ label, icon: Icon }, i) => (
-            <button key={label} aria-pressed={idx === i} onClick={() => setIdx(i)}>
-              <Icon />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-        <div className="r-stage-info" aria-live="polite">
-          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            <small>
-              Tahap {idx + 1} dari {pipeline.length}
-            </small>
-            <span className="tag">{p.status}</span>
+        <div className="v4-provenance-grid">
+          <nav className="r-pipeline" aria-label="Tahapan pengolahan data">
+            {pipeline.map(({ label, icon: Icon }, i) => (
+              <button key={label} aria-pressed={idx === i} onClick={() => setIdx(i)}>
+                <Icon />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="r-stage-info" aria-live="polite">
+            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+              <small>
+                Tahap {idx + 1} dari {pipeline.length}
+              </small>
+              <span className="tag">{p.status}</span>
+            </div>
+            <h3>{p.label}</h3>
+            <p>{p.body}</p>
+            <strong>Keluaran</strong>
+            <p>{p.output}</p>
+            {!isLive && <JourneyDetail stage={idx} example={collection[0]} count={collection.length} />}
           </div>
-          <h3>{p.label}</h3>
-          <p>{p.body}</p>
-          <strong>Keluaran</strong>
-          <p>{p.output}</p>
-          {!isLive && <JourneyDetail stage={idx} example={collection[0]} count={collection.length} />}
         </div>
       </section>
 

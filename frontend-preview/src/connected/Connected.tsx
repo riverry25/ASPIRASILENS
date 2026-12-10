@@ -180,12 +180,15 @@ function Workspace({
 }) {
   const navigate = useNavigate()
   const scope = useParams()['*'] || 'dashboard'
+  const dashboard = scope === 'dashboard'
+  const analytical = dashboard || scope === 'kebutuhan'
   const [version, setVersion] = useState(0),
-    [compact, setCompact] = useState(false),
+    [compactOverride, setCompactOverride] = useState<boolean>(),
     [mobileNav, setMobileNav] = useState(false),
     [cmdOpen, setCmdOpen] = useState(false),
     [cmdQuery, setCmdQuery] = useState(''),
     [error, setError] = useState('')
+  const compact = compactOverride ?? analytical
   const { data: account, error: readError } = useRead<Account>('al_account', {}, version)
   const active = pages.find((p) => p.path === scope)
   const location = useLocation()
@@ -227,12 +230,12 @@ function Workspace({
 
   const sidebarContent = (
     <>
-      <Brand />
+      <div className="v4-nav-brand"><Brand /></div>
       <nav className="side-nav" aria-label="Navigasi data terhubung">
         {visible.map((p, i) => (
           <div key={p.path}>
             {visible[i - 1]?.section !== p.section && <small>{p.section}</small>}
-            <NavLink to={'/terhubung/' + p.path} end onClick={() => setMobileNav(false)} title={p.title}>
+            <NavLink to={'/terhubung/' + p.path} end onClick={() => setMobileNav(false)} title={p.title} aria-label={p.title}>
               <p.icon size={18} />
               <span>{p.title}</span>
               {p.demo && <span className="demo-tag">Demo</span>}
@@ -249,26 +252,33 @@ function Workspace({
       : (active?.title ?? 'Halaman tidak tersedia')
 
   return (
-    <div className={'shell ' + (compact ? 'compact' : '')}>
+    <div className={'shell v4-shell ' + (compact ? 'compact' : '')} data-workspace-theme={analytical ? 'analysis' : 'editorial'} data-full-workspace={dashboard || undefined}>
       <a href="#main-content" className="skip">
         Lewati navigasi
       </a>
-      <aside className="sidebar">{sidebarContent}</aside>
+      <aside className="sidebar">
+        {sidebarContent}
+        <button
+          className="v4-rail-toggle"
+          aria-label={compact ? 'Perluas sidebar' : 'Ringkas sidebar'}
+          aria-expanded={!compact}
+          onClick={() => setCompactOverride(!compact)}
+        >
+          <PanelLeftClose size={18} aria-hidden="true" />
+          <span>{compact ? 'Perluas' : 'Ringkas sidebar'}</span>
+        </button>
+      </aside>
       <div className="shell-body">
         <header className="topbar">
-          <button
-            className="icon-btn desktop-toggle"
-            aria-label="Ringkas sidebar"
-            onClick={() => setCompact((v) => !v)}
-          >
-            <PanelLeftClose size={19} />
-          </button>
           <button className="icon-btn mobile-toggle" aria-label="Buka navigasi" onClick={() => setMobileNav(true)}>
             <Menu size={20} />
           </button>
-          <span className="crumb">
-            Ruang Publik <ChevronRight size={14} /> {active?.section ?? 'Terhubung'}
-          </span>
+          <div className="v4-mobile-brand"><Brand /></div>
+          {dashboard ? <h1 className="v41-toolbar-title">{pageHeading}</h1> : (
+            <span className="crumb">
+              {analytical ? 'Analitik' : 'Ruang Publik'} <ChevronRight size={14} /> {active?.section ?? 'Terhubung'}
+            </span>
+          )}
           <div className="top-actions">
             <button
               type="button"
@@ -310,20 +320,13 @@ function Workspace({
           </div>
         </header>
 
-        <main id="main-content" className={scope === 'dashboard' ? 'workspace atlas-workspace' : 'workspace'}>
-          {!['transparansi', 'factcheck', 'assistant', 'laboratorium'].includes(scope) && (
-            <div className="live-page-head">
-              <div>
-                <h1>{pageHeading}</h1>
-                {active?.subtitle && <p>{active.subtitle}</p>}
-              </div>
-              {scope === 'dashboard' && account?.role === 'Masyarakat' && (
-                <Link className="btn primary" to="/terhubung/baru">
-                  <SquarePen size={16} /> Sampaikan Aspirasi
-                </Link>
-              )}
+        <main id="main-content" className={scope === 'dashboard' ? 'workspace atlas-workspace v4-analysis' : 'workspace'} data-view={scope}>
+          {!dashboard && <div className="live-page-head">
+            <div>
+              <h1>{pageHeading}</h1>
+              {active?.subtitle && <p>{active.subtitle}</p>}
             </div>
-          )}
+          </div>}
 
           {error && <p role="alert">{error}</p>}
           {readError && (
@@ -393,7 +396,9 @@ function Workspace({
           ) : scope === 'baru' ? (
             <Submission />
           ) : scope === 'dashboard' ? (
-            <LiveDashboard />
+            <LiveDashboard action={account.role === 'Masyarakat' ? (
+              <Link className="btn primary" to="/terhubung/baru"><SquarePen size={16} /> Sampaikan Aspirasi</Link>
+            ) : undefined} />
           ) : scope === 'kebutuhan' ? (
             <LiveNeeds />
           ) : scope === 'transparansi' || scope === 'factcheck' || scope === 'assistant' || scope === 'laboratorium' ? (

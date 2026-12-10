@@ -1,0 +1,188 @@
+:root {
+  --theme-canvas: #f4f3ef;
+  --theme-surface: #fff;
+  --theme-elevated: #eeede8;
+  --theme-foreground: #20262d;
+  --theme-secondary: #53616e;
+  --theme-border: #cbd0d4;
+  --theme-interactive: #235665;
+  --theme-interactive-hover: #18424e;
+  --theme-on-interactive: #fff;
+  --theme-selection: #e4edf0;
+  --theme-focus: #235665;
+  --theme-field: #fff;
+  --theme-tooltip: #fff;
+  --theme-skeleton: #e8e7e4;
+  --theme-empty: #eeede8;
+  --theme-error-surface: #fbeae6;
+  --theme-error-text: #952d21;
+  --theme-status-positive: #16634a;
+  --theme-status-warning: #8a4919;
+  --theme-status-info: #274d8d;
+  --theme-status-neutral: #53616e;
+  --chart-blue: #355f97;
+  --chart-violet: #694d8e;
+  --chart-mint: #31765f;
+  --chart-peach: #a94e28;
+  --editorial-accent: #d76d43;
+  --editorial-action: var(--theme-interactive);
+  --v4-paper: var(--theme-canvas);
+  --v4-ink: var(--theme-foreground);
+  --v4-secondary: var(--theme-secondary);
+  --v4-border: var(--theme-border);
+  --v4-action: var(--theme-interactive);
+  --v4-focus: var(--theme-focus);
+  --v4-signal: var(--editorial-accent);
+  --v4-night: #0c121b;
+  --v4-night-surface: #171f2b;
+  --v4-night-text: #e8edf3;
+  --v4-night-secondary: #a8b7c8;
+  --v4-night-border: #354150;
+  --v4-cyan: #79c6d0;
+  --v4-peach: #e8b794;
+  --canvas: var(--theme-canvas);
+  --surface: var(--theme-surface);
+  --surface-2: var(--theme-elevated);
+  --surface-tint: var(--theme-canvas);
+  --ink: var(--theme-foreground);
+  --brand-navy: var(--theme-foreground);
+  --muted: var(--theme-secondary);
+  --subtle: var(--theme-secondary);
+  --border: var(--theme-border);
+  --line: var(--theme-border);
+  --action: var(--theme-interactive);
+  --hover: var(--theme-interactive-hover);
+  --focus: var(--theme-focus);
+  --pale: var(--theme-selection);
+  --pale-border: var(--theme-border);
+}
+
+[data-workspace-theme="analysis"],
+body:has([data-workspace-theme="analysis"]) .overlay,
+.v41-geo,
+.needs-views .stn-studio {
+  color-scheme: dark;
+  --theme-canvas: #0c121b;
+  --theme-surface: #171f2b;
+  --theme-elevated: #232d3b;
+  --theme-foreground: #e8edf3;
+  --theme-secondary: #a8b7c8;
+  --theme-border: #354150;
+  --theme-interactive: #79c6d0;
+  --theme-interactive-hover: #a2dbe0;
+  --theme-on-interactive: #0c121b;
+  --theme-selection: #253b48;
+  --theme-focus: #a6d1c0;
+  --theme-field: #171f2b;
+  --theme-tooltip: #232d3b;
+  --theme-skeleton: #303c4c;
+  --theme-empty: #171f2b;
+  --theme-error-surface: #3d292e;
+  --theme-error-text: #ffd2ca;
+  --theme-status-positive: #a6d1c0;
+  --theme-status-warning: #e8b794;
+  --theme-status-info: #a9c7f1;
+  --theme-status-neutral: #c0cbd8;
+  --chart-blue: #7599d2;
+  --chart-violet: #9384c6;
+  --chart-mint: #a6d1c0;
+  --chart-peach: #e8b794;
+  --canvas: var(--theme-canvas);
+  --surface: var(--theme-surface);
+  --surface-2: var(--theme-elevated);
+  --surface-tint: var(--theme-canvas);
+  --ink: var(--theme-foreground);
+  --brand-navy: var(--theme-foreground);
+  --muted: var(--theme-secondary);
+  --subtle: var(--theme-secondary);
+  --border: var(--theme-border);
+  --line: var(--theme-border);
+  --action: var(--theme-interactive);
+  --hover: var(--theme-interactive-hover);
+  --focus: var(--theme-focus);
+  --pale: var(--theme-selection);
+  --pale-border: var(--theme-border);
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+}
+
+.v4-shell[data-workspace-theme="analysis"] :is(.sidebar, .topbar) {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-foreground);
+}
+.v4-shell[data-workspace-theme="analysis"] :is(.v4-nav-brand, .v4-rail-toggle) { border-color: var(--theme-border); }
+.v4-shell[data-workspace-theme="analysis"] :is(.side-nav a, .side-review, .v4-rail-toggle, .crumb) { color: var(--theme-secondary); }
+.v4-shell[data-workspace-theme="analysis"] .side-nav a.active {
+  background: var(--theme-selection);
+  color: var(--theme-foreground);
+  box-shadow: inset 2px 0 var(--theme-interactive);
+}
+.v4-shell[data-workspace-theme="analysis"] :is(.workspace, .workspace.v4-analysis) {
+  background: var(--theme-canvas);
+  color: var(--theme-foreground);
+  --ink: var(--theme-foreground);
+  --muted: var(--theme-secondary);
+  --border: var(--theme-border);
+  --line: var(--theme-border);
+  --surface: var(--theme-surface);
+  --surface-2: var(--theme-elevated);
+  --pale: var(--theme-selection);
+}
+[data-workspace-theme="analysis"] :is(.panel, .v3-chart-frame, .v3-compact-note, .needs-summary-calm, .v4-needs-lead, .needs-summary-stats > div),
+.v41-geo :is(.panel, .v3-chart-frame, .v3-compact-note, .cmd-dark-card, .geo-source-info),
+body:has([data-workspace-theme="analysis"]) .overlay {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-foreground);
+  box-shadow: none;
+}
+:is([data-workspace-theme="analysis"], .v41-geo) :is(.btn.primary, .cmd-cta-btn) {
+  color: var(--theme-on-interactive);
+  background: var(--theme-interactive);
+  border-color: var(--theme-interactive);
+}
+:is([data-workspace-theme="analysis"], .v41-geo) :is(.btn.primary:hover, .cmd-cta-btn:hover) { background: var(--theme-interactive-hover); }
+:is([data-workspace-theme="analysis"], .v41-geo) :is(.btn:not(.primary), .cmd-trigger, .demo-search, .user-pill, .user-switch, .preview-pill, .data-mode-pill, .mode-pill, .cmd-reset-pill, kbd) {
+  background: var(--theme-elevated);
+  color: var(--theme-foreground);
+  border-color: var(--theme-border);
+}
+:is([data-workspace-theme="analysis"], .v41-geo, body:has([data-workspace-theme="analysis"]) .overlay) :is(input:not([type="checkbox"], [type="range"]), textarea, select) {
+  background: var(--theme-field);
+  border-color: var(--theme-border);
+  color: var(--theme-foreground);
+}
+:is([data-workspace-theme="analysis"], .v41-geo) :is(input, select) { accent-color: var(--theme-interactive); }
+:is([data-workspace-theme="analysis"], .v41-geo) :is(.skel-line, .skeleton, .cm-bar, .cmd-bar-track) {
+  background: var(--theme-skeleton);
+  border-color: var(--theme-border);
+}
+[data-workspace-theme="analysis"] :is(.state-box, .v3-empty-state, .calm-empty-state, .geo-loading) {
+  background: var(--theme-empty);
+  color: var(--theme-foreground);
+  border-color: var(--theme-border);
+}
+[data-workspace-theme="analysis"] [role="alert"] { background: var(--theme-error-surface); color: var(--theme-error-text); }
+[data-workspace-theme="analysis"] :is(.notice:not([role="alert"]), .tag, .v3-chart-meta span) {
+  background: var(--theme-elevated);
+  color: var(--theme-secondary);
+  border-color: var(--theme-border);
+}
+[data-workspace-theme="analysis"] :is(.muted, .stn-ins-sub, .v3-chart-subtitle, .v3-chart-meta, .v3-chart-source) { color: var(--theme-secondary); }
+[data-workspace-theme="analysis"] :is(.cm-text, .text-link, .v3-chart-frame summary, .cm-bar-label b) { color: var(--theme-interactive); }
+[data-workspace-theme="analysis"] :is(table, th, td, .heatmap-cell) { border-color: var(--theme-border); color: var(--theme-foreground); }
+[data-workspace-theme="analysis"] th { background: var(--theme-elevated); }
+[data-workspace-theme="analysis"] .v3-status-badge {
+  color: var(--theme-status-neutral) !important;
+  background: var(--theme-elevated) !important;
+  border-color: var(--theme-border) !important;
+}
+[data-workspace-theme="analysis"] .v3-status-badge[data-tone="resolved"] { color: var(--theme-status-positive) !important; }
+[data-workspace-theme="analysis"] .v3-status-badge[data-tone="responded"] { color: var(--theme-status-info) !important; }
+[data-workspace-theme="analysis"] .v3-status-badge[data-tone="progress"] { color: var(--theme-interactive) !important; }
+[data-workspace-theme="analysis"] .v3-status-badge[data-tone="forwarded"] { color: var(--theme-status-warning) !important; }
+[data-workspace-theme="analysis"] .v3-status-badge[data-tone="rejected"] { color: var(--theme-error-text) !important; }
+.v4-shell[data-workspace-theme="editorial"] .sidebar { background: var(--theme-elevated); }
+.v4-shell[data-workspace-theme="editorial"] .side-nav a.active { background: var(--theme-selection); }

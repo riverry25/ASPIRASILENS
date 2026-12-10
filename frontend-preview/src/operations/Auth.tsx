@@ -89,42 +89,10 @@ export default function Auth({ path }: { path: AuthPath }) {
   }
   const next = isRecovery ? '/reset-sandi' : isRegister || isReset ? '/login' : '/dashboard'
   return (
-    <main className="op-auth">
-      <aside className="op-auth-art">
-        <Brand />
-        <div className="op-auth-copy">
-          <span className="op-auth-kicker">RUANG PARTISIPASI PUBLIK</span>
-          <h2>Setiap suara punya tempat.</h2>
-          <p>Dari Suara Masyarakat Menjadi Informasi, Bukti, dan Perbaikan.</p>
-        </div>
-        <svg
-          className="op-auth-atlas"
-          viewBox="0 0 420 220"
-          role="img"
-          aria-label="Diagram aliran aspirasi warga menuju pusat informasi"
-        >
-          <defs>
-            <pattern id="authDots" width="16" height="16" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="currentColor" opacity=".3" />
-            </pattern>
-          </defs>
-          <rect width="420" height="220" fill="url(#authDots)" />
-          <g fill="none" stroke="currentColor" strokeWidth="1.5">
-            {[22, 55, 88, 121, 154, 187].map((y, i) => (
-              <g key={y}>
-                <path d={`M35 ${y} H${100 + i * 7} C160 ${y},150 109,205 109`} />
-                <circle cx="30" cy={y} r="4" />
-              </g>
-            ))}
-            <circle cx="226" cy="109" r="20" />
-            <circle cx="226" cy="109" r="29" strokeDasharray="4 5" />
-            <path d="M247 109 H316 Q330 109 337 92 L360 54 H395 M247 109 H395 M247 109 H310 Q329 109 336 127 L360 164 H395" />
-          </g>
-        </svg>
-        <small>Independent Civic Intelligence Platform</small>
-      </aside>
+    <main className="op-auth v4-auth">
       <section className="op-auth-main">
         <div className="op-auth-top">
+          <Brand />
           <Link to="/" className="op-text-action">
             <ArrowLeft size={15} />
             Beranda

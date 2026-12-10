@@ -42,17 +42,16 @@ export default function Laboratory() {
     notify('Hasil 12 tahap siap ditinjau.')
   }
   return (
-    <div className="op-workspace">
+    <div className="op-workspace v4-lab">
       <div className="op-banner">
         <div className="op-banner-icon">
           <FlaskConical />
         </div>
         <div>
-          <small>RUANG EKSPERIMEN</small>
+          <small>Simulasi lokal</small>
           <h2>AspirasiLens AI Intelligence Lab</h2>
           <p>Uji preprocessing bahasa Indonesia dan telusuri keluaran setiap tahap pada fixture lokal.</p>
         </div>
-        <span className="op-banner-stamp">NLP / 01</span>
       </div>
       <Tabs values={tabs} value={tab} onChange={setTab} />
       {tab === 'Playground' && (
@@ -91,14 +90,7 @@ export default function Laboratory() {
               </p>
             </div>
           </Section>
-          <Section title="Inspektur pipeline" kicker="02 / TRANSFORMASI">
-            <div className="op-step-output">
-              <span>
-                <ScanText size={15} /> TAHAP {String(step + 1).padStart(2, '0')} / 12
-              </span>
-              <h3>{result[step].label}</h3>
-              <TokenView step={step} result={result} />
-            </div>
+          <Section title="Inspektur pipeline" kicker="02 / TAHAP">
             <ol className="op-pipeline">
               {result.map((row, i) => (
                 <li key={row.label}>
@@ -110,6 +102,15 @@ export default function Laboratory() {
                 </li>
               ))}
             </ol>
+          </Section>
+          <Section title="Keluaran tahap" kicker="03 / OUTPUT">
+            <div className="op-step-output">
+              <span>
+                <ScanText size={15} /> TAHAP {String(step + 1).padStart(2, '0')} / 12
+              </span>
+              <h3>{result[step].label}</h3>
+              <TokenView step={step} result={result} />
+            </div>
           </Section>
         </div>
       )}

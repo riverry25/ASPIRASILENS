@@ -148,13 +148,13 @@
 .hero-cta-secondary {
   min-height: 46px;
   padding-inline: 18px;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
-  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 .hero-cta-secondary:hover {
-  background: rgba(255, 255, 255, 0.14) !important;
-  border-color: var(--mint) !important;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--mint);
 }
 .hero-v3-meta {
   display: flex;

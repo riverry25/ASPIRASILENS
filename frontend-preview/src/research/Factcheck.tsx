@@ -61,9 +61,9 @@ export default function Factcheck() {
     setJob({ id: crypto.randomUUID(), text: input, mode, caseId: mode === 'text' ? checkClaim(input)?.id : undefined })
   }
   return (
-    <div className="research research-stack">
-      <div className="research-split r-facts">
-        <section className="panel r-panel">
+    <div className="research research-stack v4-factcheck">
+      <div className="v4-fact-workbench">
+        <section className="panel r-panel v4-claim-input">
           <div className="r-kicker">
             <ScanText size={17} /> Meja pemeriksaan
           </div>
@@ -126,6 +126,8 @@ export default function Factcheck() {
             </button>
           </form>
           {mode === 'text' && <ClaimReading example={checkClaim(claim)} />}
+        </section>
+        <aside className="panel r-panel v4-claim-index">
           <h3>Contoh klaim</h3>
           <div className="r-index">
             {factCases.map((c) => (
@@ -145,7 +147,7 @@ export default function Factcheck() {
               </button>
             ))}
           </div>
-        </section>
+        </aside>
         <section className="panel r-panel r-casefile" aria-live="polite">
           <div className="r-kicker">
             <Scale size={17} /> Berkas bukti · simulasi

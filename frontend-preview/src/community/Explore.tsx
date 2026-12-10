@@ -192,6 +192,84 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
     ['kategori', 'Kategori', categories],
     ['status', 'Status', statuses]
   ]
+  const browseTools = (
+    <div className="v41-inbox-tools">
+      <div className="cm-search-row">
+        <SearchField
+          value={query}
+          change={(v) => {
+            setQuery(v)
+            setPage(1)
+          }}
+        />
+        <button className={'btn ' + (extra ? 'cm-on' : '')} aria-expanded={extra} onClick={() => setExtra(!extra)}>
+          <SlidersHorizontal size={16} />
+          Filter lanjutan
+        </button>
+      </div>
+      <div className="cm-filter-band">
+        {fields.map(([key, label, choices]) => (
+          <SelectField key={key} label={label} value={value(key)} options={choices} change={(v) => edit(key, v)} />
+        ))}
+        <SelectField
+          label="Urutkan"
+          value={value('urut') || 'Terbaru'}
+          options={['Terbaru', 'Terlama', 'Judul A–Z']}
+          change={(v) => edit('urut', v)}
+          all={false}
+        />
+      </div>
+      {extra && (
+        <div className="cm-filter-band">
+          <SelectField
+            label="Jenis aspirasi"
+            value={value('jenis')}
+            options={types}
+            change={(v) => edit('jenis', v)}
+          />
+          <SelectField
+            label="Sentimen"
+            value={value('sentimen')}
+            options={['Positif', 'Netral', 'Negatif', 'Belum dianalisis']}
+            change={(v) => edit('sentimen', v)}
+          />
+          <SelectField label="Kanal" value={value('kanal')} options={sourceChoices} change={(v) => edit('kanal', v)} />
+          <SelectField
+            label="Periode (hari)"
+            value={value('periode')}
+            options={Array.from(new Set(['7', '30', '90', value('periode')].filter(Boolean))).sort(
+              (a, b) => Number(a) - Number(b)
+            )}
+            change={(v) => edit('periode', v)}
+          />
+        </div>
+      )}
+      {(value('periode') || value('hingga') || value('kanal')) && (
+        <p className="cm-scope">
+          {[
+            value('periode') && value('periode') + ' hari',
+            value('hingga') && 'Hingga ' + value('hingga'),
+            value('kanal')
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
+      <div className="cm-results">
+        <span>{filtered.length} aspirasi ditemukan</span>
+        <button
+          className="cm-text"
+          onClick={() => {
+            setPage(1)
+            setQuery('')
+            writeParams(new URLSearchParams())
+          }}
+        >
+          Hapus filter
+        </button>
+      </div>
+    </div>
+  )
   return (
     <div className="cm cm-flow">
       {!mine && (
@@ -220,7 +298,7 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
               <ChevronRight size={16} />
             </button>
           )}
-          <section className="panel cm-panel">
+          <section className="panel cm-panel v41-inbox">
             <PanelTitle
               title={mine ? 'Riwayat aspirasi' : 'Jelajahi aspirasi'}
               note={
@@ -244,83 +322,10 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
                   ))}
               </div>
             </PanelTitle>
-            <div className="cm-search-row">
-              <SearchField
-                value={query}
-                change={(v) => {
-                  setQuery(v)
-                  setPage(1)
-                }}
-              />
-              <button className={'btn ' + (extra ? 'cm-on' : '')} aria-expanded={extra} onClick={() => setExtra(!extra)}>
-                <SlidersHorizontal size={16} />
-                Filter lanjutan
-              </button>
-            </div>
-            <div className="cm-filter-band">
-              {fields.map(([key, label, choices]) => (
-                <SelectField key={key} label={label} value={value(key)} options={choices} change={(v) => edit(key, v)} />
-              ))}
-              <SelectField
-                label="Urutkan"
-                value={value('urut') || 'Terbaru'}
-                options={['Terbaru', 'Terlama', 'Judul A–Z']}
-                change={(v) => edit('urut', v)}
-                all={false}
-              />
-            </div>
-            {extra && (
-              <div className="cm-filter-band">
-                <SelectField
-                  label="Jenis aspirasi"
-                  value={value('jenis')}
-                  options={types}
-                  change={(v) => edit('jenis', v)}
-                />
-                <SelectField
-                  label="Sentimen"
-                  value={value('sentimen')}
-                  options={['Positif', 'Netral', 'Negatif', 'Belum dianalisis']}
-                  change={(v) => edit('sentimen', v)}
-                />
-                <SelectField label="Kanal" value={value('kanal')} options={sourceChoices} change={(v) => edit('kanal', v)} />
-                <SelectField
-                  label="Periode (hari)"
-                  value={value('periode')}
-                  options={Array.from(new Set(['7', '30', '90', value('periode')].filter(Boolean))).sort(
-                    (a, b) => Number(a) - Number(b)
-                  )}
-                  change={(v) => edit('periode', v)}
-                />
-              </div>
-            )}
-            {(value('periode') || value('hingga') || value('kanal')) && (
-              <p className="cm-scope">
-                {[
-                  value('periode') && value('periode') + ' hari',
-                  value('hingga') && 'Hingga ' + value('hingga'),
-                  value('kanal')
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            )}
-            <div className="cm-results">
-              <span>{filtered.length} aspirasi ditemukan</span>
-              <button
-                className="cm-text"
-                onClick={() => {
-                  setPage(1)
-                  setQuery('')
-                  writeParams(new URLSearchParams())
-                }}
-              >
-                Hapus filter
-              </button>
-            </div>
             {mode === 'Peta' && !mine ? (
               <Suspense fallback={<p role="status">Memuat peta wilayah…</p>}>
                 <GeoMap
+                  filters={browseTools}
                   items={geographic}
                   selectedRegion={value('wilayah')}
                   onSelectRegion={(v) => edit('wilayah', v)}
@@ -337,7 +342,8 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
               </Suspense>
             ) : (
               <div className={'cm-explore-grid ' + (mode === 'Ringkas' ? 'cm-compact-results' : '')}>
-                <div>
+                <div className="v41-inbox-list">
+                  {browseTools}
                   {list.map((a) => (
                     <Row
                       key={a.id}

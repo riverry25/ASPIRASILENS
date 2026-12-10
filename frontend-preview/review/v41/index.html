@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AspirasiLens V4.1 · Perbandingan visual</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f3ef; color: #20262d; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1840px; margin: auto; padding: clamp(14px, 3vw, 48px); }
+  h1 { font-size: clamp(28px, 4vw, 52px); line-height: 1.05; letter-spacing: -.04em; margin: 0; }
+  p { max-width: 72ch; }
+  a { color: #235665; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 24px; padding: 16px 0; border-block: 1px solid #cbd0d4; }
+  label { display: grid; gap: 4px; max-width: 100%; font-weight: 650; }
+  select { max-width: 100%; font: inherit; color: inherit; background: #fff; padding: 6px; border: 1px solid #7c8891; border-radius: 4px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); align-items: start; gap: 16px; margin-top: 22px; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .picture { display: block; max-height: min(74vh, 920px); overflow: auto; border: 1px solid #cbd0d4; background: white; }
+  img { display: block; width: 100%; height: auto; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>AspirasiLens V4.1</h1>
+  <p>Bandingkan baseline dan implementasi pada ukuran layar yang sama. Klik gambar untuk membuka ukuran penuh. Rute terhubung direkam dengan fixture lokal.</p>
+  <div class="controls">
+    <label>Rute <select id="route"></select></label>
+    <label>Viewport <select id="viewport">
+      <option value="1920">1920 × 1080</option>
+      <option value="1440" selected>1440 × 900</option>
+      <option value="1280">1280 × 800</option>
+      <option value="768">768 × 1024</option>
+      <option value="390">390 × 844</option>
+    </select></label>
+    <label>Referensi <select id="reference"></select></label>
+  </div>
+  <p id="decision"></p>
+  <div class="grid">
+    <figure><figcaption><strong>BEFORE</strong><span>V4</span></figcaption><a class="picture" id="before"><img alt="Tangkapan baseline V4"></a></figure>
+    <figure><figcaption><strong>REFERENCE</strong><span id="ref-label"></span></figcaption><a class="picture" id="reference-picture"><img alt="Referensi desain yang dipilih"></a></figure>
+    <figure><figcaption><strong>AFTER</strong><span>V4.1</span></figcaption><a class="picture" id="after"><img alt="Tangkapan desain V4.1"></a></figure>
+  </div>
+  <p><a href="REFERENCE-MAP.md">Mapping seluruh referensi</a> · <a href="README.md">Catatan perubahan, pengujian, dan pemulihan</a></p>
+</main>
+<script>
+  const routeGroups = [
+    [['/', 'beranda'], [6, 4, 5, 18, 10, 7], 'Headline editorial lebih lebar. Atlas membuka alur, kemudian jejaring, indeks data, dan cerita warga.'],
+    [['/dashboard','dashboard'], ['/terhubung','terhubung'], ['/terhubung/dashboard','terhubung-dashboard'], [19,20,15,10,14,17,1,2,3,11,16], 'Peta mengisi ruang di antara filter dan inspektor. Navigasi dan analitik memakai tema gelap bersama.'],
+    [['/kebutuhan','kebutuhan'], ['/terhubung/kebutuhan','terhubung-kebutuhan'], [13,14,17], 'Filter analisis menempel pada mode Ringkasan, Peta, dan Jejaring.'],
+    [['/kebutuhan?tampilan=peta','peta'], ['/terhubung/kebutuhan?tampilan=peta','terhubung-peta'], ['/aspirasi?vista=Peta','aspirasi-peta'], [15,19,20,10,1,2,3,11,16,17,18], 'Sakelar lapisan dan kamera berada di tepi kanvas. Kendali waktu mengikuti ketersediaan tanggal.'],
+    [['/kebutuhan?tampilan=jejaring','jejaring'], ['/terhubung/kebutuhan?tampilan=jejaring','terhubung-jejaring'], [7,8,9,12,13,14], 'Pencarian, legenda, seleksi, inspektor, zoom, dan Pas kanvas mengapit graf.'],
+    [['/aspirasi','aspirasi'], ['/aspirasi/saya','aspirasi-saya'], ['/terhubung/publik','terhubung-publik'], ['/terhubung/saya','terhubung-saya'], [14,13], 'Daftar dan detail memakai panel yang berdampingan di desktop. Ponsel membuka detail dari hasil yang dipilih.'],
+    [['/program','program'], ['/terhubung/program','terhubung-program'], [13,4], 'Program memakai register terstruktur dengan periode, target, dan realisasi.'],
+    [['/informasi','informasi'], ['/terhubung/artikel','terhubung-artikel'], [4,6,5], 'Jurnal memakai masthead dan urutan baca per artikel.'],
+    [['/transparansi','transparansi'], ['/terhubung/transparansi','terhubung-transparansi'], [4,5,13], 'Penelusuran tahap dan detail provenance mengikuti sumber yang dipilih.'],
+    [['/login','login'], ['/registrasi','registrasi'], ['/lupa-sandi','lupa-sandi'], ['/reset-sandi','reset-sandi'], ['/profil','profil'], ['/pengaturan','pengaturan'], ['/terhubung/akun','terhubung-akun'], [4,6,14], 'Formulir fokus dan bantuan akun mengikuti tema editorial.'],
+    [['/factcheck','factcheck'], ['/assistant','assistant'], ['/laboratorium','laboratorium'], ['/terhubung/factcheck','terhubung-factcheck'], ['/terhubung/assistant','terhubung-assistant'], ['/terhubung/laboratorium','terhubung-laboratorium'], [4,7,13,14], 'Simulasi FactCheck, Asisten, dan Lab diperiksa pada rute langsung. Bentuk bukti dan akses mengikuti fungsi yang tersedia.'],
+    [['/aspirasi/baru','aspirasi-baru'], ['/instansi','instansi'], ['/moderasi','moderasi'], ['/social-listening','social-listening'], ['/admin','admin'], ['/preview-guide','preview-guide'], ['/terhubung/baru','terhubung-baru'], ['/terhubung/notifikasi','terhubung-notifikasi'], ['/terhubung/moderasi','terhubung-moderasi'], ['/terhubung/instansi','terhubung-instansi'], [14,4], 'Navigasi, kontras, dan akses halaman diperiksa dengan peran demo atau pengunjung terhubung.'],
+  ]
+  const names = [
+    'Mapbox · penyaring jalan', 'Mapbox · editor terang', 'Mapbox · editor batas', 'Foundry · ontologi',
+    'Foundry · poster', 'Palantir · beranda', 'Bloom · peta antarmuka', 'Bloom · menu simpul',
+    'Aura · kanvas graf', 'Kepler · kolom peach', 'Kepler · lapisan Barcelona', 'Kepler · jaringan aliran',
+    'OWID · penelusuran data', 'Linear · shell tema', 'Foursquare · panel analitis', 'Kepler · geometri malam',
+    'Kepler · waktu', 'Kepler · bingkai visual', 'Dasbor · peta dan grafik A', 'Dasbor · peta dan grafik B',
+  ]
+  const routes = new Map()
+  for (const group of routeGroups) {
+    const [references, decision] = group.slice(-2)
+    for (const [path, key] of group.slice(0, -2)) routes.set(key, { path, references, decision })
+  }
+  const get = (id) => document.getElementById(id)
+  const route = get('route')
+  const reference = get('reference')
+  const viewport = get('viewport')
+  for (const [key, { path }] of routes) route.add(new Option(path, key))
+  route.value = 'dashboard'
+  function picture(id, path) {
+    const link = get(id)
+    link.href = path
+    link.firstElementChild.src = path
+  }
+  function showImages() {
+    for (const pass of ['before', 'after']) picture(pass, pass + '/' + viewport.value + '-' + route.value + '.jpg')
+    picture('reference-picture', 'reference/r' + reference.value.padStart(2, '0') + '.webp')
+    get('ref-label').textContent = reference.selectedOptions[0].text
+  }
+  function updateRoute() {
+    const { references, decision } = routes.get(route.value)
+    get('decision').textContent = decision
+    reference.replaceChildren()
+    const rest = names.map((_, i) => i + 1).filter((number) => !references.includes(number))
+    for (const number of [...references, ...rest]) {
+      reference.add(new Option('R' + String(number).padStart(2, '0') + ' · ' + names[number - 1], number))
+    }
+    showImages()
+  }
+  route.addEventListener('change', updateRoute)
+  viewport.addEventListener('change', showImages)
+  reference.addEventListener('change', showImages)
+  updateRoute()
+</script>
+</body>
+</html>

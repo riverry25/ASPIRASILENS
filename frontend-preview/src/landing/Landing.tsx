@@ -7,6 +7,7 @@ import {
   Layers3,
   MapPin,
   Menu,
+  Network,
   ShieldCheck,
   SlidersHorizontal,
   SquarePen,
@@ -24,7 +25,6 @@ import './landing.css'
 
 const editorialPillars = [
   {
-    step: '01',
     kicker: 'PARTISIPASI TERLACAK',
     title: 'Setiap aspirasi memiliki alur yang dapat diikuti',
     text: 'Warga mengirim keluhan, kritik, atau usulan layanan publik dengan perlindungan identitas. Moderator memeriksa privasi sebelum dipublikasikan, dan setiap tindak lanjut dicatat pada linimasa terbuka.',
@@ -32,7 +32,6 @@ const editorialPillars = [
     path: '/terhubung/baru',
   },
   {
-    step: '02',
     kicker: 'ANALISIS SPASIAL & TOPIK',
     title: 'Membaca pola kebutuhan lintas wilayah dan kategori',
     text: 'Peta persebaran 3D, peringkat kategori kebutuhan, dan Semantic Topic Network membantu pembaca melihat isu yang berulang tanpa menyimpulkan kinerja dari satu angka semata.',
@@ -40,7 +39,6 @@ const editorialPillars = [
     path: '/terhubung/kebutuhan',
   },
   {
-    step: '03',
     kicker: 'BUKTI & AKUNTABILITAS',
     title: 'Memisahkan fakta terverifikasi, program, dan simulasi',
     text: 'Indikator program pemerintah ditampilkan bersama satuan dan periode capaian. Modul pemeriksaan klaim (AI FactCheck) dan asisten publik ditandai jujur saat berjalan dalam mode demonstrasi.',
@@ -97,7 +95,7 @@ export default function Landing() {
   )
 
   return (
-    <div className="landing-v3">
+    <div className="landing-v3 landing-v4 v41-landing">
       <a className="skip" href="#hero">
         Lewati navigasi
       </a>
@@ -132,21 +130,17 @@ export default function Landing() {
       </header>
 
       <main id="hero">
-        {/* CALM BRAND-NAVY ARCHITECTURAL HERO */}
         <section className="hero-v3">
-          <div className="l-wrap hero-v3-grid">
+          <div className="l-wrap v4-masthead">
             <div className="hero-v3-copy">
-              <div className="hero-v3-pill">
-                <span>CIVIC INTELLIGENCE · RUANG PARTISIPASI PUBLIK</span>
-              </div>
+              <p className="v4-masthead-label">Ruang partisipasi publik</p>
               <h1>
-                Suara warga,
-                <br />
-                terpetakan dalam <span>satu lensa.</span>
+                Suara warga <span>dalam satu peta.</span>
               </h1>
+            </div>
+            <div className="v4-masthead-aside">
               <p>
-                Dari suara masyarakat menjadi informasi, bukti, dan perbaikan layanan publik. Telusuri peta persebaran
-                aspirasi 3D, analisis kebutuhan wilayah, dan linimasa tindak lanjut secara terbuka.
+                Telusuri laporan warga menurut wilayah, lihat kebutuhan yang berulang, dan ikuti tindak lanjutnya.
               </p>
 
               <div className="hero-v3-actions">
@@ -169,7 +163,8 @@ export default function Landing() {
                 </Link>
               </div>
             </div>
-
+          </div>
+          <div className="l-wrap v4-atlas-feature">
             <Suspense
               fallback={
                 <section className="atlas-v3" aria-label="Memuat atlas interaktif">
@@ -184,7 +179,27 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* HONEST SOURCED METRIC STRIP (EXPLICITLY LABELED PREVIEW SIMULATION) */}
+        <section className="l-wrap v4-network-feature">
+          <div className="v4-network-index">
+            <Network size={22} aria-hidden="true" />
+            <h2>Topik yang muncul di banyak wilayah</h2>
+            <p>Telusuri istilah dan kategori yang menghubungkan laporan dalam koleksi simulasi.</p>
+            <Link className="btn" to="/kebutuhan?tampilan=jejaring">
+              Buka jejaring simulasi <ArrowUpRight size={16} />
+            </Link>
+          </div>
+          <figure className="v4-network-figure">
+            <img
+              src="/preview-jejaring-v41.jpg"
+              alt="Kanvas jejaring yang menghubungkan simpul kategori dengan topik laporan warga"
+              width={1150}
+              height={594}
+              loading="lazy"
+            />
+            <figcaption>Jejaring topik pada data simulasi</figcaption>
+          </figure>
+        </section>
+
         <section className="telemetry-band" aria-label="Ringkasan koleksi contoh simulasi">
           <div className="l-wrap">
             <div className="telemetry-surface">
@@ -235,7 +250,6 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* INTERACTIVE DATA EXPLORATION PULSE (#jelajahi) */}
         <section className="l-wrap bento-section" id="jelajahi">
           <div className="bento-head">
             <div>
@@ -257,6 +271,7 @@ export default function Landing() {
             <button
               type="button"
               className={'bento-cat-pill ' + (!activeCat ? 'active' : '')}
+              aria-pressed={!activeCat}
               onClick={() => setActiveCat('')}
             >
               Semua kategori ({data.length})
@@ -266,6 +281,7 @@ export default function Landing() {
                 key={c.name}
                 type="button"
                 className={'bento-cat-pill ' + (activeCat === c.name ? 'active' : '')}
+                aria-pressed={activeCat === c.name}
                 onClick={() => setActiveCat(activeCat === c.name ? '' : c.name)}
               >
                 {c.name}
@@ -396,9 +412,8 @@ export default function Landing() {
 
             <div className="editorial-pillars-grid">
               {editorialPillars.map((p) => (
-                <article key={p.step} className="editorial-pillar-item">
+                <article key={p.path} className="editorial-pillar-item">
                   <div className="editorial-pillar-top">
-                    <span className="pillar-step">{p.step}</span>
                     <small className="pillar-en">{p.kicker}</small>
                   </div>
                   <h3>{p.title}</h3>

@@ -1,0 +1,206 @@
+[
+  {
+    "width": 1440,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "beranda",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "dasbor",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "dasbor-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "kebutuhan",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "peta",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "jejaring",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "aspirasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "program",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "program-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "informasi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "informasi-terhubung",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "transparansi",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "masuk-preview",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "masuk",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "factcheck",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "asisten",
+    "overflow": 0,
+    "runtimeErrors": []
+  },
+  {
+    "width": 390,
+    "route": "laboratorium",
+    "overflow": 0,
+    "runtimeErrors": []
+  }
+]

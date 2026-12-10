@@ -33,6 +33,7 @@ export default function Assistant() {
   const current = threads.find((t) => t.id === selected) ?? threads[0]
   const [input, setInput] = useState('')
   const [threadQuery, setThreadQuery] = useState('')
+  const [historyOpen, setHistoryOpen] = useState(() => window.matchMedia('(min-width: 900px)').matches)
   const [contextOpen, setContextOpen] = useState(() => window.matchMedia('(min-width:1250px)').matches)
   const [attached, setAttached] = useState(false)
   const [stream, setStream] = useState<{ thread: string; message: string; reply: Reply; chart?: ReplyData } | null>(
@@ -137,8 +138,8 @@ export default function Assistant() {
   const lastRef = lastAnswer?.ref
   const threadResults = threads.filter((t) => t.title.toLowerCase().includes(threadQuery.trim().toLowerCase()))
   return (
-    <section className={'research r-chat panel ' + (contextOpen ? 'r-with-context' : '')}>
-      <aside className="r-chat-aside">
+    <section className={'research r-chat panel v4-assistant ' + (contextOpen ? 'r-with-context' : '') + (historyOpen ? ' v4-history-open' : '')}>
+      <aside className="r-chat-aside" id="assistant-history" hidden={!historyOpen}>
         <div className="r-kicker">
           <MessageCircle /> Percakapan
         </div>
@@ -180,8 +181,17 @@ export default function Assistant() {
           <Waves />
           <div>
             <strong>Asisten AspirasiLens</strong>
-            <small>Jawaban terprogram · sesi lokal</small>
+            <small>Demo · jawaban dari koleksi lokal</small>
           </div>
+          <button
+            type="button"
+            className="btn v4-history-toggle"
+            aria-expanded={historyOpen}
+            aria-controls="assistant-history"
+            onClick={() => setHistoryOpen((open) => !open)}
+          >
+            <MessageCircle size={16} aria-hidden="true" /> Riwayat
+          </button>
           <button
             ref={contextToggle}
             className="btn r-context-toggle"

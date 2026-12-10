@@ -15,6 +15,7 @@ test('Halaman terhubung memakai hasil RPC, menampilkan kesalahan, dan membatasi 
           category: 'Infrastruktur',
           publication: 'disetujui',
           stage: 'Ditanggapi',
+          created_at: '2026-12-04',
           history: [],
         },
       ],
@@ -36,6 +37,10 @@ test('Halaman terhubung memakai hasil RPC, menampilkan kesalahan, dan membatasi 
   await page.getByRole('button', { name: 'Muat ulang' }).click()
   await page.getByText('Jalur pejalan kaki', { exact: true }).first().click()
   await expect(page.getByText('Perbaikan jalur menuju pasar.')).toBeVisible()
+  await page.goto('/terhubung/dashboard')
+  const metrics = page.getByRole('region', { name: 'Ringkasan statistik aspirasi' })
+  await expect(metrics.getByRole('button', { name: /Total Aspirasi Publik/ })).toBeInViewport({ ratio: 0.75 })
+  await expect(page.getByLabel('Kecepatan waktu')).toHaveCount(0)
   await page.goto('/terhubung/moderasi')
   await expect(page.getByText('Halaman ini tidak tersedia untuk peran Pengunjung.')).toBeVisible()
 })
@@ -147,4 +152,37 @@ test('Pencarian publik membuka data di halaman kedua dan mempertahankan batas ba
   await page.getByRole('searchbox', { name: 'Cari aspirasi' }).fill('lampu')
   await expect(page.getByRole('heading', { name: 'Lampu taman contoh' })).toBeVisible()
   expect([...scopes]).toEqual(['publik'])
+})
+
+test('register program dan jurnal membuka publikasi tanpa riwayat aspirasi', async ({ page }) => {
+  const program = {
+    id: 'uji-program',
+    title: 'Program uji jalur pejalan kaki',
+    body: 'Keterangan program sintetis.',
+    period: '2026',
+    target: 10,
+    realized: 4,
+    unit: 'lokasi',
+  }
+  const article = {
+    id: 'uji-artikel',
+    title: 'Jurnal uji layanan',
+    body: 'Isi publikasi sintetis.',
+    updated_at: '2026-12-04',
+  }
+  await page.route('**/rest/v1/rpc/al_account', (route) =>
+    route.fulfill({ json: { role: 'Pengunjung', alias: null, region: null } }),
+  )
+  await page.route('**/rest/v1/rpc/al_content', (route) =>
+    route.fulfill({ json: [route.request().postDataJSON().p_kind === 'program' ? program : article] }),
+  )
+  await page.goto('/terhubung/program')
+  await expect(page.getByRole('rowheader', { name: /Program uji jalur pejalan kaki/ })).toBeVisible()
+  await expect(page.getByText('40% dari target')).toBeVisible()
+  await expect(page.getByRole('columnheader')).toHaveCount(4)
+
+  await page.goto('/terhubung/artikel')
+  await expect(page.getByRole('heading', { name: article.title })).toBeVisible()
+  await expect(page.locator('article time')).toHaveAttribute('datetime', article.updated_at)
+  await expect(page.getByRole('table')).toHaveCount(0)
 })

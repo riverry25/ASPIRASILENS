@@ -2,7 +2,6 @@ import { useId, useMemo } from 'react'
 import { CalendarDays, TrendingUp } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChartFrame } from '../components/DataPrimitives'
-import { PRIMARY_DATA_COLOR } from '../styles/tokens'
 import { rowDate, type GeoRow } from './geoData'
 import './v3-studio.css'
 
@@ -88,31 +87,31 @@ export function DatedTrend({
           <AreaChart data={series} margin={{ top: 10, right: 16, left: -18, bottom: 0 }}>
             <defs>
               <linearGradient id={`${gradId}-fill`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={PRIMARY_DATA_COLOR} stopOpacity={0.22} />
-                <stop offset="100%" stopColor={PRIMARY_DATA_COLOR} stopOpacity={0.01} />
+                <stop offset="0%" stopColor="var(--chart-blue)" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="var(--chart-blue)" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#DCE3E9" strokeDasharray="3 4" />
+            <CartesianGrid vertical={false} stroke="var(--theme-border)" strokeDasharray="3 4" />
             <XAxis
               dataKey="day"
               tickFormatter={(s) => formatIndoDate(String(s)).replace(/\s\d{4}$/, '')}
               minTickGap={20}
-              tick={{ fontSize: 12, fill: '#5E6D7C' }}
+              tick={{ fontSize: 12, fill: 'var(--theme-secondary)' }}
               axisLine={false}
               tickLine={false}
             />
-            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#5E6D7C' }} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--theme-secondary)' }} axisLine={false} tickLine={false} />
             <Tooltip
               labelFormatter={(l) => formatIndoDate(String(l))}
               formatter={(v) => [`${v} aspirasi`, 'Volume']}
-              contentStyle={{ borderRadius: 8, borderColor: '#DCE3E9', fontSize: 13 }}
+              contentStyle={{ borderRadius: 4, background: 'var(--theme-tooltip)', color: 'var(--theme-foreground)', borderColor: 'var(--theme-border)', fontSize: 12 }}
             />
             <Area
               isAnimationActive={false}
               name="Aspirasi"
               dataKey="n"
               type="monotone"
-              stroke={PRIMARY_DATA_COLOR}
+              stroke="var(--chart-blue)"
               strokeWidth={2.2}
               fill={`url(#${gradId}-fill)`}
             />

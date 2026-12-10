@@ -3,10 +3,11 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { Inbox, RefreshCw, RotateCcw } from 'lucide-react'
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CalmEmptyState, ChartFrame } from '../components/DataPrimitives'
-import { getCategoryColor, PRIMARY_DATA_COLOR } from '../styles/tokens'
+import { getCategoryColor, PRIMARY_DATA_COLOR, STAGE_ORDER } from '../styles/tokens'
 import { inSnapshot } from './geoData'
 import { useAllPublic } from './LiveData'
 import { TopicNetwork } from './TopicNetwork'
+import { NeedsViews } from '../components/NeedsViews'
 
 const GeoIntelligenceMap = lazy(() => import('./GeoIntelligenceMap'))
 
@@ -106,20 +107,40 @@ export function LiveNeeds() {
     )
   }
 
+  const filters = [
+    { label: 'Wilayah', all: 'Semua wilayah', value: selectedRegion, change: setSelectedRegion, values: data.map((row) => row.region) },
+    { label: 'Kategori', all: 'Semua kategori', value: selectedCategory, change: setSelectedCategory, values: data.map((row) => row.category) },
+    { label: 'Tahap layanan', all: 'Semua tahap', value: stage, change: setStage, values: STAGE_ORDER },
+  ]
+
   return (
-    <div className="stack">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <p className="muted" style={{ fontSize: 13.5 }}>
-          Menganalisis <strong>{filtered.length}</strong> aspirasi publik
-          {selectedRegion ? ` · Wilayah: ${selectedRegion}` : ''}
-          {selectedCategory ? ` · Kategori: ${selectedCategory}` : ''}.
-        </p>
+    <div className="stack needs-page">
+      <div className="v4-needs-filters" aria-label="Filter analisis kebutuhan" role="group">
+        {filters.map(({ label, all, value, change, values }) => (
+          <label key={label} className="field">
+            {label}
+            <select value={value} onChange={(event) => change(event.target.value)}>
+              <option value="">{all}</option>
+              {[...new Set([...values, value].filter(Boolean))].map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <div className="v4-needs-count">
+          <strong>{filtered.length.toLocaleString('id-ID')}</strong>
+          <span>aspirasi publik{until ? ` hingga ${until}` : ''}</span>
+        </div>
         <div className="row">
           {(selectedRegion || selectedCategory || stage || until) && (
             <button
               className="btn"
               onClick={() => {
-                setParams({}, { replace: true })
+                setParams((old) => {
+                  const next = new URLSearchParams(old)
+                  for (const key of ['wilayah', 'kategori', 'tahap', 'hingga']) next.delete(key)
+                  return next
+                }, { replace: true })
               }}
             >
               <RotateCcw size={14} /> Reset filter
@@ -138,208 +159,210 @@ export function LiveNeeds() {
           description="Peringkat kebutuhan, matriks wilayah, dan jejaring topik akan terisi otomatis begitu aspirasi warga lolos pemeriksaan moderator."
         />
       ) : (
-        <>
-          {/* Calm Light Executive Needs Summary (No Dark Banner Overload) */}
-          <section className="needs-summary-calm" aria-label="Sorotan analisis kebutuhan">
-            <div>
-              <span className="eyebrow-tag">KEBUTUHAN PALING SERING DILAPORKAN</span>
-              <h2>{categoryRank[0]?.name ?? 'Analisis Kebutuhan Publik'}</h2>
-              <p className="muted" style={{ fontSize: 14, maxWidth: '62ch', marginTop: 4 }}>
-                {categoryRank[0]
-                  ? `${categoryRank[0].jumlah} dari ${filtered.length} aspirasi (${categoryRank[0].pct}%) berada pada kategori ${categoryRank[0].name}. Frekuensi mencerminkan laporan yang masuk dan bukan survei representatif seluruh populasi.`
-                  : 'Gunakan jejaring topik dan peta wilayah di bawah untuk menelusuri keterkaitan kebutuhan layanan.'}
-              </p>
-            </div>
-            <div className="needs-summary-stats">
-              <div>
-                <strong>{filtered.length}</strong>
-                <span>Aspirasi dianalisis</span>
-              </div>
-              <div>
-                <strong>{categoryRank.length}</strong>
-                <span>Kategori aktif</span>
-              </div>
-              <div>
-                <strong>{heatmap.regions.length}</strong>
-                <span>Wilayah terdata</span>
-              </div>
-            </div>
-          </section>
-
-          {/* 1. Primary Analytical Focus: Category Ranking + Category x Region Matrix */}
-          <section className="dash-split">
-            <ChartFrame
-              kicker="DISTRIBUSI KEBUTUHAN"
-              title="Kategori Paling Banyak Dilaporkan"
-              subtitle={
-                categoryRank.length > 1
-                  ? 'Diurutkan menurun. Klik batang untuk menyaring jejaring topik dan peta.'
-                  : 'Ringkasan kategori dominan dalam cakupan filter aktif.'
-              }
-              source="Data Publik Langsung"
-              sampleLabel={`n = ${filtered.length} aspirasi`}
-              unit="aspirasi"
-              tableHeaders={['Kategori', 'Jumlah', 'Proporsi']}
-              tableRows={categoryRank.map((c) => [c.name, c.jumlah, `${c.pct}%`])}
-            >
-              {!filtered.length ? (
-                <p className="muted">Tidak ada aspirasi pada kombinasi filter ini.</p>
-              ) : categoryRank.length === 1 ? (
-                <div className="v3-single-cat">
+        <NeedsViews
+          summary={
+            <>
+              <section className="needs-summary-calm" aria-label="Sorotan analisis kebutuhan">
+                <div>
+                  <span className="eyebrow-tag">KEBUTUHAN PALING SERING DILAPORKAN</span>
+                  <h2>{categoryRank[0]?.name ?? 'Analisis Kebutuhan Publik'}</h2>
+                  <p className="muted" style={{ fontSize: 14, maxWidth: '62ch', marginTop: 4 }}>
+                    {categoryRank[0]
+                      ? `${categoryRank[0].jumlah} dari ${filtered.length} aspirasi (${categoryRank[0].pct}%) berada pada kategori ${categoryRank[0].name}. Frekuensi mencerminkan laporan yang masuk dan bukan survei representatif seluruh populasi.`
+                      : 'Gunakan mode Jejaring dan Peta untuk menelusuri keterkaitan kebutuhan layanan.'}
+                  </p>
+                </div>
+                <div className="needs-summary-stats">
                   <div>
-                    <span className="cat-chip">
-                      <i style={{ background: getCategoryColor(categoryRank[0].name) }} />
-                      <strong>{categoryRank[0].name}</strong>
-                    </span>
-                    <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-                      Seluruh {categoryRank[0].jumlah} aspirasi (100%) terpusat pada kategori ini. Grafik perbandingan
-                      multikategori tampil otomatis jika terdapat minimal 2 kategori berbeda.
-                    </p>
+                    <strong>{filtered.length}</strong>
+                    <span>Aspirasi dianalisis</span>
+                  </div>
+                  <div>
+                    <strong>{categoryRank.length}</strong>
+                    <span>Kategori aktif</span>
+                  </div>
+                  <div>
+                    <strong>{heatmap.regions.length}</strong>
+                    <span>Wilayah terdata</span>
                   </div>
                 </div>
-              ) : (
-                <div className="chart-box" style={{ height: Math.max(170, categoryRank.length * 42) }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={categoryRank} layout="vertical" margin={{ top: 4, right: 64, left: 8, bottom: 4 }}>
-                      <XAxis type="number" hide />
-                      <YAxis
-                        type="category"
-                        dataKey="name"
-                        width={130}
-                        tick={{ fontSize: 12.5, fill: '#17212D', fontWeight: 540 }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip
-                        formatter={(val) => [`${val} laporan`, 'Jumlah']}
-                        contentStyle={{ borderRadius: 8, borderColor: '#DCE3E9', fontSize: 13 }}
-                      />
-                      <Bar
-                        dataKey="jumlah"
-                        fill={PRIMARY_DATA_COLOR}
-                        radius={[0, 6, 6, 0]}
-                        maxBarSize={24}
-                        cursor="pointer"
-                        onClick={(entry) => {
-                          const name = String(entry?.name ?? '')
-                          if (name) setSelectedCategory(selectedCategory === name ? '' : name)
-                        }}
-                      >
-                        <LabelList
-                          dataKey="label"
-                          position="right"
-                          style={{ fontSize: 12, fill: '#142B3B', fontWeight: 650 }}
-                        />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </ChartFrame>
-
-            <ChartFrame
-              kicker="MATRIKS KATEGORI × WILAYAH"
-              title="Sebaran Kebutuhan Antarwilayah"
-              subtitle="Klik angka pada sel tabel untuk memfokuskan kategori dan wilayah tertentu."
-              source="Data Publik Langsung"
-              sampleLabel={`${heatmap.regions.length} wilayah · ${heatmap.categories.length} kategori`}
-              unit="aspirasi"
-            >
-              {heatmap.regions.length === 0 ? (
-                <p className="muted" style={{ fontSize: 13.5 }}>
-                  Belum ada sebaran wilayah yang dapat dibandingkan pada filter aktif.
-                </p>
-              ) : (
-                <div className="table-wrap">
-                  <table className="heatmap-table">
-                    <thead>
-                      <tr>
-                        <th>Kategori</th>
-                        {heatmap.regions.map(([rk, label]) => (
-                          <th key={rk}>{label}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {heatmap.categories.map((cat) => (
-                        <tr key={cat}>
-                          <td>
-                            <span className="cat-chip">
-                              <i style={{ background: getCategoryColor(cat) }} />
-                              {cat}
-                            </span>
-                          </td>
-                          {heatmap.regions.map(([rk]) => {
-                            const val = heatmap.matrix.get(`${cat}|${rk}`) ?? 0
-                            const alpha = val ? 0.14 + (val / heatmap.max) * 0.42 : 0
-                            return (
-                              <td
-                                key={rk}
-                                style={{
-                                  fontVariantNumeric: 'tabular-nums',
-                                  fontWeight: val ? 650 : 400,
-                                  background: val ? `rgba(8, 127, 140, ${alpha.toFixed(2)})` : 'transparent',
-                                  color: val && alpha > 0.36 ? '#ffffff' : 'inherit',
-                                }}
-                              >
-                                <button
-                                  type="button"
-                                  aria-label={cat + ' · ' + rk + ' · ' + val + ' aspirasi'}
-                                  onClick={() => {
-                                    const next = new URLSearchParams(params)
-                                    next.set('kategori', cat)
-                                    next.set('wilayah', heatmap.regions.find(([k]) => k === rk)?.[1] ?? rk)
-                                    setParams(next, { replace: true })
-                                  }}
-                                >
-                                  {val}
-                                </button>
-                              </td>
-                            )
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </ChartFrame>
-          </section>
-
-          {/* 2. Semantic Topic Network (Dark #0B1521 Analytical Graph Canvas) */}
-          <TopicNetwork
-            items={filtered}
-            onSelectStage={setStage}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            onSelectRegion={setSelectedRegion}
-            sourceLabel="Data Publik Langsung"
-          />
-
-          {/* 3. Geospatial Distribution Context (Dark #0B1521 3D Map Canvas) */}
-          <Suspense
-            fallback={
-              <section className="geo-shell">
-                <div className="geo-loading" role="status">
-                  Memuat peta persebaran kebutuhan…
-                </div>
               </section>
-            }
-          >
-            <GeoIntelligenceMap
-              items={data}
-              selectedRegion={selectedRegion}
-              onSelectRegion={setSelectedRegion}
+
+              <section className="needs-evidence-grid">
+                <ChartFrame
+                  kicker="DISTRIBUSI KEBUTUHAN"
+                  title="Kategori Paling Banyak Dilaporkan"
+                  subtitle={
+                    categoryRank.length > 1
+                      ? 'Diurutkan menurun. Klik batang untuk menyaring jejaring topik dan peta.'
+                      : 'Ringkasan kategori dominan dalam cakupan filter aktif.'
+                  }
+                  source="Data Publik Langsung"
+                  sampleLabel={`n = ${filtered.length} aspirasi`}
+                  unit="aspirasi"
+                  tableHeaders={['Kategori', 'Jumlah', 'Proporsi']}
+                  tableRows={categoryRank.map((c) => [c.name, c.jumlah, `${c.pct}%`])}
+                >
+                  {!filtered.length ? (
+                    <p className="muted">Tidak ada aspirasi pada kombinasi filter ini.</p>
+                  ) : categoryRank.length === 1 ? (
+                    <div className="v3-single-cat">
+                      <div>
+                        <span className="cat-chip">
+                          <i style={{ background: getCategoryColor(categoryRank[0].name) }} />
+                          <strong>{categoryRank[0].name}</strong>
+                        </span>
+                        <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>
+                          Seluruh {categoryRank[0].jumlah} aspirasi (100%) terpusat pada kategori ini. Grafik perbandingan
+                          multikategori tampil otomatis jika terdapat minimal 2 kategori berbeda.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="chart-box" style={{ height: Math.max(170, categoryRank.length * 42) }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={categoryRank} layout="vertical" margin={{ top: 4, right: 64, left: 8, bottom: 4 }}>
+                          <XAxis type="number" hide />
+                          <YAxis
+                            type="category"
+                            dataKey="name"
+                            width={130}
+                            tick={{ fontSize: 12.5, fill: '#17212D', fontWeight: 540 }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
+                          <Tooltip
+                            formatter={(val) => [`${val} laporan`, 'Jumlah']}
+                            contentStyle={{ borderRadius: 8, borderColor: '#DCE3E9', fontSize: 13 }}
+                          />
+                          <Bar
+                            dataKey="jumlah"
+                            fill={PRIMARY_DATA_COLOR}
+                            radius={[0, 6, 6, 0]}
+                            maxBarSize={24}
+                            cursor="pointer"
+                            onClick={(entry) => {
+                              const name = String(entry?.name ?? '')
+                              if (name) setSelectedCategory(selectedCategory === name ? '' : name)
+                            }}
+                          >
+                            <LabelList
+                              dataKey="label"
+                              position="right"
+                              style={{ fontSize: 12, fill: '#142B3B', fontWeight: 650 }}
+                            />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                </ChartFrame>
+
+                <ChartFrame
+                  kicker="MATRIKS KATEGORI × WILAYAH"
+                  title="Sebaran Kebutuhan Antarwilayah"
+                  subtitle="Klik angka pada sel tabel untuk memfokuskan kategori dan wilayah tertentu."
+                  source="Data Publik Langsung"
+                  sampleLabel={`${heatmap.regions.length} wilayah · ${heatmap.categories.length} kategori`}
+                  unit="aspirasi"
+                >
+                  {heatmap.regions.length === 0 ? (
+                    <p className="muted" style={{ fontSize: 13.5 }}>
+                      Belum ada sebaran wilayah yang dapat dibandingkan pada filter aktif.
+                    </p>
+                  ) : (
+                    <div className="table-wrap">
+                      <table className="heatmap-table">
+                        <thead>
+                          <tr>
+                            <th>Kategori</th>
+                            {heatmap.regions.map(([rk, label]) => (
+                              <th key={rk}>{label}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {heatmap.categories.map((cat) => (
+                            <tr key={cat}>
+                              <td>
+                                <span className="cat-chip">
+                                  <i style={{ background: getCategoryColor(cat) }} />
+                                  {cat}
+                                </span>
+                              </td>
+                              {heatmap.regions.map(([rk]) => {
+                                const val = heatmap.matrix.get(`${cat}|${rk}`) ?? 0
+                                const alpha = val ? 0.14 + (val / heatmap.max) * 0.42 : 0
+                                return (
+                                  <td
+                                    key={rk}
+                                    style={{
+                                      fontVariantNumeric: 'tabular-nums',
+                                      fontWeight: val ? 650 : 400,
+                                      background: val ? `rgba(8, 127, 140, ${alpha.toFixed(2)})` : 'transparent',
+                                      color: val && alpha > 0.36 ? '#ffffff' : 'inherit',
+                                    }}
+                                  >
+                                    <button
+                                      type="button"
+                                      aria-label={cat + ' · ' + rk + ' · ' + val + ' aspirasi'}
+                                      onClick={() => {
+                                        const next = new URLSearchParams(params)
+                                        next.set('kategori', cat)
+                                        next.set('wilayah', heatmap.regions.find(([k]) => k === rk)?.[1] ?? rk)
+                                        setParams(next, { replace: true })
+                                      }}
+                                    >
+                                      {val}
+                                    </button>
+                                  </td>
+                                )
+                              })}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </ChartFrame>
+              </section>
+            </>
+          }
+          network={
+            <TopicNetwork
+              items={filtered}
+              onSelectStage={setStage}
               selectedCategory={selectedCategory}
               onSelectCategory={setSelectedCategory}
-              selectedStage={stage}
-              onSelectStage={setStage}
-              until={until}
-              onUntil={setUntil}
+              onSelectRegion={setSelectedRegion}
               sourceLabel="Data Publik Langsung"
             />
-          </Suspense>
-        </>
+          }
+          map={
+            <Suspense
+              fallback={
+                <section className="geo-shell">
+                  <div className="geo-loading" role="status">
+                    Memuat peta persebaran kebutuhan…
+                  </div>
+                </section>
+              }
+            >
+              <GeoIntelligenceMap
+                items={data}
+                selectedRegion={selectedRegion}
+                onSelectRegion={setSelectedRegion}
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
+                selectedStage={stage}
+                onSelectStage={setStage}
+                until={until}
+                onUntil={setUntil}
+                sourceLabel="Data Publik Langsung"
+              />
+            </Suspense>
+          }
+        />
       )}
     </div>
   )

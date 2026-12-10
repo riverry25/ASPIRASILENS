@@ -127,7 +127,11 @@ export function Row({
   expanded?: boolean
 }) {
   return (
-    <button className={'cm-record' + (selected ? ' cm-selected-record' : '')} onClick={onClick}>
+    <button
+      className={'cm-record' + (selected ? ' cm-selected-record' : '')}
+      aria-current={selected || undefined}
+      onClick={onClick}
+    >
       <span className="cm-file">
         <CategoryMark category={item.category} />
       </span>

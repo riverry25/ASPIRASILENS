@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
+import { MAP_BORDER_COLOR, MAP_CANVAS_COLOR } from '../styles/tokens'
 import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -87,7 +88,7 @@ export function useGeoRenderer({
               'city-points': { type: 'geojson', data: geoData.points },
             },
             layers: [
-              { id: 'ocean', type: 'background', paint: { 'background-color': '#0B1521' } },
+              { id: 'ocean', type: 'background', paint: { 'background-color': MAP_CANVAS_COLOR } },
               {
                 id: 'grid-lines',
                 type: 'line',
@@ -106,7 +107,7 @@ export function useGeoRenderer({
                 type: 'line',
                 source: 'world',
                 filter: ['==', ['get', 'isIndonesia'], true],
-                paint: { 'line-color': '#38B9C5', 'line-width': 3, 'line-opacity': 0.24 },
+                paint: { 'line-color': MAP_BORDER_COLOR, 'line-width': 3, 'line-opacity': 0.2 },
               },
               {
                 id: 'land-indonesia',
@@ -120,14 +121,14 @@ export function useGeoRenderer({
                 type: 'line',
                 source: 'world',
                 filter: ['==', ['get', 'isIndonesia'], true],
-                paint: { 'line-color': '#38B9C5', 'line-width': 1.15, 'line-opacity': 0.85 },
+                paint: { 'line-color': MAP_BORDER_COLOR, 'line-width': 1.15, 'line-opacity': 0.75 },
               },
               {
                 id: 'corridor-lines',
                 type: 'line',
                 source: 'corridors',
                 paint: {
-                  'line-color': '#38B9C5',
+                  'line-color': MAP_BORDER_COLOR,
                   'line-width': 1.4,
                   'line-opacity': 0.42,
                   'line-dasharray': [3, 3],

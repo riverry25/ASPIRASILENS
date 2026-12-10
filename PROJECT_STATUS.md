@@ -1,5 +1,9 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+11 Desember 2026 ? **Koreksi arsitektur desain V4.1 terverifikasi lokal di `frontend-preview/`.** Dasbor menggunakan kelas tema analitik dari navigasi hingga kanvas. Filter, peta, inspektor, dan kendali waktu menjadi satu ruang kerja. Jejaring, inbox, register program, jurnal, dan akun diperiksa pada lima viewport. Typecheck, lint, build, PGlite, dan 49 tes Playwright lulus. Matriks Chrome mencatat 220 pemeriksaan per versi tanpa galat runtime atau overflow horizontal yang terdeteksi. [Galeri perbandingan](frontend-preview/review/v41/index.html) ? [Bukti dan pemulihan](frontend-preview/review/v41/README.md)
+
+11 Desember 2026 · **Redesign AspirasiLens V4 terverifikasi lokal di `frontend-preview/`.** Pemilik menyetujui audit baca-saja frontend dan lingkup implementasi V4. Peta dan waktu menyatu di dasbor, Analisis Kebutuhan memiliki tiga tampilan dengan filter bersama, dan halaman publik serta ruang riset memakai komposisi baru. Typecheck, lint, build, PGlite, dan 46 tes Playwright lulus dengan exit 0. Matriks Chrome mencakup 119 pemeriksaan pada tujuh ukuran viewport tanpa overflow horizontal atau galat runtime yang terdeteksi. [Desain V4](frontend-preview/DESIGN.md) · [Bukti dan pemulihan](frontend-preview/review/v4/README.md) · [Lingkup keputusan](docs/decisions/ADR-002-preview-v4.md)
+
 10 Desember 2026 · **Redesign UI/UX V3 (Calm Editorial Civic Intelligence) selesai diimplementasikan dan terverifikasi pada `frontend-preview/`.** Palet V3 (`#142B3B`, `#087F8C`, `#3868C9`, `#F5F7F9`, kanvas gelap `#0B1521` khusus Peta 3D & Semantic Topic Network), sidebar terang Linear-style, grafik adaptif `ChartFrame` (OWID/ONS), stepper riwayat jujur, penghapusan jargon teknis publik, dan responsivitas 7 viewport (0 overflow) telah diuji. `typecheck`, `lint`, `build`, `test:database`, dan **43/43 tes Playwright** lulus (exit 0). [Design System V3](docs/UI_DESIGN_SYSTEM_V3.md) · [Laporan Redesign V3](docs/UI_REDESIGN_V3_REPORT.md).
 
 10 Desember 2026 · **Frontend V2 masuk review desain pemilik.** Pekerjaan ini melanjutkan frontend React pada baseline Gemini. Ruang lingkupnya mencakup visualisasi wilayah dan waktu, penelusuran bukti, alur operasional simulasi, dan navigasi menuju data publik. TypeScript, ESLint, build, tes database lokal dan 43 tes Playwright lulus. [Laporan review V2](frontend-preview/review/redesign/REVIEW.md) · [Usulan desain](docs/design/DESIGN_V2_PROPOSAL.md).
@@ -34,6 +38,7 @@ AUD-001 — audit proyek read-only. Input: root proyek di MacBook. Output: lapor
 |---|---|---|---|---|
 | DOC-001 | Dokumentasi blueprint | PREPARED | Paket Markdown v1.0 | review/copy aman |
 | AUD-001 | Audit repo existing Python | TODO | — | inspeksi repo Python |
+| UI-V4 | Redesign preview React, F-01/06/07/08/09/10/11/13/15/17/18 | VERIFIED (lokal) | [Review V4](frontend-preview/review/v4/README.md) | Review visual pemilik |
 | SUP-001 | Integrasi Supabase & UI/UX Dinamis Non-AI | VERIFIED (frontend-preview) | `001_integrasi.sql`, U-01 s/d U-07 oleh pemilik, `test:database`, `typecheck`, `lint`, `build`, `connected.spec.ts` & `review.spec.ts` (8/8 PASS) | Fitur AI (`FactCheck`, `Assistant`, `Lab`) tetap di jalur Demo sampai backend AI dibangun |
 
 Status: TODO, REPORTED, UNKNOWN, IN PROGRESS, BLOCKED, IMPLEMENTED (belum tes), VERIFIED, DEFERRED. Untuk test: PASS/FAIL/NOT RUN/SKIP + alasan. Catat file aktual, perubahan terakhir, dependensi, keputusan/ADR, tes dan rollback; jangan hapus histori penting. Jangan memasukkan secret/PII.

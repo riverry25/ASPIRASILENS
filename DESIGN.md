@@ -1,5 +1,7 @@
 # ASPIRASILENS — Design System v1.0
 
+Untuk preview React, standar yang berlaku adalah [AspirasiLens V4.1](frontend-preview/DESIGN.md). Lingkup persetujuan frontend tercatat di [ADR-002](docs/decisions/ADR-002-preview-v4.md). Koreksi desain dan pemetaan referensi tercatat di [review V4.1](frontend-preview/review/v41/REFERENCE-MAP.md).
+
 Standar target; audit UI lama dahulu. Tidak mengubah tampilan pada fase 0. Gaya modern, institusional, human-centered, independen; tidak menyerupai portal resmi pemerintah. Hindari AI slop: gradient berlebihan, neon, glassmorphism, ikon dekoratif, kartu bertumpuk dan hero abstrak.
 
 ## 1. Token desain (satu sumber kebenaran)

@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowUpRight,
+  Scan,
   Compass,
   Filter,
   GitBranch,
@@ -209,6 +210,7 @@ export function TopicNetwork({
   const [selectedId, setSelectedId] = useState('')
   const [hoveredId, setHoveredId] = useState('')
   const [scale, setScale] = useState(1)
+  const [fit, setFit] = useState(() => window.matchMedia('(max-width: 640px)').matches)
   const stageRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
 
@@ -230,6 +232,7 @@ export function TopicNetwork({
     setHoveredId('')
     setQuery('')
     setScale(1)
+    setFit(window.matchMedia('(max-width: 640px)').matches)
     setExpanded(false)
     stageRef.current?.scrollTo(0, 0)
   }
@@ -291,18 +294,31 @@ export function TopicNetwork({
             type="button"
             aria-label="Perkecil jaringan"
             disabled={scale <= 0.75}
-            onClick={() => setScale((s) => Math.max(0.75, s - 0.25))}
+            onClick={() => {
+              setFit(false)
+              setScale((s) => Math.max(0.75, s - 0.25))
+            }}
           >
             <Minus size={14} />
           </button>
-          <span className="stn-zoom-val">{Math.round(scale * 100)}%</span>
+          <span className="stn-zoom-val">{fit ? 'Pas' : Math.round(scale * 100) + '%'}</span>
           <button
             type="button"
             aria-label="Perbesar jaringan"
             disabled={scale >= 2}
-            onClick={() => setScale((s) => Math.min(2, s + 0.25))}
+            onClick={() => {
+              setFit(false)
+              setScale((s) => Math.min(2, s + 0.25))
+            }}
           >
             <Plus size={14} />
+          </button>
+          <button type="button" aria-pressed={fit} onClick={() => {
+            setFit(true)
+            setScale(1)
+            stageRef.current?.scrollTo(0, 0)
+          }}>
+            <Scan size={14} aria-hidden="true" /> Pas kanvas
           </button>
           <button type="button" aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>
             <Layers size={14} /> {expanded ? 'Ringkas' : 'Perluas'}
@@ -349,7 +365,7 @@ export function TopicNetwork({
             <svg
               className="stn-svg"
               viewBox={`0 0 ${graph.width} ${graph.height}`}
-              style={{ width: `max(${scale * 100}%, ${scale * 640}px)` }}
+              style={{ width: fit ? '100%' : `max(${scale * 100}%, ${scale * 640}px)` }}
               role="group"
               aria-label="Simpul dan relasi semantik"
             >

@@ -58,7 +58,7 @@ async function changeRole(page: Page, role: string) {
 }
 async function go(page: Page, path: string) {
   const link = page.locator('.sidebar nav a[href="' + path + '"]')
-  const title = await link.innerText()
+  const title = await link.getAttribute('aria-label') ?? await link.innerText()
   await link.click()
   await expect(page.getByRole('heading', { level: 1, exact: true, name: title.trim() })).toBeVisible()
 }

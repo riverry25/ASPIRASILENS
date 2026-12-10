@@ -23,10 +23,17 @@ import { publicItems } from './community/data'
 import { Brand, Overlay, PreviewNotice } from './components/shared'
 import { Reviewer } from './Reviewer'
 export default function Shell({ children }: { children: ReactNode }) {
-  const { role, setRole, compact, setCompact, scenario, setScenario, items, logs, memory } = usePreview()
-  const { pathname } = useLocation(),
+  const { role, setRole, compact: editorialCompact, setCompact: setEditorialCompact, scenario, setScenario, items, logs, memory } = usePreview()
+  const { pathname, search } = useLocation(),
     navigate = useNavigate(),
     entry = nav.find((n) => n.path === pathname)
+  const dashboard = pathname === '/dashboard'
+  const params = new URLSearchParams(search)
+  const publicMap = pathname === '/aspirasi' && params.get('vista') === 'Peta' && params.get('sumber') !== 'supabase'
+  const analytical = dashboard || pathname === '/kebutuhan' || publicMap
+  const [analyticalCompact, setAnalyticalCompact] = useState(true)
+  const compact = analytical ? analyticalCompact : editorialCompact
+  const setCompact = analytical ? setAnalyticalCompact : setEditorialCompact
   const [popup, setPopup] = useState(''),
     [query, setQuery] = useState('')
   const prefs = memory['op:preferences:' + role] as { updates?: boolean } | undefined
@@ -68,12 +75,12 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [])
   const allNav = (
     <>
-      <Brand />
+      <div className="v4-nav-brand"><Brand /></div>
       <nav className="side-nav" aria-label="Navigasi aplikasi">
         {visible.map((n, i) => (
           <div key={n.path}>
             {visible[i - 1]?.section !== n.section && <small>{n.section}</small>}
-            <NavLink to={n.path} end onClick={() => setPopup('')} title={n.title}>
+            <NavLink to={n.path} end onClick={() => setPopup('')} title={n.title} aria-label={n.title}>
               <n.icon size={18} />
               <span>{n.title}</span>
             </NavLink>
@@ -114,27 +121,34 @@ export default function Shell({ children }: { children: ReactNode }) {
     .filter((r) => (r.title + ' ' + ('context' in r ? r.context : '')).toLocaleLowerCase('id').includes(term))
     .slice(0, 15)
   return (
-    <div className={'shell ' + (compact ? 'compact' : '')}>
+    <div className={'shell v4-shell ' + (compact ? 'compact' : '')} data-workspace-theme={analytical ? 'analysis' : 'editorial'} data-full-workspace={dashboard || undefined}>
       <a href="#main-content" className="skip">
         Lewati navigasi
       </a>
-      <aside className="sidebar">{allNav}</aside>
+      <aside className="sidebar">
+        {allNav}
+        <button
+          className="v4-rail-toggle"
+          aria-label={compact ? 'Perluas sidebar' : 'Ringkas sidebar'}
+          aria-expanded={!compact}
+          onClick={() => setCompact((v) => !v)}
+        >
+          <PanelLeftClose size={18} aria-hidden="true" />
+          <span>{compact ? 'Perluas' : 'Ringkas sidebar'}</span>
+        </button>
+      </aside>
       <div className="shell-body">
         <header className="topbar">
-          <button
-            className="icon-btn desktop-toggle"
-            aria-label="Ringkas sidebar"
-            onClick={() => setCompact((v) => !v)}
-          >
-            <PanelLeftClose size={19} />
-          </button>
           <button className="icon-btn mobile-toggle" aria-label="Buka navigasi" onClick={() => setPopup('nav')}>
             <Menu size={20} />
           </button>
-          <span className="crumb">
-            Ruang publik <ChevronRight size={14} />
-            {entry?.section}
-          </span>
+          <div className="v4-mobile-brand"><Brand /></div>
+          {dashboard ? <h1 className="v41-toolbar-title">{entry?.title}</h1> : (
+            <span className="crumb">
+              {analytical ? 'Analitik' : 'Ruang publik'} <ChevronRight size={14} />
+              {entry?.section}
+            </span>
+          )}
           <div className="top-actions">
             <PreviewNotice />
             <button
@@ -167,21 +181,21 @@ export default function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
-        <main id="main-content" className={pathname === '/dashboard' ? 'workspace atlas-workspace' : 'workspace'}>
+        <main id="main-content" className={pathname === '/dashboard' ? 'workspace atlas-workspace v4-analysis' : 'workspace'} data-view={entry?.path.slice(1)}>
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16 }}
           >
-            <header className="page-head">
+            {!dashboard && <header className="page-head">
               <div className="eyebrow">
                 <span className="dash" />
                 {entry?.section || 'Navigasi'}
               </div>
               <h1>{entry?.title || 'Halaman tidak ditemukan'}</h1>
               <p>{entry?.desc || 'Alamat ini tidak tersedia dalam preview.'}</p>
-            </header>
+            </header>}
             {guard ? (
               <div className="state-box">
                 <UserRound />

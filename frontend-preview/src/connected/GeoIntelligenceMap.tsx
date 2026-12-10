@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useGeoRenderer } from './useGeoRenderer'
 import {
   Box,
@@ -7,6 +7,7 @@ import {
   Maximize2,
   Minimize2,
   Minus,
+  PanelRight,
   Plus,
   Radio,
   RotateCcw,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react'
 import { RegionalPanel } from './RegionalPanel'
 import type { GeoRow as Row } from './geoData'
-import { getCategoryColor, STAGE_ORDER } from '../styles/tokens'
+import { getCategoryColor, MAP_HIGHLIGHT_COLOR, STAGE_ORDER } from '../styles/tokens'
 import { inSnapshot } from './geoData'
 import { CivicTimeMachine } from './CivicTimeMachine'
 import { aggregateCities, buildGeoSources } from './geoSources'
@@ -37,6 +38,10 @@ export default function GeoIntelligenceMap({
   exploreParams,
   exploreBasePath = '/terhubung/publik',
   sourceLabel = 'Data Publik Langsung',
+  timelineDetail,
+  summary,
+  filters,
+  detail,
 }: {
   items: Row[]
   selectedRegion: string
@@ -51,6 +56,10 @@ export default function GeoIntelligenceMap({
   exploreParams?: URLSearchParams
   exploreBasePath?: string
   sourceLabel?: string
+  timelineDetail?: ReactNode
+  summary?: ReactNode
+  filters?: ReactNode
+  detail?: ReactNode
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null)
   const [mode, setMode] = useState<MapMode>(() =>
@@ -64,7 +73,14 @@ export default function GeoIntelligenceMap({
   const [localUntil, setLocalUntil] = useState('')
   const cutoff = until ?? localUntil
   const [indicator, setIndicator] = useState('Aspirasi')
-  const [showTools, setShowTools] = useState(false)
+  const [toolsOverride, setToolsOverride] = useState<boolean>()
+  const [inspectorOverride, setInspectorOverride] = useState<boolean>()
+  const [wideView, setWideView] = useState(() => window.matchMedia('(min-width: 1200px)').matches)
+  const showTools = toolsOverride ?? wideView
+  const showInspector = inspectorOverride ?? wideView
+  const panelId = useId()
+  const toolsButton = useRef<HTMLButtonElement>(null)
+  const inspectorButton = useRef<HTMLButtonElement>(null)
   const setCutoff = (value: string) => {
     if (onUntil) onUntil(value)
     else setLocalUntil(value)
@@ -107,6 +123,12 @@ export default function GeoIntelligenceMap({
     document.addEventListener('fullscreenchange', onFs)
     return () => document.removeEventListener('fullscreenchange', onFs)
   }, [])
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1200px)')
+    const resize = () => setWideView(media.matches)
+    media.addEventListener('change', resize)
+    return () => media.removeEventListener('change', resize)
+  }, [])
 
   const indicatorMax = Math.max(
     0,
@@ -135,18 +157,33 @@ export default function GeoIntelligenceMap({
   }
 
   return (
-    <section ref={shellRef} className="cmd-deck" aria-label="AspirasiLens Geo Intelligence Command Deck">
+    <section ref={shellRef} className="cmd-deck v41-geo" data-tools={showTools} data-inspector={showInspector} aria-label="AspirasiLens Geo Intelligence Command Deck" onKeyDown={(event) => {
+      if (event.key !== 'Escape' || wideView) return
+      if (showTools) {
+        setToolsOverride(false)
+        toolsButton.current?.focus()
+      }
+      if (showInspector) {
+        setInspectorOverride(false)
+        inspectorButton.current?.focus()
+      }
+    }}>
       <header className="cmd-deck-bar">
         <div className="cmd-deck-title">
-          <span className="cmd-live-dot" />
-          <strong>AspirasiLens Geo Intelligence</strong>
+          <span className="cmd-live-dot" aria-hidden="true" />
+          <strong>Peta aspirasi</strong>
           <span className="cmd-source-tag">{sourceLabel}</span>
         </div>
         <button
           type="button"
+          ref={toolsButton}
           className="geo-tools-toggle"
           aria-expanded={showTools}
-          onClick={() => setShowTools((v) => !v)}
+          aria-controls={panelId + '-tools'}
+          onClick={() => {
+            setToolsOverride(!showTools)
+            if (!wideView && !showTools) setInspectorOverride(false)
+          }}
         >
           <SlidersHorizontal size={15} />
           Lapisan & filter
@@ -179,11 +216,25 @@ export default function GeoIntelligenceMap({
             <Radio size={13} /> Intensitas
           </button>
         </div>
+        <button
+          type="button"
+          ref={inspectorButton}
+          className="geo-tools-toggle"
+          aria-expanded={showInspector}
+          aria-controls={panelId + '-inspector'}
+          onClick={() => {
+            setInspectorOverride(!showInspector)
+            if (!wideView && !showInspector) setToolsOverride(false)
+          }}
+        >
+          <PanelRight size={16} aria-hidden="true" /> Inspektor
+        </button>
       </header>
 
       <div className="cmd-deck-body">
         {/* LEFT DOCKED LAYER & FILTER RAIL */}
-        <aside className={'cmd-left-rail ' + (showTools ? 'open' : '')} aria-label="Lapisan peta dan penyaring">
+        <aside id={panelId + '-tools'} className={'cmd-left-rail ' + (showTools ? 'open' : '')} aria-label="Lapisan peta dan penyaring" hidden={!showTools}>
+          {filters}
           <div className="cmd-rail-sec">
             <span className="cmd-rail-head">
               <SlidersHorizontal size={13} /> Lapisan Peta
@@ -228,7 +279,7 @@ export default function GeoIntelligenceMap({
               ))}
             </select>
           </label>
-          {onSelectCategory && (
+          {onSelectCategory && !filters && (
             <div className="cmd-rail-sec">
               <span className="cmd-rail-head">Filter Kategori</span>
               <select
@@ -273,6 +324,7 @@ export default function GeoIntelligenceMap({
                   <button
                     key={c.key}
                     type="button"
+                    aria-pressed={selectedRegion.toLowerCase() === c.key}
                     className={selectedRegion.toLowerCase() === c.key ? 'active' : ''}
                     onClick={() => onSelectRegion(selectedRegion.toLowerCase() === c.key ? '' : c.rawRegion)}
                   >
@@ -284,6 +336,7 @@ export default function GeoIntelligenceMap({
                 <button
                   key={u.label}
                   type="button"
+                  aria-pressed={selectedRegion.toLowerCase() === u.label.toLowerCase()}
                   className={selectedRegion.toLowerCase() === u.label.toLowerCase() ? 'active' : ''}
                   onClick={() =>
                     onSelectRegion(selectedRegion.toLowerCase() === u.label.toLowerCase() ? '' : u.label)
@@ -331,7 +384,7 @@ export default function GeoIntelligenceMap({
                 </strong>
                 <div className="geo-legend-items">
                   <span>
-                    <i style={{ background: '#38B9C5' }} /> Terpilih
+                    <i style={{ background: MAP_HIGHLIGHT_COLOR }} /> Terpilih
                   </span>
                   {[...new Set(aggregated.cities.filter((c) => c.count).map((c) => c.topCategory))].map((name) => (
                     <span key={name}>
@@ -416,6 +469,13 @@ export default function GeoIntelligenceMap({
         </div>
 
         <RegionalPanel
+          id={panelId + '-inspector'}
+          hidden={!showInspector}
+          summary={summary}
+          timeline={timelineDetail}
+          detail={detail}
+          onSelectCategory={onSelectCategory}
+          onSelectStage={onSelectStage}
           {...{
             items,
             timeFilteredItems,

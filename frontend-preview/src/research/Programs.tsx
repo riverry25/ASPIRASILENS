@@ -174,86 +174,90 @@ export default function Programs() {
     sort === 'Nama A–Z' ? a.title.localeCompare(b.title, 'id') : sort === 'Capaian tertinggi' ? pct(b) - pct(a) : 0,
   )
   return (
-    <div className="research research-stack">
-      <ProgramOverview list={shown} onRegion={(region) => setFilters({ ...filters, region })} />
-      <section className="panel r-panel">
-        <div className="r-filters">
-          <label className="field r-wide">
-            Cari program
-            <div className="r-search">
-              <Search />
-              <input
-                value={query}
-                placeholder="Nama atau kegiatan program"
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </label>
-          {(Object.keys(filterNames) as (keyof typeof filters)[]).map((key) => (
-            <label className="field" key={key}>
-              {filterNames[key]}
-              <select value={filters[key]} onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}>
-                <option value="">Semua</option>
-                {[...new Set(programs.map((p) => p[key]))].map((o) => (
+    <div className="research research-stack v4-program">
+      <div className="v4-register">
+        <aside className="v4-register-filters" aria-label="Filter direktori program">
+          <div className="r-filters">
+            <label className="field r-wide">
+              Cari program
+              <div className="r-search">
+                <Search />
+                <input
+                  value={query}
+                  placeholder="Nama atau kegiatan program"
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+            </label>
+            {(Object.keys(filterNames) as (keyof typeof filters)[]).map((key) => (
+              <label className="field" key={key}>
+                {filterNames[key]}
+                <select value={filters[key]} onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}>
+                  <option value="">Semua</option>
+                  {[...new Set(programs.map((p) => p[key]))].map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </aside>
+        <section className="v4-register-list">
+          <div className="r-section">
+            <h2>Daftar program</h2>
+            <label className="r-inline-select">
+              Urutkan
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {['Register', 'Nama A–Z', 'Capaian tertinggi'].map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
             </label>
-          ))}
-        </div>
-        <div className="r-section">
-          <h2>Daftar program</h2>
-          <label className="r-inline-select">
-            Urutkan
-            <select value={sort} onChange={(e) => setSort(e.target.value)}>
-              {['Register', 'Nama A–Z', 'Capaian tertinggi'].map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {shown.map((p) => (
-          <article className="r-program" key={p.id}>
-            <div>
-              <span className="r-kicker">
-                {p.category} · {p.status}
-              </span>
-              <h3>
-                <Link to={'?id=' + p.id}>{p.title}</Link>
-              </h3>
-              <p>{p.description}</p>
-              <div className="r-legend">
-                <MapPin />
-                {p.region}
-                <CalendarDays />
-                {p.period}
-              </div>
-            </div>
-            <div>
-              <Measures p={p} />
-              <Link className="r-textlink" to={'?id=' + p.id}>
-                Lihat rincian
-                <ArrowRight />
-              </Link>
-            </div>
-          </article>
-        ))}
-        {!shown.length && (
-          <div className="r-empty">
-            <Search />
-            <h3>Program belum ditemukan</h3>
-            <button
-              className="btn"
-              onClick={() => {
-                setQuery('')
-                setFilters({ region: '', category: '', period: '', status: '' })
-              }}
-            >
-              Hapus filter
-            </button>
           </div>
-        )}
-      </section>
+          {shown.map((p) => (
+            <article className="r-program" key={p.id}>
+              <div>
+                <span className="r-kicker">
+                  {p.category} · {p.status}
+                </span>
+                <h3>
+                  <Link to={'?id=' + p.id}>{p.title}</Link>
+                </h3>
+                <p>{p.description}</p>
+                <div className="r-legend">
+                  <MapPin />
+                  {p.region}
+                  <CalendarDays />
+                  {p.period}
+                </div>
+              </div>
+              <div>
+                <Measures p={p} />
+                <Link className="r-textlink" to={'?id=' + p.id}>
+                  Lihat rincian
+                  <ArrowRight />
+                </Link>
+              </div>
+            </article>
+          ))}
+          {!shown.length && (
+            <div className="r-empty">
+              <Search />
+              <h3>Program belum ditemukan</h3>
+              <button
+                className="btn"
+                onClick={() => {
+                  setQuery('')
+                  setFilters({ region: '', category: '', period: '', status: '' })
+                }}
+              >
+                Hapus filter
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+      <ProgramOverview list={shown} onRegion={(region) => setFilters({ ...filters, region })} />
     </div>
   )
 }

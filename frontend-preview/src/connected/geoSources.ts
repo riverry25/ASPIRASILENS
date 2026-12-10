@@ -1,5 +1,5 @@
 import { CITIES, type GeoRow as Row } from './geoData'
-import { getCategoryColor } from '../styles/tokens'
+import { getCategoryColor, MAP_HIGHLIGHT_COLOR } from '../styles/tokens'
 export const INDONESIA_CENTER: [number, number] = [116.8, -2.6]
 
 function makeHexagon(lon: number, lat: number, radiusDeg: number): [number, number][] {
@@ -148,7 +148,7 @@ export function buildGeoSources(
       return {
         type: 'Feature' as const,
         properties: {
-          color: isSel ? '#38B9C5' : c.count > 0 ? '#1C3246' : '#112132',
+          color: isSel ? MAP_HIGHLIGHT_COLOR : c.count > 0 ? '#1C3246' : '#112132',
           height: 0,
         },
         geometry: { type: 'Polygon' as const, coordinates: [makeHexagon(c.lon, c.lat, radius)] },
@@ -162,7 +162,7 @@ export function buildGeoSources(
       const isSel = selectedRegion.trim().toLowerCase() === c.key
       const radius = isSel ? 0.65 : c.count > 0 ? 0.52 : 0.2
       const height = Math.round((magnitude(c) / maximum) * 460000)
-      const color = isSel ? '#38B9C5' : c.count > 0 ? getCategoryColor(c.topCategory) : '#334155'
+      const color = isSel ? MAP_HIGHLIGHT_COLOR : c.count > 0 ? getCategoryColor(c.topCategory) : '#334155'
       return {
         type: 'Feature' as const,
         properties: {
@@ -188,7 +188,7 @@ export function buildGeoSources(
           key: c.key,
           rawRegion: c.rawRegion,
           count: c.count,
-          color: isSel ? '#38B9C5' : c.count > 0 ? getCategoryColor(c.topCategory) : '#64748B',
+          color: isSel ? MAP_HIGHLIGHT_COLOR : c.count > 0 ? getCategoryColor(c.topCategory) : '#64748B',
           radiusPx: magnitude(c) > 0 ? 18 * Math.sqrt(magnitude(c) / maximum) : 0,
           haloPx: magnitude(c) > 0 ? 32 * Math.sqrt(magnitude(c) / maximum) : 0,
         },

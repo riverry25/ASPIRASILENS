@@ -86,6 +86,7 @@ test('fallback tanpa WebGL tetap menyaring wilayah, waktu, KPI, dan drill-down',
 })
 test('jejaring topik dapat dicari, diperbesar, dibuka, dan direset', async ({ page }) => {
   await page.goto('/kebutuhan')
+  await page.getByRole('link', { name: 'Jejaring', exact: true }).click()
   const graph = page.getByRole('region', { name: 'Eksplorasi jejaring topik' })
   await graph.getByRole('textbox', { name: 'Cari simpul jaringan' }).fill('trotoar')
   await graph
@@ -100,6 +101,30 @@ test('jejaring topik dapat dicari, diperbesar, dibuka, dan direset', async ({ pa
   await expect(graph.getByRole('textbox', { name: 'Cari simpul jaringan' })).toHaveValue('')
   await graph.getByRole('button', { name: 'Wilayah & tahap' }).click()
   await expect(graph.getByRole('heading', { name: 'Jaringan pengetahuan' })).toBeVisible()
+})
+
+test('mode analisis mempertahankan filter dan pilihan graf saat dinavigasi dengan keyboard', async ({ page }) => {
+  await page.goto('/kebutuhan?wilayah=Bandung')
+  const nav = page.getByRole('navigation', { name: 'Tampilan analisis' })
+  const network = nav.getByRole('link', { name: 'Jejaring' })
+  await network.focus()
+  await expect(network).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(network).toHaveAttribute('aria-current', 'page')
+  await expect(page).toHaveURL(/wilayah=Bandung/)
+
+  const graph = page.getByRole('region', { name: 'Eksplorasi jejaring topik' })
+  await graph.getByRole('textbox', { name: 'Cari simpul jaringan' }).fill('jalan')
+  await graph.getByRole('button', { name: 'Perbesar jaringan' }).click()
+  await nav.getByRole('link', { name: 'Peta' }).click()
+  const map = page.getByRole('region', { name: 'AspirasiLens Geo Intelligence Command Deck' })
+  await expect(map).toBeVisible()
+  await expect(graph).toBeHidden()
+  await expect(page.getByLabel('Wilayah', { exact: true })).toHaveValue('Bandung')
+  await page.goBack()
+  await expect(graph.getByRole('textbox', { name: 'Cari simpul jaringan' })).toHaveValue('jalan')
+  await expect(graph.getByText('125%')).toBeVisible()
+  await expect(map).toBeHidden()
 })
 test('ponsel mulai dalam 2D dan menyediakan kontrol lapisan', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

@@ -1,12 +1,14 @@
-/* AspirasiLens Design System V3 — Civic Intelligence Semantic & Data Tokens */
+/* AspirasiLens V4 presentation tokens */
 
 /**
  * Restrained category palette (used only when differentiating categories on maps/graphs/tags;
  * single-series bar charts should use PRIMARY_DATA_COLOR or SECONDARY_DATA_COLOR instead).
  */
-export const PRIMARY_DATA_COLOR = '#087F8C'
+export const PRIMARY_DATA_COLOR = '#355F97'
 export const SECONDARY_DATA_COLOR = '#3868C9'
-export const MAP_HIGHLIGHT_COLOR = '#38B9C5'
+export const MAP_HIGHLIGHT_COLOR = '#E8B794'
+export const MAP_CANVAS_COLOR = '#0C121B'
+export const MAP_BORDER_COLOR = '#79C6D0'
 
 export const CATEGORY_COLORS: Record<string, string> = {
   infrastruktur: '#087F8C',

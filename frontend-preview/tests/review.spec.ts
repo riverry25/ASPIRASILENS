@@ -1,5 +1,4 @@
 import { test, expect, type Page } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
 const paths = [
   '/',
   '/dashboard',
@@ -32,7 +31,7 @@ async function enter(page: Page, path: string) {
   if (await denied.isVisible()) await denied.click()
 }
 for (const width of [1920, 1440, 1280, 768, 390, 320]) {
-  test('Review semua halaman pada ' + width + ' px', async ({ page }) => {
+  test('Review semua halaman pada ' + width + ' px', async ({ page }, testInfo) => {
     test.setTimeout(180000)
     const problems: string[] = []
     page.on('pageerror', (e) => problems.push(e.message))
@@ -45,8 +44,6 @@ for (const width of [1920, 1440, 1280, 768, 390, 320]) {
         problems.push('Permintaan eksternal ' + url.hostname)
     })
     await page.setViewportSize({ width, height: width <= 390 ? 844 : 960 })
-    const captureFolder = width === 390 ? 'review/redesign/routes/mobile' : 'review/redesign/routes/desktop'
-    if (width === 1440 || width === 390) mkdirSync(captureFolder, { recursive: true })
     for (const path of paths) {
       await enter(page, path)
       await page.waitForTimeout(120)
@@ -55,7 +52,7 @@ for (const width of [1920, 1440, 1280, 768, 390, 320]) {
       if (overflow) problems.push(path + ' melampaui layar ' + width + 'px')
       if (width === 1440 || width === 390)
         await page.screenshot({
-          path: captureFolder + '/' + (path.slice(1).replaceAll('/', '-') || 'beranda') + '.png',
+          path: testInfo.outputPath((path.slice(1).replaceAll('/', '-') || 'beranda') + '.png'),
           animations: 'disabled',
         })
     }

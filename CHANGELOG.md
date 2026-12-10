@@ -4,6 +4,20 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
+### Changed ? 2026-12-11 ? Koreksi arsitektur desain V4.1
+
+- Dasbor preview dan terhubung memakai ruang kerja gelap setinggi viewport pada desktop. Peta berada di tengah filter dan inspektor. Kendali waktu muncul sesuai ketersediaan tanggal.
+- Tema semantik mencakup navigasi, input, tabel, grafik, dan status. Ringkasan metrik, klasifikasi dan aktivitas wilayah berpindah ke inspektor. Jejaring menambahkan Pas kanvas.
+- Register program dan jurnal dapat membuka publikasi terhubung yang tidak memiliki riwayat aspirasi.
+- Beranda memperluas masthead dan preview graf. Daftar aspirasi mendapat panel baca, katalog terhubung membedakan register Program dan jurnal Informasi, dan akun mendapatkan panel bantuan terpisah. [Perbandingan visual dan hasil QA](frontend-preview/review/v41/README.md)
+
+
+### Changed — 2026-12-11 · Redesign frontend V4
+
+- Mengubah komposisi beranda, navigasi, dan dasbor. Atlas membuka cakupan nasional. Dasbor menempatkan peta, inspektor wilayah, tren, dan kendali waktu dalam satu ruang kerja.
+- Memisahkan Ringkasan, Peta, dan Jejaring pada Analisis Kebutuhan dengan filter bersama di URL. Menata Program sebagai direktori, Informasi sebagai jurnal, dan Transparansi sebagai penelusuran tahap pengolahan data.
+- Menyederhanakan akun dan merancang ulang tata letak FactCheck, Asisten, dan Lab. [Desain V4](frontend-preview/DESIGN.md) · [Bukti browser dan pengujian](frontend-preview/review/v4/README.md)
+
 ### Changed & Fixed — 2026-12-10 · UI/UX Redesign V3 (Civic Intelligence)
 
 - **Design System & Light Shell V3:** Pembaruan palet ke `#142B3B` (Brand Navy), `#087F8C` (Action Teal), `#3868C9` (Data Blue/Focus), permukaan terang `#F5F7F9` / `#FFFFFF`, serta pembatasan kanvas gelap `#0B1521` + `#38B9C5` khusus untuk Peta 3D dan Semantic Topic Network. Sidebar diubah ke model terang tenang (`236px`) dan memperbaiki 8 bug horizontal overflow pada layar mobile `390px` di rute `/terhubung/*`.

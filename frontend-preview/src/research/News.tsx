@@ -96,7 +96,7 @@ export default function News() {
   const filtered = filterArticles(query, category, only, saved),
     featured = filtered[0]
   return (
-    <div className="research research-stack">
+    <div className="research research-stack v4-journal">
       <section className="r-newshead">
         <div>
           <div className="r-kicker">
@@ -130,7 +130,7 @@ export default function News() {
         </button>
       </div>
       {featured ? (
-        <>
+        <div className="v4-journal-grid">
           <article className="r-headline panel">
             <Link className="r-artlink" aria-label={'Baca ' + featured.title} to={'?id=' + featured.id}>
               <Art kind={featured.art} />
@@ -173,7 +173,7 @@ export default function News() {
               </div>
             </section>
           )}
-        </>
+        </div>
       ) : (
         <div className="panel r-empty">
           <Bookmark />
