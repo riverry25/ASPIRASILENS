@@ -3,7 +3,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { categories } from '../community/data'
 import { database, message, rpc, type Account } from './api'
 
-export function Login() {
+export function nextRouteForRole(role: string) {
+  if (role === 'Masyarakat') return '/terhubung/baru'
+  if (role === 'Moderator' || role === 'Administrator') return '/terhubung/moderasi'
+  if (role === 'Instansi') return '/terhubung/instansi'
+  return '/terhubung/dashboard'
+}
+
+export function Login({ onSignedIn }: { onSignedIn?: () => void }) {
   const [register, setRegister] = useState(false),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState('')
@@ -23,6 +30,7 @@ export function Login() {
         : await database().auth.signInWithPassword(credentials)
       if (result.error) throw result.error
       form.reset()
+      if (!register) onSignedIn?.()
       setNotice(
         register ? 'Permintaan pendaftaran diproses. Periksa email konfirmasi bila diperlukan.' : 'Anda sudah masuk.',
       )
@@ -74,14 +82,7 @@ export function Profile({ account, refresh }: { account: Account; refresh: () =>
   const navigate = useNavigate()
   const [note, setNote] = useState(''),
     [busy, setBusy] = useState(false)
-  const nextStep =
-    account.role === 'Masyarakat'
-      ? '/terhubung/baru'
-      : account.role === 'Moderator' || account.role === 'Administrator'
-        ? '/terhubung/moderasi'
-        : account.role === 'Instansi'
-          ? '/terhubung/instansi'
-          : '/terhubung/dashboard'
+  const nextStep = nextRouteForRole(account.role)
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
