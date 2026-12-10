@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Bell, Check, Inbox, MapPin, RefreshCw, Search, Tag } from 'lucide-react'
 import { rpc, message, type Account, type Row, type Article } from './api'
 
 export function useRead<T>(name: string, args: Record<string, unknown>, version: number) {
@@ -20,11 +21,47 @@ export function useRead<T>(name: string, args: Record<string, unknown>, version:
   }, [name, key, version])
   return result
 }
+
+export function useAllPublic(version: number) {
+  const [result, setResult] = useState<{ data?: Row[]; error?: string }>({})
+  useEffect(() => {
+    let active = true
+    setResult({})
+    ;(async () => {
+      try {
+        const all: Row[] = []
+        for (let page = 0; page < 20; page++) {
+          const batch = await rpc<Row[]>('al_list', { p_scope: 'publik', p_page: page })
+          all.push(...batch)
+          if (batch.length < 25) break
+        }
+        if (active) setResult({ data: all })
+      } catch (err) {
+        if (active) setResult({ error: message(err) })
+      }
+    })()
+    return () => {
+      active = false
+    }
+  }, [version])
+  return result
+}
+
+export function stageTone(value: string) {
+  const v = value.toLowerCase()
+  if (v === 'diselesaikan' || v === 'disetujui') return 'ok'
+  if (v === 'ditanggapi' || v === 'ditindaklanjuti') return 'info'
+  if (v === 'diteruskan' || v === 'menunggu' || v === 'revisi') return 'warn'
+  if (v === 'ditolak' || v === 'eskalasi') return 'danger'
+  return 'neutral'
+}
+
 const next: Record<string, string> = {
   Diteruskan: 'Ditanggapi',
   Ditanggapi: 'Ditindaklanjuti',
   Ditindaklanjuti: 'Diselesaikan',
 }
+
 function Action({ row, scope, refresh }: { row: Row; scope: string; refresh: () => void }) {
   const [busy, setBusy] = useState(false),
     [note, setNote] = useState('')
@@ -32,10 +69,12 @@ function Action({ row, scope, refresh }: { row: Row; scope: string; refresh: () 
     scope === 'moderasi'
       ? ['disetujui', 'revisi', 'ditolak', 'eskalasi'].filter((s) => s !== row.publication)
       : [next[row.stage]].filter(Boolean)
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fields = new FormData(e.currentTarget)
     setBusy(true)
+    setNote('')
     try {
       await rpc('al_action', { p_id: row.id, p_action: fields.get('action'), p_note: fields.get('note') })
       refresh()
@@ -45,8 +84,12 @@ function Action({ row, scope, refresh }: { row: Row; scope: string; refresh: () 
       setBusy(false)
     }
   }
-  return choices.length ? (
-    <form className="stack" onSubmit={submit}>
+
+  if (!choices.length) return null
+
+  return (
+    <form className="action-box stack" onSubmit={submit}>
+      <h3>{scope === 'instansi' ? `Perbarui Tahap: ${choices[0]}` : 'Keputusan Moderasi'}</h3>
       <label className="field">
         Tindakan
         <select name="action">
@@ -61,15 +104,16 @@ function Action({ row, scope, refresh }: { row: Row; scope: string; refresh: () 
             ? 'Catatan penyelesaian & rujukan bukti / konfirmasi yang dapat ditelusuri'
             : 'Tanggapan resmi yang akan dipublikasikan'
           : 'Alasan keputusan untuk warga'}
-        <textarea required minLength={8} maxLength={1500} name="note" />
+        <textarea required minLength={8} maxLength={1500} name="note" rows={3} />
       </label>
       <button disabled={busy} className="btn primary">
-        Catat tindakan
+        {busy ? 'Menyimpan…' : 'Catat tindakan'}
       </button>
-      <p role="status">{note}</p>
+      {note && <p role="status">{note}</p>}
     </form>
-  ) : null
+  )
 }
+
 function Publish({ kind, refresh }: { kind: string; refresh: () => void }) {
   const [id, setId] = useState(() => crypto.randomUUID()),
     [notice, setNotice] = useState(''),
@@ -108,15 +152,15 @@ function Publish({ kind, refresh }: { kind: string; refresh: () => void }) {
   }
   return (
     <details className="panel">
-      <summary>Terbitkan {kind}</summary>
-      <form onSubmit={submit} className="stack">
+      <summary>Terbitkan {kind} baru</summary>
+      <form onSubmit={submit} className="stack" style={{ marginTop: 14 }}>
         <label className="field">
           Judul
           <input name="title" required minLength={3} maxLength={160} />
         </label>
         <label className="field">
           Isi dan sumber informasi
-          <textarea name="body" required minLength={10} maxLength={8000} />
+          <textarea name="body" required minLength={10} maxLength={8000} rows={4} />
         </label>
         {kind === 'program' && (
           <>
@@ -141,110 +185,252 @@ function Publish({ kind, refresh }: { kind: string; refresh: () => void }) {
         <button className="btn primary" disabled={busy}>
           Terbitkan ke publik
         </button>
-        <p role="status">{notice}</p>
+        {notice && <p role="status">{notice}</p>}
       </form>
     </details>
   )
 }
-type Entry = Row & Article & { kind: string; note: string; total: number; created_at: string }
+
+type Entry = Row & Article & { kind: string; note: string; total: number; created_at: string; updated_at?: string }
+
+const STAGE_FILTERS = ['Semua', 'Diterima', 'Diteruskan', 'Ditanggapi', 'Ditindaklanjuti', 'Diselesaikan']
+
 export function LiveData({ scope, account }: { scope: string; account: Account }) {
   const [page, setPage] = useState(0),
-    [version, setVersion] = useState(0)
+    [version, setVersion] = useState(0),
+    [query, setQuery] = useState(''),
+    [stageFilter, setStageFilter] = useState('Semua'),
+    [selectedId, setSelectedId] = useState<string | null>(null)
+
   const catalog = scope === 'artikel' || scope === 'program',
-    stats = scope === 'dashboard',
     notifications = scope === 'notifikasi'
-  const name = stats ? 'al_dashboard' : notifications ? 'al_notifications' : catalog ? 'al_content' : 'al_list'
-  const args = stats
-    ? {}
-    : notifications
-      ? { p_page: page }
-      : catalog
-        ? { p_kind: scope, p_page: page }
-        : { p_scope: scope, p_page: page }
+  const name = notifications ? 'al_notifications' : catalog ? 'al_content' : 'al_list'
+  const args = notifications
+    ? { p_page: page }
+    : catalog
+      ? { p_kind: scope, p_page: page }
+      : { p_scope: scope, p_page: page }
   const { data, error } = useRead<Entry[]>(name, args, version)
   const refresh = () => setVersion((v) => v + 1)
+
+  const filtered = useMemo(() => {
+    if (!data) return []
+    if (catalog || notifications) return data
+    const q = query.trim().toLowerCase()
+    return data.filter((r) => {
+      if (stageFilter !== 'Semua' && r.stage !== stageFilter) return false
+      if (!q) return true
+      return (r.title + ' ' + r.body + ' ' + r.region + ' ' + r.category).toLowerCase().includes(q)
+    })
+  }, [data, catalog, notifications, query, stageFilter])
+
+  const selected = useMemo(() => {
+    if (!filtered.length) return null
+    return filtered.find((r) => r.id === selectedId) ?? filtered[0]
+  }, [filtered, selectedId])
+
   return (
     <div className="stack">
       {catalog && account.role === 'Administrator' && <Publish kind={scope} refresh={refresh} />}
-      <section className="panel stack">
-        <div className="row">
+
+      <div className="filter-bar">
+        {!catalog && !notifications ? (
+          <div className="filter-chips" role="group" aria-label="Filter tahap">
+            {STAGE_FILTERS.map((st) => (
+              <button
+                key={st}
+                type="button"
+                className={'chip-btn ' + (stageFilter === st ? 'active' : '')}
+                onClick={() => setStageFilter(st)}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div />
+        )}
+        <div className="row" style={{ alignItems: 'center' }}>
+          {!catalog && !notifications && (
+            <label className="live-search">
+              <Search size={16} />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cari judul, wilayah, kategori…"
+                aria-label="Cari aspirasi"
+              />
+            </label>
+          )}
           <button className="btn" onClick={refresh}>
-            Muat ulang
+            <RefreshCw size={15} /> Muat ulang
           </button>
         </div>
-        {error ? (
+      </div>
+
+      {error ? (
+        <section className="panel stack">
           <p role="alert">{error}</p>
-        ) : !data ? (
-          <p role="status">Memuat data…</p>
-        ) : !data.length ? (
-          <p>Belum ada data pada halaman ini.</p>
-        ) : stats ? (
-          <>
-            <h2>{data.reduce((sum, r) => sum + Number(r.total), 0)} aspirasi publik</h2>
-            {data.map((r) => (
-              <p key={r.stage}>
-                {r.stage} · {r.total}
-              </p>
-            ))}
-          </>
-        ) : (
-          data.map((r, i) =>
-            notifications ? (
-              <article key={i}>
-                <h3>{r.title}</h3>
-                <p>
-                  {r.kind} · {r.note}
-                </p>
+        </section>
+      ) : !data ? (
+        <section className="panel stack" role="status">
+          <div className="skel-line" style={{ width: '40%' }} />
+          <div className="skel-line" style={{ width: '85%' }} />
+          <p className="muted">Memuat data…</p>
+        </section>
+      ) : !filtered.length ? (
+        <section className="panel stack">
+          <div className="row" style={{ alignItems: 'center', gap: 10 }}>
+            <Inbox size={20} />
+            <strong>Belum ada data pada halaman ini.</strong>
+          </div>
+          {query || stageFilter !== 'Semua' ? (
+            <button
+              className="btn"
+              onClick={() => {
+                setQuery('')
+                setStageFilter('Semua')
+              }}
+            >
+              Reset filter
+            </button>
+          ) : null}
+        </section>
+      ) : notifications ? (
+        <section className="panel tl-list">
+          {filtered.map((r, i) => (
+            <article key={i} className="tl-item">
+              <span className="tl-dot" aria-hidden="true">
+                <Bell size={11} />
+              </span>
+              <div className="tl-head">
+                <strong>
+                  {r.title} · <span className={'st-pill ' + stageTone(r.kind)}>{r.kind}</span>
+                </strong>
                 <small>{new Date(r.created_at).toLocaleString('id-ID')}</small>
+              </div>
+              <p className="tl-note">{r.note}</p>
+            </article>
+          ))}
+        </section>
+      ) : catalog ? (
+        <section className="catalog-grid">
+          {filtered.map((r) => {
+            const pct =
+              scope === 'program' && r.target && r.target > 0
+                ? Math.min(100, Math.round(((r.realized ?? 0) / r.target) * 100))
+                : null
+            return (
+              <article key={r.id} className="panel stack">
+                <div className="md-item-meta">
+                  <span className="st-pill info">{scope === 'program' ? 'Program Pemerintah' : 'Informasi Publik'}</span>
+                  {r.period && <span>{r.period}</span>}
+                  {r.updated_at && <span>· {new Date(r.updated_at).toLocaleDateString('id-ID')}</span>}
+                </div>
+                <h3>{r.title}</h3>
+                <p style={{ whiteSpace: 'pre-wrap' }} className="muted">
+                  {r.body}
+                </p>
+                {scope === 'program' && pct !== null && (
+                  <div className="stack" style={{ gap: 6 }}>
+                    <div className="row" style={{ justifyContent: 'space-between', fontSize: 13 }}>
+                      <span>
+                        Realisasi {r.realized} dari target {r.target} {r.unit}
+                      </span>
+                      <strong>{pct}%</strong>
+                    </div>
+                    <div className="prog-track">
+                      <div className="prog-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                )}
               </article>
-            ) : (
-              <details key={r.id}>
-                <summary>
-                  <strong>{r.title}</strong>
-                  {!catalog && ' · ' + r.region + ' · ' + r.publication}
-                </summary>
-                <div className="stack">
-                  <p style={{ whiteSpace: 'pre-wrap' }}>{r.body}</p>
-                  {scope === 'program' && (
-                    <p>
-                      {r.period} · Realisasi {r.realized} dari target {r.target} {r.unit}
-                    </p>
-                  )}
-                  {!catalog && (
-                    <>
-                      <p>
-                        {r.category} · {r.stage}
-                      </p>
-                      <small>Nomor pelacakan {r.id}</small>
-                      {r.history.map((h, j) => (
-                        <div key={j}>
+            )
+          })}
+        </section>
+      ) : (
+        <section className="md-grid">
+          <div className="md-list" role="list" aria-label="Daftar aspirasi">
+            {filtered.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                className={'md-item ' + (selected?.id === r.id ? 'active' : '')}
+                onClick={() => setSelectedId(r.id)}
+              >
+                <span className="md-item-title">{r.title}</span>
+                <div className="md-item-meta">
+                  <span className={'st-pill ' + stageTone(r.stage)}>{r.stage}</span>
+                  <span className={'st-pill ' + stageTone(r.publication)}>{r.publication}</span>
+                  <span>
+                    <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {r.region}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {selected && (
+            <article className="md-detail">
+              <div className="md-detail-head">
+                <div className="stack" style={{ gap: 6 }}>
+                  <h2>{selected.title}</h2>
+                  <div className="md-item-meta">
+                    <span className={'st-pill ' + stageTone(selected.stage)}>{selected.stage}</span>
+                    <span className={'st-pill ' + stageTone(selected.publication)}>{selected.publication}</span>
+                    <span>
+                      <Tag size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {selected.category}
+                    </span>
+                    <span>
+                      <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {selected.region}
+                    </span>
+                  </div>
+                </div>
+                <span className="md-track">Nomor pelacakan {selected.id}</span>
+              </div>
+
+              <p style={{ whiteSpace: 'pre-wrap' }}>{selected.body}</p>
+
+              <div className="tl-section">
+                <h3>Linimasa Penanganan</h3>
+                {selected.history.length ? (
+                  <div className="tl-list">
+                    {selected.history.map((h, j) => (
+                      <div key={j} className="tl-item">
+                        <span className="tl-dot" aria-hidden="true">
+                          <Check size={11} />
+                        </span>
+                        <div className="tl-head">
                           <strong>{h.kind}</strong>
-                          <p>{h.note}</p>
                           <small>{new Date(h.date).toLocaleString('id-ID')}</small>
                         </div>
-                      ))}
-                      {(scope === 'moderasi' || scope === 'instansi') && (
-                        <Action row={r} scope={scope} refresh={refresh} />
-                      )}
-                    </>
-                  )}
-                </div>
-              </details>
-            ),
-          )
-        )}
-        {!stats && (
-          <div className="row">
-            <button className="btn" disabled={!page} onClick={() => setPage(page - 1)}>
-              Sebelumnya
-            </button>
-            <span>Halaman {page + 1}</span>
-            <button className="btn" disabled={!data || data.length < 25} onClick={() => setPage(page + 1)}>
-              Berikutnya
-            </button>
-          </div>
-        )}
-      </section>
+                        <p className="tl-note">{h.note}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="muted">Belum ada catatan riwayat publik.</p>
+                )}
+              </div>
+
+              {(scope === 'moderasi' || scope === 'instansi') && (
+                <Action row={selected} scope={scope} refresh={refresh} />
+              )}
+            </article>
+          )}
+        </section>
+      )}
+
+      <div className="row" style={{ alignItems: 'center' }}>
+        <button className="btn" disabled={!page} onClick={() => setPage(page - 1)}>
+          Sebelumnya
+        </button>
+        <span>Halaman {page + 1}</span>
+        <button className="btn" disabled={!data || data.length < 25} onClick={() => setPage(page + 1)}>
+          Berikutnya
+        </button>
+      </div>
     </div>
   )
 }

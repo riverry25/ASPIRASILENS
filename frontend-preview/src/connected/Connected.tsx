@@ -1,22 +1,168 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom'
-import { Brand } from '../components/shared'
+import {
+  Bell,
+  Building2,
+  ChevronRight,
+  ClipboardCheck,
+  FileText,
+  FlaskConical,
+  Landmark,
+  Layers,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  MessageSquare,
+  MessageSquareText,
+  PanelLeftClose,
+  ScanSearch,
+  ShieldCheck,
+  SquarePen,
+  TrendingUp,
+  UserRound,
+} from 'lucide-react'
+import { Brand, Overlay } from '../components/shared'
 import { database, type Account } from './api'
 import { LiveData, useRead } from './LiveData'
+import { LiveDashboard } from './LiveDashboard'
+import { LiveNeeds } from './LiveNeeds'
 import { Login, nextRouteForRole, Profile, Submission } from './LiveForms'
+import '../research/research.css'
+import '../operations/operations.css'
+import './connected.css'
 
-const pages = [
-  { path: 'dashboard', title: 'Dashboard' },
-  { path: 'publik', title: 'Aspirasi Publik' },
-  { path: 'program', title: 'Program Pemerintah' },
-  { path: 'artikel', title: 'Informasi Publik' },
-  { path: 'baru', title: 'Sampaikan Aspirasi', roles: ['Masyarakat'] },
-  { path: 'saya', title: 'Aspirasi Saya', roles: ['Masyarakat'] },
-  { path: 'notifikasi', title: 'Notifikasi', roles: ['Masyarakat'] },
-  { path: 'moderasi', title: 'Moderasi', roles: ['Moderator', 'Administrator'] },
-  { path: 'instansi', title: 'Tanggapan Instansi', roles: ['Instansi'] },
-  { path: 'akun', title: 'Akun' },
+const Transparency = lazy(() => import('../research/Transparency'))
+const Factcheck = lazy(() => import('../research/Factcheck'))
+const Assistant = lazy(() => import('../research/Assistant'))
+const Laboratory = lazy(() => import('../operations/Lab'))
+
+type NavItem = {
+  path: string
+  title: string
+  section: string
+  subtitle: string
+  icon: typeof LayoutDashboard
+  roles?: string[]
+  demo?: boolean
+}
+
+const pages: NavItem[] = [
+  {
+    path: 'dashboard',
+    title: 'Dashboard',
+    section: 'Ringkasan',
+    subtitle: 'Ringkasan aspirasi terverifikasi dan perkembangan tindak lanjut instansi.',
+    icon: LayoutDashboard,
+  },
+  {
+    path: 'publik',
+    title: 'Aspirasi Publik',
+    section: 'Komunitas',
+    subtitle: 'Jelajahi aspirasi masyarakat yang telah disetujui untuk publikasi.',
+    icon: MessageSquareText,
+  },
+  {
+    path: 'baru',
+    title: 'Sampaikan Aspirasi',
+    section: 'Komunitas',
+    subtitle: 'Kirim keluhan, saran, atau kebutuhan layanan publik untuk ditinjau.',
+    icon: SquarePen,
+    roles: ['Masyarakat'],
+  },
+  {
+    path: 'saya',
+    title: 'Aspirasi Saya',
+    section: 'Komunitas',
+    subtitle: 'Lacak status publikasi, tanggapan instansi, dan riwayat kiriman Anda.',
+    icon: ClipboardCheck,
+    roles: ['Masyarakat'],
+  },
+  {
+    path: 'notifikasi',
+    title: 'Notifikasi',
+    section: 'Komunitas',
+    subtitle: 'Riwayat pembaruan terbaru pada aspirasi milik akun Anda.',
+    icon: Bell,
+    roles: ['Masyarakat'],
+  },
+  {
+    path: 'kebutuhan',
+    title: 'Analisis Kebutuhan',
+    section: 'Komunitas',
+    subtitle: 'Peta persebaran wilayah dan peringkat kategori kebutuhan layanan publik.',
+    icon: TrendingUp,
+  },
+  {
+    path: 'program',
+    title: 'Program Pemerintah',
+    section: 'Informasi Publik',
+    subtitle: 'Pantau target, realisasi, satuan, dan periode program yang diterbitkan.',
+    icon: Landmark,
+  },
+  {
+    path: 'artikel',
+    title: 'Informasi Publik',
+    section: 'Informasi Publik',
+    subtitle: 'Artikel, ringkasan kebijakan, dan informasi publik bersumber.',
+    icon: FileText,
+  },
+  {
+    path: 'transparansi',
+    title: 'Transparansi Data',
+    section: 'Informasi Publik',
+    subtitle: 'Metodologi, asal data, kebijakan moderasi, dan batas penafsiran.',
+    icon: Layers,
+  },
+  {
+    path: 'moderasi',
+    title: 'Moderasi',
+    section: 'Pengelola',
+    subtitle: 'Tinjau kelayakan publikasi, privasi, dan catat alasan keputusan moderasi.',
+    icon: ShieldCheck,
+    roles: ['Moderator', 'Administrator'],
+  },
+  {
+    path: 'instansi',
+    title: 'Tanggapan Instansi',
+    section: 'Pengelola',
+    subtitle: 'Kelola antrean aspirasi sesuai wilayah kewenangan dan catat tindak lanjut.',
+    icon: Building2,
+    roles: ['Instansi'],
+  },
+  {
+    path: 'akun',
+    title: 'Akun',
+    section: 'Akun',
+    subtitle: 'Kelola sesi masuk, pendaftaran warga, dan nama tampilan akun Anda.',
+    icon: UserRound,
+  },
+  {
+    path: 'factcheck',
+    title: 'AI FactCheck',
+    section: 'Mode Demo (AI)',
+    subtitle: 'Simulasi pemeriksaan klaim berbasis bukti (menunggu backend AI).',
+    icon: ScanSearch,
+    demo: true,
+  },
+  {
+    path: 'assistant',
+    title: 'AI Assistant',
+    section: 'Mode Demo (AI)',
+    subtitle: 'Simulasi asisten informasi publik (menunggu backend AI).',
+    icon: MessageSquare,
+    demo: true,
+  },
+  {
+    path: 'laboratorium',
+    title: 'AI Laboratory',
+    section: 'Mode Demo (AI)',
+    subtitle: 'Pratinjau pipeline NLP dan registri model (belum dilatih).',
+    icon: FlaskConical,
+    demo: true,
+  },
 ]
+
 function Workspace({
   uid,
   justSignedIn,
@@ -31,9 +177,17 @@ function Workspace({
   const navigate = useNavigate()
   const scope = useParams()['*'] || 'dashboard'
   const [version, setVersion] = useState(0),
+    [compact, setCompact] = useState(false),
+    [mobileNav, setMobileNav] = useState(false),
     [error, setError] = useState('')
   const { data: account, error: readError } = useRead<Account>('al_account', {}, version)
   const active = pages.find((p) => p.path === scope)
+  const visible = pages.filter((p) => !p.roles || p.roles.includes(account?.role ?? ''))
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.title = (active?.title || 'Ruang Terhubung') + ' · AspirasiLens'
+  }, [scope, active])
 
   useEffect(() => {
     if (!uid || !justSignedIn || !account) return
@@ -42,6 +196,7 @@ function Workspace({
       navigate(nextRouteForRole(account.role), { replace: true })
     }
   }, [uid, justSignedIn, account, scope, navigate, onRedirected])
+
   async function logout() {
     try {
       const result = await database().auth.signOut({ scope: 'local' })
@@ -50,69 +205,148 @@ function Workspace({
       setError('Gagal keluar. Coba kembali.')
     }
   }
-  return (
-    <main className="workspace stack">
-      <header className="section-head">
-        <Brand />
-        <Link className="text-link" to="/">
-          Kembali ke preview
-        </Link>
-      </header>
-      <div className="eyebrow">Data terhubung · Supabase</div>
-      <nav className="row" aria-label="Navigasi data terhubung">
-        {pages
-          .filter((p) => !p.roles || p.roles.includes(account?.role ?? ''))
-          .map((p) => (
-            <NavLink
-              key={p.path}
-              className={({ isActive }) => 'btn ' + (isActive ? 'primary' : '')}
-              to={'/terhubung/' + p.path}
-            >
-              {p.title}
+
+  const sidebarContent = (
+    <>
+      <Brand />
+      <nav className="side-nav" aria-label="Navigasi data terhubung">
+        {visible.map((p, i) => (
+          <div key={p.path}>
+            {visible[i - 1]?.section !== p.section && <small>{p.section}</small>}
+            <NavLink to={'/terhubung/' + p.path} end onClick={() => setMobileNav(false)} title={p.title}>
+              <p.icon size={18} />
+              <span>{p.title}</span>
+              {p.demo && <span className="demo-tag">Demo</span>}
             </NavLink>
-          ))}
+          </div>
+        ))}
       </nav>
-      <header className="section-head">
-        <h1>{active?.title ?? 'Halaman tidak tersedia'}</h1>
-        {uid ? (
-          <button className="btn" onClick={logout}>
-            Keluar
+    </>
+  )
+
+  const pageHeading =
+    scope === 'instansi' && account?.region
+      ? `Tanggapan Instansi — Wilayah ${account.region}`
+      : active?.title ?? 'Halaman tidak tersedia'
+
+  return (
+    <div className={'shell ' + (compact ? 'compact' : '')}>
+      <a href="#main-content" className="skip">
+        Lewati navigasi
+      </a>
+      <aside className="sidebar">{sidebarContent}</aside>
+      <div className="shell-body">
+        <header className="topbar">
+          <button
+            className="icon-btn desktop-toggle"
+            aria-label="Ringkas sidebar"
+            onClick={() => setCompact((v) => !v)}
+          >
+            <PanelLeftClose size={19} />
           </button>
-        ) : (
-          <Link className="text-link" to="/terhubung/akun">
-            Masuk atau daftar
-          </Link>
-        )}
-      </header>
-      {error && <p role="alert">{error}</p>}
-      {readError && (
-        <div className="notice" role="alert">
-          {readError} <button onClick={() => setVersion((v) => v + 1)}>Coba lagi</button>
-        </div>
-      )}
-      {scope === 'akun' && !uid ? (
-        <Login onSignedIn={onSignedIn} />
-      ) : !account ? (
-        !readError && <p role="status">Memeriksa akses…</p>
-      ) : !active || (active.roles && !active.roles.includes(account.role)) ? (
-        <div className="notice stack">
-          <p>Halaman ini tidak tersedia untuk peran {account.role}.</p>
-          {!uid && (
-            <Link className="btn primary" to="/terhubung/akun">
-              Masuk atau daftar
-            </Link>
+          <button className="icon-btn mobile-toggle" aria-label="Buka navigasi" onClick={() => setMobileNav(true)}>
+            <Menu size={20} />
+          </button>
+          <span className="crumb">
+            Ruang Publik <ChevronRight size={14} /> {active?.section ?? 'Terhubung'}
+          </span>
+          <div className="top-actions">
+            <span className="live-pill">Data Terhubung · Supabase</span>
+            {account?.role === 'Masyarakat' && (
+              <Link className="icon-btn" to="/terhubung/notifikasi" aria-label="Notifikasi">
+                <Bell size={18} />
+              </Link>
+            )}
+            {uid ? (
+              <>
+                <Link className="user-pill" to="/terhubung/akun">
+                  <UserRound size={15} />
+                  <span>
+                    {account?.alias || account?.role || 'Akun'}
+                    {account?.region ? ` · ${account.region}` : ''}
+                  </span>
+                </Link>
+                <button className="btn" onClick={logout}>
+                  <LogOut size={15} /> Keluar
+                </button>
+              </>
+            ) : (
+              <Link className="btn primary" to="/terhubung/akun">
+                <LogIn size={15} /> Masuk atau daftar
+              </Link>
+            )}
+          </div>
+        </header>
+
+        <main id="main-content" className="workspace">
+          <div className="live-page-head">
+            <div>
+              <h1>{pageHeading}</h1>
+              {active?.subtitle && <p>{active.subtitle}</p>}
+            </div>
+            {scope === 'dashboard' && account?.role === 'Masyarakat' && (
+              <Link className="btn primary" to="/terhubung/baru">
+                <SquarePen size={16} /> Sampaikan Aspirasi
+              </Link>
+            )}
+          </div>
+
+          {error && <p role="alert">{error}</p>}
+          {readError && (
+            <div className="notice" role="alert">
+              {readError}{' '}
+              <button className="btn" onClick={() => setVersion((v) => v + 1)}>
+                Coba lagi
+              </button>
+            </div>
           )}
-        </div>
-      ) : scope === 'akun' ? (
-        <Profile account={account} refresh={() => setVersion((v) => v + 1)} />
-      ) : scope === 'baru' ? (
-        <Submission />
-      ) : (
-        <LiveData key={scope} scope={scope} account={account} />
-      )}
-    </main>
+
+          {scope === 'akun' && !uid ? (
+            <Login onSignedIn={onSignedIn} />
+          ) : !account ? (
+            !readError && <p role="status">Memeriksa akses…</p>
+          ) : !active || (active.roles && !active.roles.includes(account.role)) ? (
+            <div className="notice stack">
+              <p>Halaman ini tidak tersedia untuk peran {account.role}.</p>
+              {!uid && (
+                <Link className="btn primary" to="/terhubung/akun">
+                  Masuk atau daftar
+                </Link>
+              )}
+            </div>
+          ) : scope === 'akun' ? (
+            <Profile account={account} refresh={() => setVersion((v) => v + 1)} />
+          ) : scope === 'baru' ? (
+            <Submission />
+          ) : scope === 'dashboard' ? (
+            <LiveDashboard />
+          ) : scope === 'kebutuhan' ? (
+            <LiveNeeds />
+          ) : scope === 'transparansi' || scope === 'factcheck' || scope === 'assistant' || scope === 'laboratorium' ? (
+            <Suspense fallback={<p role="status">Memuat modul…</p>}>
+              {scope === 'transparansi' ? (
+                <Transparency />
+              ) : scope === 'factcheck' ? (
+                <Factcheck />
+              ) : scope === 'assistant' ? (
+                <Assistant />
+              ) : (
+                <Laboratory />
+              )}
+            </Suspense>
+          ) : (
+            <LiveData key={scope} scope={scope} account={account} />
+          )}
+        </main>
+      </div>
+
+      <Overlay title="Navigasi AspirasiLens" open={mobileNav} drawer onClose={() => setMobileNav(false)}>
+        {sidebarContent}
+      </Overlay>
+    </div>
   )
 }
+
 export default function Connected() {
   const [session, setSession] = useState<string | null | undefined>(undefined),
     [justSignedIn, setJustSignedIn] = useState(false),

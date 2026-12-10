@@ -89,7 +89,7 @@ export default function Landing() {
       <a href="#cara-kerja" onClick={() => setMenu(false)}>
         Cara kerja
       </a>
-      <Link to="/transparansi">Transparansi</Link>
+      <Link to="/terhubung/transparansi">Transparansi</Link>
     </>
   )
   return (
@@ -153,10 +153,10 @@ export default function Landing() {
         <section className="stats-strip">
           <div className="landing-wrap stats-inner">
             {[
-              { label: 'Aspirasi publik', n: data.length, icon: MessagesSquare, path: '/aspirasi' },
-              { label: 'Wilayah terpantau', n: new Set(data.map((a) => a.region)).size, icon: MapPin, path: '/kebutuhan' },
-              { label: 'Program simulasi', n: programs.length, icon: Landmark, path: '/program' },
-              { label: 'Contoh pemeriksaan', n: factCases.length, icon: FileCheck2, path: '/factcheck' },
+              { label: 'Aspirasi publik', n: data.length, icon: MessagesSquare, path: '/terhubung/publik' },
+              { label: 'Wilayah terpantau', n: new Set(data.map((a) => a.region)).size, icon: MapPin, path: '/terhubung/kebutuhan' },
+              { label: 'Program simulasi', n: programs.length, icon: Landmark, path: '/terhubung/program' },
+              { label: 'Contoh pemeriksaan', n: factCases.length, icon: FileCheck2, path: '/terhubung/factcheck' },
             ].map((s) => (
               <Link to={s.path} key={s.label}>
                 <span className="stat-symbol">
@@ -178,7 +178,7 @@ export default function Landing() {
               </div>
               <h2>Denyut aspirasi masyarakat</h2>
             </div>
-            <Link className="text-link" to="/dashboard">
+            <Link className="text-link" to="/terhubung/dashboard">
               Buka dashboard <ArrowUpRight size={16} />
             </Link>
           </div>
@@ -224,7 +224,7 @@ export default function Landing() {
                   </i>
                 </Link>
               ))}
-              <Link className="text-link" to="/kebutuhan">
+              <Link className="text-link" to="/terhubung/kebutuhan">
                 Analisis seluruh wilayah <ArrowRight size={15} />
               </Link>
             </section>
@@ -260,9 +260,9 @@ export default function Landing() {
           </div>
           <div className="editor-links">
             {[
-              { icon: BookOpen, k: 'INFORMASI PUBLIK · DEMONSTRASI', t: articles[0].title, to: '/informasi?id=' + articles[0].id },
-              { icon: ShieldCheck, k: 'AI FACTCHECK · SIMULASI', t: factCases[0].title, to: '/factcheck?contoh=' + factCases[0].id },
-              { icon: Compass, k: 'PROGRAM · SIMULASI', t: programs[0].title, to: '/program?id=' + programs[0].id },
+              { icon: BookOpen, k: 'INFORMASI PUBLIK · DEMONSTRASI', t: articles[0].title, to: '/terhubung/artikel' },
+              { icon: ShieldCheck, k: 'AI FACTCHECK · SIMULASI', t: factCases[0].title, to: '/terhubung/factcheck' },
+              { icon: Compass, k: 'PROGRAM · SIMULASI', t: programs[0].title, to: '/terhubung/program' },
             ].map((e) => (
               <Link key={e.to} to={e.to}>
                 <e.icon size={21} />
@@ -280,7 +280,7 @@ export default function Landing() {
             </div>
             <h2>Pertanyaan umum</h2>
             <p>Metode, independensi, dan privasi data.</p>
-            <Link className="text-link" to="/transparansi">
+            <Link className="text-link" to="/terhubung/transparansi">
               Baca metodologi <ArrowUpRight size={16} />
             </Link>
           </div>
@@ -304,7 +304,7 @@ export default function Landing() {
             <p>Platform partisipasi masyarakat independen.</p>
           </div>
           <div>
-            <Link to="/transparansi">Metodologi dan privasi</Link>
+            <Link to="/terhubung/transparansi">Metodologi dan privasi</Link>
             <Link to="/preview-guide">Panduan preview</Link>
             <small>
               Data simulasi · {regions.length} wilayah contoh · {formatDate(demoDate)}

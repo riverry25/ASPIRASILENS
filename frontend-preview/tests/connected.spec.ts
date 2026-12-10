@@ -34,7 +34,7 @@ test('Halaman terhubung memakai hasil RPC, menampilkan kesalahan, dan membatasi 
   await expect(page.getByRole('alert')).toContainText('Permintaan gagal')
   ready = true
   await page.getByRole('button', { name: 'Muat ulang' }).click()
-  await page.getByText('Jalur pejalan kaki', { exact: true }).click()
+  await page.getByText('Jalur pejalan kaki', { exact: true }).first().click()
   await expect(page.getByText('Perbaikan jalur menuju pasar.')).toBeVisible()
   await page.goto('/terhubung/moderasi')
   await expect(page.getByText('Halaman ini tidak tersedia untuk peran Pengunjung.')).toBeVisible()
@@ -108,6 +108,6 @@ test('Pendaftaran, login warga, pengiriman dan pelacakan lewat antarmuka Supabas
   await page.getByLabel('Isi aspirasi').fill('Mohon tinjau penerangan pada area pasar contoh.')
   await page.getByRole('button', { name: 'Kirim untuk ditinjau' }).click()
   await page.getByRole('link', { name: 'Lacak aspirasi saya' }).click()
-  await expect(page.getByText('Penerangan area pasar', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Penerangan area pasar', exact: true })).toBeVisible()
   expect(submitted?.p_region).toBe('Bandung')
 })
