@@ -2,7 +2,6 @@ import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import '../connected/connected.css'
 import { TopicNetwork } from '../connected/TopicNetwork'
-import { getCategoryColor } from '../styles/tokens'
 
 const GeoIntelligenceMap = lazy(() => import('../connected/GeoIntelligenceMap'))
 import { AreaChart, Area, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -150,7 +149,7 @@ function Distribution({
                 <i
                   style={{
                     width: (100 * value) / (values[0]?.value || 1) + '%',
-                    background: field === 'category' ? getCategoryColor(name) : undefined,
+                    background: field === 'category' ? '#087F8C' : undefined,
                   }}
                 />
               </div>

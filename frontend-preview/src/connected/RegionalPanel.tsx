@@ -67,7 +67,7 @@ export function RegionalPanel({
       )[st] ?? st,
     full: st,
     jumlah: activeRows.filter((r) => r.stage === st).length,
-    color: STAGE_COLORS[st] ?? '#2563EB',
+    color: STAGE_COLORS[st] ?? '#087F8C',
   }))
 
   const sentCounts = new Map<string, number>()

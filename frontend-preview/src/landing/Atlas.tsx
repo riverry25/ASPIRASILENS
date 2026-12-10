@@ -120,7 +120,7 @@ export default function Atlas() {
           idx,
           name: c.name,
           height: Math.round((c.total / maxVal) * 380000) + 60000,
-          color: idx === selected ? '#38BDF8' : c.color,
+          color: idx === selected ? '#38B9C5' : c.color,
         },
         geometry: {
           type: 'Polygon' as const,
@@ -132,7 +132,7 @@ export default function Atlas() {
       type: 'FeatureCollection' as const,
       features: cityStats.map((c, idx) => ({
         type: 'Feature' as const,
-        properties: { idx, selected: idx === selected ? 1 : 0, color: idx === selected ? '#38BDF8' : c.color },
+        properties: { idx, selected: idx === selected ? 1 : 0, color: idx === selected ? '#38B9C5' : c.color },
         geometry: { type: 'Point' as const, coordinates: [c.lon, c.lat] },
       })),
     }
@@ -169,34 +169,34 @@ export default function Atlas() {
               rings: { type: 'geojson', data: geoSources.rings },
             },
             layers: [
-              { id: 'bg', type: 'background', paint: { 'background-color': '#090D16' } },
+              { id: 'bg', type: 'background', paint: { 'background-color': '#0B1521' } },
               {
                 id: 'other-land',
                 type: 'fill',
                 source: 'world',
                 filter: ['!=', ['get', 'isIndonesia'], true],
-                paint: { 'fill-color': '#101829', 'fill-opacity': 0.9 },
+                paint: { 'fill-color': '#112132', 'fill-opacity': 0.92 },
               },
               {
                 id: 'id-glow',
                 type: 'line',
                 source: 'world',
                 filter: ['==', ['get', 'isIndonesia'], true],
-                paint: { 'line-color': '#38BDF8', 'line-width': 3.5, 'line-opacity': 0.28 },
+                paint: { 'line-color': '#38B9C5', 'line-width': 3, 'line-opacity': 0.25 },
               },
               {
                 id: 'id-land',
                 type: 'fill',
                 source: 'world',
                 filter: ['==', ['get', 'isIndonesia'], true],
-                paint: { 'fill-color': '#183052' },
+                paint: { 'fill-color': '#18334A' },
               },
               {
                 id: 'id-border',
                 type: 'line',
                 source: 'world',
                 filter: ['==', ['get', 'isIndonesia'], true],
-                paint: { 'line-color': '#60A5FA', 'line-width': 1.1 },
+                paint: { 'line-color': '#38B9C5', 'line-width': 1.1, 'line-opacity': 0.85 },
               },
               {
                 id: 'city-halo',
@@ -341,7 +341,7 @@ export default function Atlas() {
                           cy={y}
                           rx={isSel ? 16 : 9}
                           ry={isSel ? 8 : 4.5}
-                          fill={isSel ? '#38BDF8' : c.color}
+                          fill={isSel ? '#38B9C5' : c.color}
                           fillOpacity="0.28"
                         />
                         <rect
@@ -350,8 +350,8 @@ export default function Atlas() {
                           width={isSel ? 10 : 7}
                           height={h}
                           rx="3"
-                          fill={isSel ? '#38BDF8' : c.color}
-                          stroke="#090D16"
+                          fill={isSel ? '#38B9C5' : c.color}
+                          stroke="#0B1521"
                           strokeWidth="1.2"
                         />
                         <text
@@ -382,7 +382,7 @@ export default function Atlas() {
                   className={i === selected ? 'active' : ''}
                   onClick={() => select(i)}
                 >
-                  <i style={{ background: i === selected ? '#38BDF8' : c.color }} />
+                  <i style={{ background: i === selected ? '#38B9C5' : c.color }} />
                   {c.name}
                 </button>
               ))}

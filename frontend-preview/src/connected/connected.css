@@ -3,21 +3,18 @@
 .live-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: var(--success-bg);
-  color: var(--success);
+  background: var(--pale);
+  border: 1px solid var(--pale-border);
+  color: var(--brand-navy);
   font-size: var(--t-caption);
   font-weight: 600;
   white-space: nowrap;
 }
-.live-pill::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--success);
+.live-pill svg {
+  color: var(--action);
 }
 
 .demo-tag {
@@ -372,7 +369,7 @@
   color: var(--muted);
 }
 
-/* Status Badges */
+/* Status Badges (V3 Exact Semantic Mapping) */
 .st-pill {
   display: inline-flex;
   align-items: center;
@@ -384,24 +381,79 @@
   white-space: nowrap;
 }
 .st-pill.ok {
-  background: var(--success-bg);
-  color: var(--success);
+  background: var(--st-resolved-bg);
+  color: var(--st-resolved);
 }
 .st-pill.warn {
-  background: var(--warning-bg);
-  color: var(--warning);
+  background: var(--st-forwarded-bg);
+  color: var(--st-forwarded);
 }
 .st-pill.info {
-  background: var(--pale);
-  color: var(--action);
+  background: var(--st-responded-bg);
+  color: var(--st-responded);
+}
+.st-pill.progress {
+  background: var(--st-progress-bg);
+  color: var(--st-progress);
 }
 .st-pill.danger {
-  background: var(--danger-bg);
-  color: var(--danger);
+  background: var(--st-rejected-bg);
+  color: var(--st-rejected);
 }
 .st-pill.neutral {
-  background: var(--neutral-bg);
+  background: var(--st-received-bg);
+  color: var(--st-received);
+}
+
+/* Calm Role Access Gate (Sampaikan Aspirasi / Moderasi) */
+.access-gate-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 960px;
+}
+.access-gate-main {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.access-gate-main h2 {
+  font-size: 21px;
+}
+.access-gate-preview {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+}
+.access-gate-preview > small {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--action);
+}
+.access-gate-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 10px;
+}
+.access-gate-steps li strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--brand-navy);
+}
+.access-gate-steps li span {
+  font-size: 12.5px;
   color: var(--muted);
+}
+@media (max-width: 760px) {
+  .access-gate-card {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Filter Bar */
@@ -463,10 +515,10 @@
   box-shadow: none;
 }
 
-/* Master-Detail Workspace */
+/* Master-Detail Workspace (Linear-inspired 34% / 66% split) */
 .md-grid {
   display: grid;
-  grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.55fr);
+  grid-template-columns: minmax(280px, 0.52fr) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }

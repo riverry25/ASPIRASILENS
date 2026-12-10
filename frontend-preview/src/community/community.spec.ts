@@ -122,7 +122,7 @@ test('eksplorasi aspirasi dapat disaring, diurutkan, dipaginasi, dan dibuka', as
 })
 test('filter analitik memperbarui KPI dari data yang sama', async ({ page }) => {
   await page.goto('/dashboard')
-  await page.getByLabel('Periode').selectOption('90 hari')
+  await page.getByLabel('Periode', { exact: true }).selectOption('90 hari')
   const visible = publicItems(seedAspirations())
   await expect(page.locator('.cm-kpis strong').first()).toHaveText(String(visible.length))
   await page.getByLabel('Wilayah', { exact: true }).selectOption('Medan')

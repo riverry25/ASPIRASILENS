@@ -3,91 +3,64 @@ import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
-  ChartNoAxesColumnIncreasing,
-  CheckCircle2,
   ChevronDown,
-  Compass,
-  FileCheck2,
-  Landmark,
   Layers3,
   MapPin,
   Menu,
-  MessagesSquare,
-  Mic,
-  Radio,
-  ScanSearch,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   SquarePen,
-  Waypoints,
 } from 'lucide-react'
 import { Brand, Overlay, PreviewNotice } from '../components/shared'
+import { StatusBadge } from '../components/DataPrimitives'
 import { Button } from '../components/ui/button'
 import { Reviewer } from '../Reviewer'
 import { usePreview } from '../state'
 import { categoryCounts, publicItems, regions, formatDate, demoDate } from '../community/data'
 import { programs, articles, factCases } from '../research/catalog'
-import { getCategoryColor } from '../styles/tokens'
+import { PRIMARY_DATA_COLOR } from '../styles/tokens'
 const Atlas = lazy(() => import('./Atlas'))
 import './landing.css'
 
-const pillars = [
+const editorialPillars = [
   {
     step: '01',
-    en: 'Participation',
-    title: 'Partisipasi Warga Terlacak',
-    text: 'Kirim keluhan, kritik, atau usulan dengan proteksi privasi dan nomor pelacakan unik di setiap tahap.',
-    icon: Mic,
+    kicker: 'PARTISIPASI TERLACAK',
+    title: 'Setiap aspirasi memiliki alur yang dapat diikuti',
+    text: 'Warga mengirim keluhan, kritik, atau usulan layanan publik dengan perlindungan identitas. Moderator memeriksa privasi sebelum dipublikasikan, dan setiap tindak lanjut dicatat pada linimasa terbuka.',
+    cta: 'Sampaikan aspirasi',
     path: '/terhubung/baru',
-    metric: '5 Tahap Transparan',
-    visual: 'stepper' as const,
   },
   {
     step: '02',
-    en: 'Spatial Intelligence',
-    title: 'Analisis Kebutuhan & Jejaring',
-    text: 'Peta 3D wilayah, matriks kebutuhan, dan Semantic Topic Network memetakan pola masalah secara jernih.',
-    icon: Waypoints,
+    kicker: 'ANALISIS SPASIAL & TOPIK',
+    title: 'Membaca pola kebutuhan lintas wilayah dan kategori',
+    text: 'Peta persebaran 3D, peringkat kategori kebutuhan, dan Semantic Topic Network membantu pembaca melihat isu yang berulang tanpa menyimpulkan kinerja dari satu angka semata.',
+    cta: 'Buka analisis kebutuhan',
     path: '/terhubung/kebutuhan',
-    metric: 'Peta 3D + Topic Graph',
-    visual: 'bars' as const,
   },
   {
     step: '03',
-    en: 'Evidence Verification',
-    title: 'AI FactCheck Berbasis Bukti',
-    text: 'Bandingkan klaim publik dengan kutipan dokumen nyata, tanggal, dan batasan kesimpulan yang jujur.',
-    icon: ScanSearch,
-    path: '/terhubung/factcheck',
-    metric: '4 Kategori Verdict',
-    visual: 'verdict' as const,
-  },
-  {
-    step: '04',
-    en: 'Program Evaluation',
-    title: 'Pemantauan Program & Realisasi',
-    text: 'Baca target, realisasi terukur, satuan capaian, dan suara warga terdampak secara berdampingan.',
-    icon: Landmark,
-    path: '/terhubung/program',
-    metric: 'Target vs Realisasi',
-    visual: 'progress' as const,
+    kicker: 'BUKTI & AKUNTABILITAS',
+    title: 'Memisahkan fakta terverifikasi, program, dan simulasi',
+    text: 'Indikator program pemerintah ditampilkan bersama satuan dan periode capaian. Modul pemeriksaan klaim (AI FactCheck) dan asisten publik ditandai jujur saat berjalan dalam mode demonstrasi.',
+    cta: 'Pelajari transparansi data',
+    path: '/terhubung/transparansi',
   },
 ]
 
 const faqs = [
   [
     'Apakah AspirasiLens kanal resmi pemerintah?',
-    'AspirasiLens merupakan platform civic-tech independen. Keterhubungan dengan instansi hanya berlaku bila ada kerja sama yang sah; data preview bersifat simulasi.',
+    'AspirasiLens merupakan platform civic-tech independen. Keterhubungan dengan instansi hanya berlaku bila ada kerja sama yang sah; halaman preview menggunakan data simulasi yang ditandai secara jelas.',
   ],
   [
     'Siapa yang dapat melihat aspirasi saya?',
-    'Warga dapat melacak kirimannya secara penuh di Aspirasi Saya. Aspirasi baru tampil di ruang publik setelah moderator memeriksa privasi dan menyetujui publikasi.',
+    'Warga dapat memantau kirimannya secara lengkap di halaman Aspirasi Saya. Aspirasi baru tampil di ruang publik setelah moderator meninjau privasi data pribadi dan menyetujui publikasi.',
   ],
   [
-    'Dari mana data dan hasil AI berasal?',
-    'Mode Data Terhubung membaca langsung database Supabase dengan Row-Level Security (RLS). Modul AI FactCheck, Assistant, dan AI Laboratory ditandai jujur saat berjalan dalam mode demonstrasi.',
+    'Bagaimana cara membedakan data langsung dan data simulasi?',
+    'Ruang Data Publik Langsung hanya menampilkan catatan yang benar-benar tersimpan dan lolos moderasi. Angka contoh pada beranda ini dan modul AI demonstrasi selalu diberi label Data Simulasi.',
   ],
 ]
 
@@ -119,7 +92,7 @@ export default function Landing() {
         Cara kerja
       </a>
       <Link to="/terhubung/transparansi">Transparansi</Link>
-      <Link to="/terhubung/dashboard">Command Center</Link>
+      <Link to="/terhubung/dashboard">Dashboard</Link>
     </>
   )
 
@@ -159,14 +132,12 @@ export default function Landing() {
       </header>
 
       <main id="hero">
-        {/* DRAMATIC OBSIDIAN ARCHITECTURAL HERO */}
+        {/* CALM BRAND-NAVY ARCHITECTURAL HERO */}
         <section className="hero-v3">
-          <div className="hero-v3-mesh" aria-hidden="true" />
           <div className="l-wrap hero-v3-grid">
             <div className="hero-v3-copy">
               <div className="hero-v3-pill">
-                <Radio size={13} />
-                <span>CIVIC INTELLIGENCE PLATFORM · INDONESIA</span>
+                <span>CIVIC INTELLIGENCE · RUANG PARTISIPASI PUBLIK</span>
               </div>
               <h1>
                 Suara warga,
@@ -174,14 +145,14 @@ export default function Landing() {
                 terpetakan dalam <span>satu lensa.</span>
               </h1>
               <p>
-                Dari suara masyarakat menjadi informasi, bukti, dan perbaikan layanan publik. Telusuri peta aspirasi 3D,
-                jejaring topik semantik, hingga progres tindak lanjut secara transparan.
+                Dari suara masyarakat menjadi informasi, bukti, dan perbaikan layanan publik. Telusuri peta persebaran
+                aspirasi 3D, analisis kebutuhan wilayah, dan linimasa tindak lanjut secara terbuka.
               </p>
 
               <div className="hero-v3-actions">
                 <Button asChild className="hero-cta-primary">
                   <Link to="/terhubung/baru">
-                    <SquarePen size={17} /> Sampaikan aspirasi
+                    <SquarePen size={16} /> Sampaikan aspirasi
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="hero-cta-secondary">
@@ -213,74 +184,72 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* FLOATING TELEMETRY RIBBON */}
-        <section className="telemetry-band">
-          <div className="l-wrap telemetry-grid">
-            {[
-              {
-                label: 'Aspirasi publik',
-                sub: 'Terverifikasi moderasi',
-                n: data.length,
-                accent: '#2563EB',
-                icon: MessagesSquare,
-                path: '/terhubung/publik',
-              },
-              {
-                label: 'Wilayah terpantau',
-                sub: 'Node spasial aktif',
-                n: new Set(data.map((a) => a.region)).size,
-                accent: '#0284C7',
-                icon: MapPin,
-                path: '/terhubung/kebutuhan',
-              },
-              {
-                label: 'Program simulasi',
-                sub: 'Target & realisasi terukur',
-                n: programs.length,
-                accent: '#059669',
-                icon: Landmark,
-                path: '/terhubung/program',
-              },
-              {
-                label: 'Contoh pemeriksaan',
-                sub: 'Verifikasi klaim & sumber',
-                n: factCases.length,
-                accent: '#4F46E5',
-                icon: FileCheck2,
-                path: '/terhubung/factcheck',
-              },
-            ].map((s) => (
-              <Link to={s.path} key={s.label} className="telemetry-card">
-                <div className="telemetry-card-top">
-                  <span className="telemetry-icon" style={{ color: s.accent, background: `${s.accent}15` }}>
-                    <s.icon size={20} />
-                  </span>
-                  <ArrowUpRight size={16} className="telemetry-arrow" />
-                </div>
-                <strong>{s.n.toLocaleString('id-ID')}</strong>
-                <div className="telemetry-label">
-                  <b>{s.label}</b>
-                  <small>{s.sub}</small>
-                </div>
-              </Link>
-            ))}
+        {/* HONEST SOURCED METRIC STRIP (EXPLICITLY LABELED PREVIEW SIMULATION) */}
+        <section className="telemetry-band" aria-label="Ringkasan koleksi contoh simulasi">
+          <div className="l-wrap">
+            <div className="telemetry-surface">
+              <div className="telemetry-source-bar">
+                <span>
+                  <strong>Koleksi Simulasi Preview</strong> — angka di bawah berasal dari dataset contoh lokal. Data
+                  publik langsung tersedia di Dashboard.
+                </span>
+                <Link className="text-link" to="/terhubung/dashboard">
+                  Lihat data langsung <ArrowUpRight size={14} />
+                </Link>
+              </div>
+              <div className="telemetry-strip-grid">
+                {[
+                  {
+                    label: 'Contoh aspirasi publik',
+                    sub: 'Dataset simulasi moderasi',
+                    n: data.length,
+                    path: '/aspirasi',
+                  },
+                  {
+                    label: 'Wilayah contoh',
+                    sub: 'Titik kota pada atlas simulasi',
+                    n: new Set(data.map((a) => a.region)).size,
+                    path: '/kebutuhan',
+                  },
+                  {
+                    label: 'Program simulasi',
+                    sub: 'Target & realisasi terukur',
+                    n: programs.length,
+                    path: '/program',
+                  },
+                  {
+                    label: 'Contoh FactCheck',
+                    sub: 'Verifikasi klaim & kutipan sumber',
+                    n: factCases.length,
+                    path: '/factcheck',
+                  },
+                ].map((s) => (
+                  <Link to={s.path} key={s.label} className="telemetry-cell">
+                    <strong>{s.n.toLocaleString('id-ID')}</strong>
+                    <b>{s.label}</b>
+                    <small>{s.sub}</small>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* BENTO INTELLIGENCE HUB (#jelajahi) */}
+        {/* INTERACTIVE DATA EXPLORATION PULSE (#jelajahi) */}
         <section className="l-wrap bento-section" id="jelajahi">
           <div className="bento-head">
             <div>
               <div className="eyebrow">
-                <span className="dash" /> PANTAUAN PUBLIK LANGSUNG
+                <span className="dash" /> CONTOH DATA PUBLIK (SIMULASI)
               </div>
               <h2>Denyut aspirasi masyarakat</h2>
               <p className="muted">
-                Saring kategori di bawah ini untuk melihat sampel aspirasi warga dan proporsi kebutuhan teratas.
+                Saring kategori untuk meninjau contoh laporan warga dan peringkat kebutuhan teratas pada dataset
+                simulasi.
               </p>
             </div>
             <Link className="btn primary" to="/terhubung/dashboard">
-              Buka Command Center <ArrowUpRight size={16} />
+              Buka Dashboard Langsung <ArrowUpRight size={15} />
             </Link>
           </div>
 
@@ -299,7 +268,6 @@ export default function Landing() {
                 className={'bento-cat-pill ' + (activeCat === c.name ? 'active' : '')}
                 onClick={() => setActiveCat(activeCat === c.name ? '' : c.name)}
               >
-                <i style={{ background: getCategoryColor(c.name) }} />
                 {c.name}
                 <span>{c.value}</span>
               </button>
@@ -310,60 +278,46 @@ export default function Landing() {
             <article className="bento-card bento-feed">
               <div className="bento-card-head">
                 <div>
-                  <span className="bento-kicker">
-                    <MessagesSquare size={15} /> ALIRAN ASPIRASI TERBARU
-                  </span>
+                  <span className="bento-kicker">ALIRAN ASPIRASI CONTOH</span>
                   <h3>Suara warga yang lolos peninjauan</h3>
                 </div>
-                <span className="bento-badge">Data simulasi</span>
+                <span className="tag">Data simulasi</span>
               </div>
               <div className="bento-feed-list">
-                {feedRows.map((a) => {
-                  const color = getCategoryColor(a.category)
-                  return (
-                    <Link
-                      key={a.id}
-                      className="bento-feed-item"
-                      to={'/aspirasi?id=' + a.id}
-                      style={{ borderLeftColor: color }}
-                    >
-                      <div className="bento-feed-top">
-                        <span className="bento-feed-cat" style={{ color }}>
-                          <i style={{ background: color }} /> {a.category}
-                        </span>
-                        <span className="bento-feed-status">{a.status}</span>
-                      </div>
-                      <strong>{a.title}</strong>
-                      <p>{a.body}</p>
-                      <div className="bento-feed-foot">
-                        <span>
-                          <MapPin size={12} /> {a.region}
-                        </span>
-                        <span>{formatDate(a.date)}</span>
-                        <span className="bento-feed-go">
-                          Detail <ArrowUpRight size={13} />
-                        </span>
-                      </div>
-                    </Link>
-                  )
-                })}
+                {feedRows.map((a) => (
+                  <Link key={a.id} className="bento-feed-item" to={'/aspirasi?id=' + a.id}>
+                    <div className="bento-feed-top">
+                      <span className="bento-feed-cat">{a.category}</span>
+                      <StatusBadge value={a.status} />
+                    </div>
+                    <strong>{a.title}</strong>
+                    <p>{a.body}</p>
+                    <div className="bento-feed-foot">
+                      <span>
+                        <MapPin size={12} aria-hidden="true" /> {a.region}
+                      </span>
+                      <span>{formatDate(a.date)}</span>
+                      <span className="bento-feed-go">
+                        Detail <ArrowUpRight size={13} />
+                      </span>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </article>
 
             <div className="bento-side">
+              {/* Single-hue ONS/GOV.UK Style Horizontal Ranking */}
               <article className="bento-card">
                 <div className="bento-card-head">
                   <div>
-                    <span className="bento-kicker">
-                      <ChartNoAxesColumnIncreasing size={15} /> DISTRIBUSI KEBUTUHAN
-                    </span>
-                    <h3>Kebutuhan teratas</h3>
+                    <span className="bento-kicker">PERINGKAT KEBUTUHAN · SIMULASI</span>
+                    <h3>Kategori terbanyak dilaporkan</h3>
                   </div>
                 </div>
                 <div className="bento-rank-list">
                   {rank.slice(0, 5).map((c) => {
                     const pct = Math.round((c.value / Math.max(1, data.length)) * 100)
-                    const color = getCategoryColor(c.name)
                     return (
                       <Link
                         className="bento-rank-row"
@@ -371,9 +325,7 @@ export default function Landing() {
                         to={'/aspirasi?kategori=' + encodeURIComponent(c.name)}
                       >
                         <div className="bento-rank-label">
-                          <span>
-                            <i style={{ background: color }} /> {c.name}
-                          </span>
+                          <span>{c.name}</span>
                           <strong>
                             {c.value} <small>({pct}%)</small>
                           </strong>
@@ -382,7 +334,7 @@ export default function Landing() {
                           <span
                             style={{
                               width: `${Math.max(8, (c.value / (rank[0]?.value || 1)) * 100)}%`,
-                              background: color,
+                              background: PRIMARY_DATA_COLOR,
                             }}
                           />
                         </div>
@@ -390,35 +342,39 @@ export default function Landing() {
                     )
                   })}
                 </div>
+                <p className="muted" style={{ fontSize: 12 }}>
+                  Sumber: Koleksi simulasi lokal (n = {data.length} aspirasi).
+                </p>
                 <Link className="text-link bento-more" to="/terhubung/kebutuhan">
-                  Buka Semantic Topic Network & Peta <ArrowRight size={15} />
+                  Buka Analisis Kebutuhan & Jejaring Topik <ArrowRight size={15} />
                 </Link>
               </article>
 
-              <article className="bento-obsidian">
-                <div className="bento-obsidian-kicker">
-                  <Sparkles size={14} /> TATA KELOLA & AKUNTABILITAS
+              {/* Calm Light Governance Card (Zero Dark Obsidian Box, Zero Technical Jargon) */}
+              <article className="bento-governance-calm">
+                <div className="bento-kicker">
+                  <ShieldCheck size={14} aria-hidden="true" /> TATA KELOLA & AKUNTABILITAS
                 </div>
-                <h3>Independen, Teraudit, & Tanpa Sensor Politik</h3>
-                <p>
-                  Setiap publikasi melewati pemeriksaan privasi dan pencatatan alasan keputusan agar kritik warga tetap
-                  aman dan dapat ditelusuri.
+                <h3>Independen, teraudit, dan bebas sensor politik</h3>
+                <p className="muted">
+                  Setiap publikasi melalui pemeriksaan privasi data pribadi serta pencatatan alasan keputusan agar
+                  kritik warga tetap terlindungi dan dapat ditelusuri publik.
                 </p>
-                <div className="bento-obsidian-stats">
+                <div className="bento-gov-stats">
                   <div>
                     <strong>{Math.round((resolvedCount / Math.max(1, data.length)) * 100)}%</strong>
                     <span>Tuntas di sampel</span>
                   </div>
                   <div>
-                    <strong>RLS</strong>
-                    <span>Proteksi peran server</span>
+                    <strong>5 Tahap</strong>
+                    <span>Alur layanan terbuka</span>
                   </div>
                   <div>
                     <strong>100%</strong>
                     <span>Jejak linimasa</span>
                   </div>
                 </div>
-                <Link className="bento-obsidian-link" to="/terhubung/transparansi">
+                <Link className="text-link" to="/terhubung/transparansi">
                   Pelajari metodologi & privasi <ArrowUpRight size={15} />
                 </Link>
               </article>
@@ -426,138 +382,81 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* 4-PILLAR INTERACTIVE ARCHITECTURE SHOWCASE */}
+        {/* CALM EDITORIAL 3-PILLAR NARRATIVE (#cara-kerja) */}
         <section className="pillars-v3" id="cara-kerja">
           <div className="l-wrap">
             <div className="bento-head">
               <div>
                 <div className="eyebrow">
-                  <span className="dash" /> ARSITEKTUR PLATFORM
+                  <span className="dash" /> CARA KERJA PLATFORM
                 </div>
-                <h2>Dari aspirasi menuju bukti dan tindak lanjut</h2>
+                <h2>Dari suara warga menuju bukti dan tindak lanjut</h2>
               </div>
             </div>
 
-            <div className="pillars-v3-grid">
-              {pillars.map((p) => (
-                <Link key={p.en} to={p.path} className="pillar-card-v3">
-                  <div className="pillar-card-top">
-                    <span className="pillar-icon-v3">
-                      <p.icon size={20} />
-                    </span>
+            <div className="editorial-pillars-grid">
+              {editorialPillars.map((p) => (
+                <article key={p.step} className="editorial-pillar-item">
+                  <div className="editorial-pillar-top">
                     <span className="pillar-step">{p.step}</span>
+                    <small className="pillar-en">{p.kicker}</small>
                   </div>
-
-                  {/* Bespoke Mini Visual Preview per Feature */}
-                  <div className="pillar-preview" aria-hidden="true">
-                    {p.visual === 'stepper' && (
-                      <div className="mini-stepper">
-                        <span className="done" />
-                        <i />
-                        <span className="done" />
-                        <i />
-                        <span className="active" />
-                        <i />
-                        <span />
-                      </div>
-                    )}
-                    {p.visual === 'bars' && (
-                      <div className="mini-bars">
-                        <span style={{ height: '42%', background: '#60A5FA' }} />
-                        <span style={{ height: '78%', background: '#2563EB' }} />
-                        <span style={{ height: '94%', background: '#38BDF8' }} />
-                        <span style={{ height: '60%', background: '#4F46E5' }} />
-                        <span style={{ height: '35%', background: '#059669' }} />
-                      </div>
-                    )}
-                    {p.visual === 'verdict' && (
-                      <div className="mini-verdict">
-                        <CheckCircle2 size={15} />
-                        <span>Didukung 2 Sumber</span>
-                      </div>
-                    )}
-                    {p.visual === 'progress' && (
-                      <div className="mini-prog">
-                        <div>
-                          <span>8 / 12 ruas</span>
-                          <b>67%</b>
-                        </div>
-                        <i>
-                          <b style={{ width: '67%' }} />
-                        </i>
-                      </div>
-                    )}
-                  </div>
-
-                  <small className="pillar-en">{p.en}</small>
                   <h3>{p.title}</h3>
                   <p>{p.text}</p>
-                  <div className="pillar-foot">
-                    <span>{p.metric}</span>
-                    <ArrowRight size={16} />
-                  </div>
-                </Link>
+                  <Link to={p.path} className="text-link">
+                    {p.cta} <ArrowRight size={15} />
+                  </Link>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* EDITORIAL & EVIDENCE SPOTLIGHT */}
+        {/* CALM EDITORIAL & EVIDENCE SPOTLIGHT */}
         <section className="l-wrap bento-section">
           <div className="bento-head">
             <div>
               <div className="eyebrow">
                 <span className="dash" /> MEJA REDAKSI & BUKTI
               </div>
-              <h2>Informasi publik dan pemeriksaan klaim</h2>
+              <h2>Informasi publik, pemeriksaan klaim, dan program</h2>
             </div>
           </div>
 
           <div className="spotlight-grid">
             {[
               {
-                icon: BookOpen,
-                k: 'INFORMASI PUBLIK · JURNAL',
+                k: 'INFORMASI PUBLIK · SIMULASI',
                 t: articles[0].title,
                 summary: articles[0].summary,
-                to: '/terhubung/artikel',
-                accent: '#2563EB',
+                to: '/informasi',
                 meta: `${articles[0].minutes} menit baca`,
               },
               {
-                icon: ShieldCheck,
-                k: 'AI FACTCHECK · VERIFIKASI',
+                k: 'AI FACTCHECK · MODE DEMO',
                 t: factCases[0].title,
                 summary: factCases[0].claim,
-                to: '/terhubung/factcheck',
-                accent: '#4F46E5',
+                to: '/factcheck',
                 meta: factCases[0].verdict,
               },
               {
-                icon: Compass,
-                k: 'PROGRAM PEMERINTAH · INDIKATOR',
+                k: 'PROGRAM PEMERINTAH · SIMULASI',
                 t: programs[0].title,
                 summary: programs[0].description,
-                to: '/terhubung/program',
-                accent: '#059669',
+                to: '/program',
                 meta: `${programs[0].realized}/${programs[0].target} ${programs[0].unit}`,
               },
             ].map((e) => (
-              <Link key={e.to} to={e.to} className="spotlight-card">
-                <div className="spotlight-banner" style={{ '--spot-accent': e.accent } as React.CSSProperties}>
-                  <span className="spotlight-icon">
-                    <e.icon size={20} />
-                  </span>
-                  <span className="spotlight-pill">{e.meta}</span>
-                </div>
-                <div className="spotlight-body">
+              <Link key={e.to} to={e.to} className="editorial-desk-card">
+                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
                   <small>{e.k}</small>
-                  <strong>{e.t}</strong>
-                  <p>{e.summary}</p>
-                  <span className="spotlight-cta">
-                    Buka selengkapnya <ArrowUpRight size={15} />
-                  </span>
+                  <span className="tag">{e.meta}</span>
                 </div>
+                <strong>{e.t}</strong>
+                <p>{e.summary}</p>
+                <span className="spotlight-cta">
+                  Buka selengkapnya <ArrowUpRight size={15} />
+                </span>
               </Link>
             ))}
           </div>
@@ -571,7 +470,7 @@ export default function Landing() {
             </div>
             <h2>Pertanyaan umum</h2>
             <p className="muted">
-              Pelajari independensi platform, alur perlindungan privasi warga, dan transparansi data kami.
+              Pelajari independensi platform, perlindungan identitas warga, dan batas penafsiran data publik kami.
             </p>
             <Link className="btn" to="/terhubung/transparansi">
               <Layers3 size={16} /> Baca metodologi lengkap
@@ -601,7 +500,7 @@ export default function Landing() {
             </p>
           </div>
           <div className="pub-footer-links">
-            <Link to="/terhubung/dashboard">Command Center</Link>
+            <Link to="/terhubung/dashboard">Dashboard Publik</Link>
             <Link to="/terhubung/transparansi">Metodologi & Privasi</Link>
             <Link to="/preview-guide">Panduan Preview</Link>
             <small>

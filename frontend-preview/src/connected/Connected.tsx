@@ -24,6 +24,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { Brand, Overlay } from '../components/shared'
+import { DataModePill } from '../components/DataPrimitives'
 import { database, type Account } from './api'
 import { PublicSearch } from './publicSearch'
 import { LiveData, useRead } from './LiveData'
@@ -282,7 +283,7 @@ function Workspace({
               <span>Cari halaman dan data…</span>
               <kbd>Ctrl K</kbd>
             </button>
-            <span className="live-pill">Data Terhubung · Supabase</span>
+            <DataModePill mode="live" />
             {account?.role === 'Masyarakat' && (
               <Link className="icon-btn" to="/terhubung/notifikasi" aria-label="Notifikasi">
                 <Bell size={18} />
@@ -339,14 +340,54 @@ function Workspace({
           ) : !account ? (
             !readError && <p role="status">Memeriksa akses…</p>
           ) : !active || (active.roles && !active.roles.includes(account.role)) ? (
-            <div className="notice stack">
-              <p>Halaman ini tidak tersedia untuk peran {account.role}.</p>
-              {!uid && (
-                <Link className="btn primary" to="/terhubung/akun">
-                  Masuk atau daftar
-                </Link>
+            <section className="panel access-gate-card">
+              <div className="access-gate-main">
+                <span className="eyebrow-tag">
+                  {scope === 'baru' ? 'PARTISIPASI WARGA' : 'AKSES PERAN TERBATAS'}
+                </span>
+                <h2>
+                  {scope === 'baru'
+                    ? 'Masuk untuk menyampaikan aspirasi'
+                    : 'Akses halaman ini memerlukan peran khusus'}
+                </h2>
+                <p className="muted">Halaman ini tidak tersedia untuk peran {account.role}.</p>
+                {scope === 'baru' && (
+                  <p className="muted">
+                    Akun warga diperlukan agar setiap kiriman mendapat nomor pelacakan unik, terhubung ke riwayat
+                    notifikasi Anda, serta terlindungi selama proses pemeriksaan privasi moderator.
+                  </p>
+                )}
+                <div className="row" style={{ marginTop: 8 }}>
+                  {!uid && (
+                    <Link className="btn primary" to="/terhubung/akun">
+                      <LogIn size={15} /> Masuk atau daftar
+                    </Link>
+                  )}
+                  <Link className="btn" to="/terhubung/publik">
+                    Jelajahi aspirasi publik
+                  </Link>
+                </div>
+              </div>
+              {scope === 'baru' && (
+                <aside className="access-gate-preview" aria-label="Gambaran alur pengiriman">
+                  <small>YANG AKAN ANDA ISI SETELAH MASUK</small>
+                  <ol className="access-gate-steps">
+                    <li>
+                      <strong>Judul & wilayah layanan</strong>
+                      <span>Cantumkan lokasi umum tanpa alamat rumah pribadi.</span>
+                    </li>
+                    <li>
+                      <strong>Kategori & uraian kondisi</strong>
+                      <span>Jelaskan fakta lapangan dan kebutuhan perbaikan secara ringkas.</span>
+                    </li>
+                    <li>
+                      <strong>Pemeriksaan privasi & pelacakan</strong>
+                      <span>Moderator meninjau privasi sebelum dipublikasikan ke ruang publik.</span>
+                    </li>
+                  </ol>
+                </aside>
               )}
-            </div>
+            </section>
           ) : scope === 'akun' ? (
             <Profile account={account} refresh={() => setVersion((v) => v + 1)} />
           ) : scope === 'baru' ? (
@@ -358,7 +399,7 @@ function Workspace({
           ) : scope === 'transparansi' || scope === 'factcheck' || scope === 'assistant' || scope === 'laboratorium' ? (
             <Suspense fallback={<p role="status">Memuat modul…</p>}>
               {scope === 'transparansi' ? (
-                <Transparency />
+                <Transparency mode="live" />
               ) : scope === 'factcheck' ? (
                 <Factcheck />
               ) : scope === 'assistant' ? (

@@ -11,9 +11,10 @@
 
 | Nama Class / Modul | Lokasi File (`Path`) | Signature Utama (`Method / Getter -> Return`) | Kegunaan Singkat (1 Kalimat) |
 | :--- | :--- | :--- | :--- |
-| `V3 Base Tokens` | `frontend-preview/src/styles/base.css` | CSS vars `--deep-navy`, `--action`, `--mint`, `--canvas`, `--surface`, `--shadow-*` | Sumber kebenaran warna V3.0 (Obsidian Slate + Electric Cobalt + Signal Cyan) dan tipografi global. |
-| `Semantic Tokens` | `frontend-preview/src/styles/tokens.ts` | `CATEGORY_COLORS`, `STAGE_COLORS`, `STAGE_ORDER`, `getCategoryColor(cat) -> string` | Pemetaan warna semantik kategori aspirasi dan urutan tahap layanan untuk grafik & peta 3D. |
-| `V3 Theme Layer` | `frontend-preview/src/styles/theme-v3.css` | Global theme overrides untuk `.cmd-deck`, `.research`, `.op-workspace`, `.cm` | Penyelaras visual V3.0 lintas modul agar konsisten antara mode terhubung dan demo. |
+| `V3 Base Tokens` | `frontend-preview/src/styles/base.css` | CSS vars `--brand-navy`, `--action`, `--data-blue`, `--deep-navy`, `--mint`, `--canvas`, `--st-*` | Sumber kebenaran palet V3 Civic Intelligence (Calm Editorial Light + `#0B1521` map/graph canvas) dan tipografi global. |
+| `Semantic Tokens` | `frontend-preview/src/styles/tokens.ts` | `PRIMARY_DATA_COLOR`, `CATEGORY_COLORS`, `STAGE_COLORS`, `STAGE_ORDER`, `getStageVisual(s)`, `getCategoryColor(c)` | Pemetaan warna semantik status V3, warna data satu hue, dan urutan tahap layanan. |
+| `V3 Theme Layer` | `frontend-preview/src/styles/theme-v3.css` | Harmonisasi `.cmd-deck`, `.research`, `.op-workspace`, `.cm` | Menyelaraskan seluruh modul preview dan terhubung ke permukaan tenang terang V3 (gelap khusus peta & graph). |
+| `Light App Shell` | `frontend-preview/src/styles/shell.css`, `responsive.css` | `.shell`, `.sidebar`, `.topbar`, `.workspace` | Shell navigasi terang bergaya Linear (`236px`) responsif tanpa overflow pada 320px–1920px. |
 | `Supabase API Client` | `frontend-preview/src/connected/api.ts` | `database() -> SupabaseClient`, `rpc<T>(name, args) -> Promise<T>`, `message(err) -> string` | Klien tunggal Supabase Auth + pemanggil fungsi RPC `al_*` dengan sanitasi error. |
 | `Preview State` | `frontend-preview/src/state.tsx` | `PreviewProvider`, `usePreview()`, `useMemory<T>(key, init)` | State sesi in-memory untuk mode preview simulasi, role switcher, toast, dan reset. |
 | `App Navigation` | `frontend-preview/src/navigation.ts` | `nav`, `authRoutes`, `allowed(entry, role) -> boolean` | Daftar rute, ikon, deskripsi, dan hak akses menu mode preview. |
@@ -24,12 +25,13 @@
 
 | Nama Komponen / Widget | Lokasi File (`Path`) | Parameter Utama (`Props / Args`) | Kegunaan Singkat (1 Kalimat) |
 | :--- | :--- | :--- | :--- |
+| `DataPrimitives` | `frontend-preview/src/components/DataPrimitives.tsx` | `StatusBadge({ value })`, `ChartFrame({ title, source, tableRows, ... })`, `CalmEmptyState`, `DataModePill` | Primitif V3 pakai ulang: lencana status berikon, bingkai grafik OWID/ONS dengan tabel aksesibel, dan empty state tenang. |
 | `Brand`, `PreviewNotice`, `Overlay` | `frontend-preview/src/components/shared.tsx` | `Overlay({ title, open, onClose, drawer?, children })` | Logo merek, lencana simulasi, dan modal/drawer aksesibel berbasis Radix Dialog. |
 | `Button` | `frontend-preview/src/components/ui/button.tsx` | `Button({ asChild?, variant?, size?, ...props })` | Tombol shadcn/ui berbasis CVA + Radix Slot dengan varian primary/outline/ghost. |
-| `Atlas` | `frontend-preview/src/landing/Atlas.tsx` | `Atlas()` | Hero Atlas 3D WebGL MapLibre Nusantara interaktif dengan fallback SVG & tab Alur NLP. |
+| `Atlas` | `frontend-preview/src/landing/Atlas.tsx` | `Atlas()` | Hero Atlas 3D WebGL MapLibre Nusantara (`#0B1521` + `#38B9C5`) dengan fallback SVG & tab Alur NLP. |
 | `GeoIntelligenceMap` | `frontend-preview/src/connected/GeoIntelligenceMap.tsx` | `GeoIntelligenceMap({ items, selectedRegion, onSelectRegion, ... })` | Command Deck peta 3D ekstrusi WebGL Indonesia lengkap dengan kontrol layer & time machine. |
-| `TopicNetwork` | `frontend-preview/src/connected/TopicNetwork.tsx` | `TopicNetwork({ items, selectedCategory, onSelectCategory, onSelectRegion, ... })` | Obsidian Knowledge Graph Studio dengan 3 mode layout (Radial, Alur, Relasi) & panel inspektor. |
-| `DatedTrend` | `frontend-preview/src/connected/DatedTrend.tsx` | `DatedTrend({ rows })` | Panel riwayat publik temporal dengan 4 KPI, AreaChart multi-hari, atau rincian aktivitas 1-hari. |
+| `TopicNetwork` | `frontend-preview/src/connected/TopicNetwork.tsx` | `TopicNetwork({ items, selectedCategory, onSelectCategory, onSelectRegion, ... })` | Jejaring topik semantik (`#0B1521`) 3 mode layout, filter stopword ID diperluas, inspektor, & tabel aksesibilitas. |
+| `DatedTrend` | `frontend-preview/src/connected/DatedTrend.tsx` | `DatedTrend({ rows, sourceLabel? })` | Tren harian adaptif: AreaChart satu hue bila >= 2 tanggal, atau strip ringkas 1 baris bila <= 1 tanggal. |
 
 ---
 

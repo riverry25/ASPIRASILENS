@@ -129,7 +129,7 @@ export default function Account({ settings }: { settings: boolean }) {
                 />
                 <dl className="op-definition">
                   <dt>Tema</dt>
-                  <dd>Ruang kerja terang · navigasi navy</dd>
+                  <dd>Ruang kerja terang · navigasi tenang</dd>
                   <dt>Bahasa</dt>
                   <dd>Bahasa Indonesia</dd>
                 </dl>

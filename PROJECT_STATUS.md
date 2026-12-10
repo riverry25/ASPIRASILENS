@@ -1,5 +1,7 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+10 Desember 2026 · **Redesign UI/UX V3 (Calm Editorial Civic Intelligence) selesai diimplementasikan dan terverifikasi pada `frontend-preview/`.** Palet V3 (`#142B3B`, `#087F8C`, `#3868C9`, `#F5F7F9`, kanvas gelap `#0B1521` khusus Peta 3D & Semantic Topic Network), sidebar terang Linear-style, grafik adaptif `ChartFrame` (OWID/ONS), stepper riwayat jujur, penghapusan jargon teknis publik, dan responsivitas 7 viewport (0 overflow) telah diuji. `typecheck`, `lint`, `build`, `test:database`, dan **43/43 tes Playwright** lulus (exit 0). [Design System V3](docs/UI_DESIGN_SYSTEM_V3.md) · [Laporan Redesign V3](docs/UI_REDESIGN_V3_REPORT.md).
+
 10 Desember 2026 · **Frontend V2 masuk review desain pemilik.** Pekerjaan ini melanjutkan frontend React pada baseline Gemini. Ruang lingkupnya mencakup visualisasi wilayah dan waktu, penelusuran bukti, alur operasional simulasi, dan navigasi menuju data publik. TypeScript, ESLint, build, tes database lokal dan 43 tes Playwright lulus. [Laporan review V2](frontend-preview/review/redesign/REVIEW.md) · [Usulan desain](docs/design/DESIGN_V2_PROPOSAL.md).
 
 10 Desember 2026 · Paket integrasi lokal Supabase untuk F-01/02/03/07/11/12/13/17 tersedia di `/terhubung/dashboard`. Migrasi PostgreSQL dan penugasan petugas di proyek tujuan menunggu pemilik. Pengujian kontrak database memakai PGlite, Auth dan Data API pada tes browser menggunakan respons sintetis. [Keputusan dan lingkup](docs/decisions/ADR-001-mode-supabase.md).

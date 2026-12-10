@@ -1,19 +1,20 @@
-/* AspirasiLens V3.0 Cross-Module Modernization Layer
-   Elevates Research (FactCheck, Assistant, Programs, News, Transparency),
-   Operations (Lab, Listening, Admin, Account, Auth), Community, and Geo Command Deck
-   into one unified Obsidian + Electric Cobalt + Signal Cyan aesthetic. */
+/* AspirasiLens V3 Cross-Module Calm Editorial Harmonization
+   Strict Rule: Dark canvas (#0B1521) is reserved EXCLUSIVELY for 3D Map & Semantic Network.
+   All other workspaces (Research, Operations, Community, Account) use calm light editorial surfaces. */
 
-/* === 1. GEO COMMAND DECK COLOR HARMONY (Obsidian + Signal Cyan) === */
+/* === 1. GEO COMMAND DECK (#0B1521 dark map canvas + #38B9C5 highlight + #087F8C controls) === */
 .cmd-deck {
   background: var(--deep-navy) !important;
-  border-color: rgba(96, 165, 250, 0.25) !important;
-  box-shadow: 0 22px 54px -26px rgba(9, 13, 22, 0.65);
+  border: 1px solid rgba(56, 185, 197, 0.22) !important;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
 }
 .cmd-deck-bar,
 .cmd-left-rail,
 .cmd-right-panel,
 .cmd-time-strip {
-  background: #0d1424 !important;
+  background: #0e1a28 !important;
 }
 .cmd-map-center,
 .cmd-mode-pills,
@@ -25,17 +26,20 @@
 .cmd-time-card,
 .cmd-dark-card,
 .cmd-reset-pill {
-  background: #141e33 !important;
-  border-color: rgba(148, 163, 184, 0.16) !important;
+  background: #142436 !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
 }
 .cmd-source-tag,
 .cmd-badge {
-  background: rgba(37, 99, 235, 0.24) !important;
-  color: var(--mint) !important;
+  background: rgba(8, 127, 140, 0.24) !important;
+  color: #7ee2eb !important;
+}
+.cmd-live-dot {
+  background: var(--mint) !important;
 }
 .cmd-region-chips button.active,
 .cmd-time-card.active {
-  background: rgba(37, 99, 235, 0.3) !important;
+  background: rgba(8, 127, 140, 0.34) !important;
   border-color: var(--mint) !important;
   color: #ffffff !important;
 }
@@ -45,192 +49,286 @@
   color: #ffffff !important;
 }
 .cmd-play-btn {
-  background: rgba(37, 99, 235, 0.24) !important;
-  border-color: var(--action) !important;
-  color: var(--mint) !important;
+  background: rgba(8, 127, 140, 0.25) !important;
+  border-color: var(--mint) !important;
+  color: #7ee2eb !important;
+}
+.cmd-cta-btn {
+  background: var(--action) !important;
+  color: #ffffff !important;
+}
+.cmd-cta-btn:hover {
+  background: var(--hover) !important;
 }
 .geo-range input,
 .geo-play-row input {
   accent-color: var(--mint) !important;
 }
 .geo-city-tag {
-  background: rgba(9, 13, 22, 0.92) !important;
-  border-color: rgba(56, 189, 248, 0.48) !important;
+  background: rgba(11, 21, 33, 0.92) !important;
+  border-color: rgba(56, 185, 197, 0.5) !important;
+  color: #f1f5f9 !important;
+}
+.geo-city-tag.selected {
+  background: var(--mint) !important;
+  color: #0b1521 !important;
+  border-color: #ffffff !important;
 }
 
-/* === 2. RESEARCH PAGES (FactCheck, Assistant, Programs, News, Transparency) === */
+/* === 2. RESEARCH PAGES (FactCheck, Assistant, Programs, News, Transparency) — CALM LIGHT === */
 .research {
   --r-paper: var(--surface);
   --r-ink: var(--ink);
   --r-muted: var(--muted);
-  --r-rule: var(--line);
+  --r-rule: var(--border);
   --r-teal: var(--action);
-  --r-wash: var(--pale);
-  --r-light: #dbeafe;
+  --r-wash: var(--surface-tint);
+  --r-light: var(--pale);
 }
 .research .r-ledger,
 .research .r-feature {
-  background:
-    radial-gradient(420px 200px at 92% 10%, rgba(56, 189, 248, 0.2), transparent 72%),
-    var(--deep-navy) !important;
-  border-color: rgba(96, 165, 250, 0.24) !important;
-  color: #f8fafc !important;
-  border-radius: 18px;
-  box-shadow: var(--shadow-md);
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-left: 4px solid var(--action) !important;
+  color: var(--ink) !important;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
 }
 .research .r-ledger h2,
 .research .r-feature h2 {
-  color: #ffffff;
+  color: var(--brand-navy);
 }
 .research .r-ledger p,
 .research .r-feature p,
 .research .r-feature .r-legend {
-  color: #cbd5e1;
+  color: var(--muted);
 }
 .research .r-ledger .r-kicker,
 .research .r-feature .r-kicker,
 .research .r-ledger .r-textlink {
-  color: var(--mint) !important;
+  color: var(--action) !important;
 }
 .research .r-ledger .r-emblem {
-  background: rgba(37, 99, 235, 0.22);
-  border-color: rgba(56, 189, 248, 0.36);
-  color: var(--mint);
+  background: var(--pale);
+  border-color: var(--pale-border);
+  color: var(--action);
 }
 .research .r-tinted {
-  background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%) !important;
-  border-color: var(--pale-border) !important;
+  background: var(--surface-tint) !important;
+  border-color: var(--border) !important;
 }
 .research.r-chat {
-  border-radius: 18px;
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--border);
 }
 .research .r-chat-aside {
-  background: var(--deep-navy) !important;
-  color: #e2e8f0;
-  border-right-color: rgba(148, 163, 184, 0.16) !important;
+  background: var(--surface-tint) !important;
+  color: var(--ink);
+  border-right-color: var(--border) !important;
 }
 .research .r-chat-aside .r-kicker {
-  color: var(--mint);
+  color: var(--action);
 }
 .research .r-chat-aside .btn {
-  background: rgba(37, 99, 235, 0.24);
-  border-color: rgba(96, 165, 250, 0.38);
-  color: #ffffff;
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--brand-navy);
 }
 .research .r-chat-aside .btn:hover {
-  background: var(--action);
+  background: var(--pale);
+  border-color: var(--action);
 }
 .research .r-chat-aside nav button {
-  color: #cbd5e1;
+  color: var(--muted);
 }
 .research .r-chat-aside nav button[aria-current='page'] {
-  background: rgba(37, 99, 235, 0.32);
-  color: #ffffff;
+  background: var(--pale);
+  color: var(--brand-navy);
+  font-weight: 620;
 }
 .research .r-balloon.is-user {
-  background: var(--action);
-  border-color: var(--action);
+  background: var(--brand-navy);
+  border-color: var(--brand-navy);
   color: #ffffff;
 }
 .research .r-balloon.is-user small {
-  color: #dbeafe;
+  color: #cbd5e1;
 }
 .research .r-pipeline button {
-  border-radius: 12px;
-  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+  border-radius: 10px;
+  transition: border-color 140ms ease, background 140ms ease;
 }
 .research .r-pipeline button:hover {
-  transform: translateY(-2px);
   border-color: var(--action);
+  background: var(--surface-tint);
 }
 .research .r-pipeline button[aria-pressed='true'] {
-  background: var(--deep-navy);
+  background: var(--pale);
   border-color: var(--action);
-  color: var(--mint);
-  box-shadow: var(--shadow-glow);
+  color: var(--brand-navy);
+  font-weight: 660;
 }
 .research .r-stage-info {
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 10px 10px 0;
   background: var(--surface-tint);
-  border-left-width: 4px;
+  border-left: 3px solid var(--action);
 }
 .research .r-newshead {
-  border-bottom-color: var(--action);
+  border-bottom: 2px solid var(--brand-navy);
 }
 .research .r-stamp {
   border-radius: 999px;
   background: var(--pale);
   border-color: var(--pale-border);
-  padding: 5px 12px;
+  color: var(--action);
+  padding: 4px 11px;
 }
-/* Modernized Cobalt/Indigo/Amber Editorial Illustration Palette */
-.art-paper {
-  fill: #dbeafe !important;
+/* Ensure high contrast on dark map/archive headers & crisp single-border search inputs */
+.research .r-explorer-head {
+  background: var(--surface-tint) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--action);
 }
-.art-sun {
-  fill: #f59e0b !important;
+.research .r-explorer-head h2,
+.research .r-explorer-head h3 {
+  color: var(--brand-navy) !important;
 }
-.art-hill {
-  fill: #60a5fa !important;
+.research .r-explorer-head .r-kicker {
+  color: var(--action) !important;
 }
-.art-road {
-  fill: #e0f2fe !important;
+.research .r-explorer-head small {
+  color: var(--muted) !important;
 }
-.art-tree {
-  fill: #2563eb !important;
+.research .r-monitor {
+  background: var(--brand-navy) !important;
+  color: #f8fafc !important;
 }
-.art-line {
-  stroke: #0f172a !important;
+.research .r-monitor h2,
+.research .r-monitor strong {
+  color: #ffffff !important;
+}
+.research .r-search input,
+.research .r-search input:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  min-height: 36px;
+  padding: 6px 4px !important;
+}
+.research .r-journey-meter progress {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.research .r-journey-meter progress::-webkit-progress-bar {
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+.research .r-journey-meter progress::-webkit-progress-value {
+  background: var(--action);
+  border-radius: 999px;
+}
+.research .r-journey-meter progress::-moz-progress-bar {
+  background: var(--action);
+  border-radius: 999px;
 }
 
-/* === 3. OPERATIONS PAGES (AI Lab, Social Listening, Admin, Account, Auth) === */
+/* Calm Civic Editorial Illustration Palette */
+.art-paper {
+  fill: #e6f4f5 !important;
+}
+.art-sun {
+  fill: #d97706 !important;
+}
+.art-hill {
+  fill: #7cb9c2 !important;
+}
+.art-road {
+  fill: #f5f7f9 !important;
+}
+.art-tree {
+  fill: #087f8c !important;
+}
+.art-line {
+  stroke: #142b3b !important;
+}
+
+/* === 3. OPERATIONS PAGES (AI Lab, Social Listening, Admin, Account, Auth) — CALM LIGHT === */
 .op-workspace,
 .op-auth {
-  --op-ink: var(--ink);
+  --op-ink: var(--brand-navy);
   --op-teal: var(--action);
-  --op-line: var(--line);
+  --op-line: var(--border);
   --op-muted: var(--muted);
   --op-paper: var(--surface);
   --op-canvas: var(--canvas);
   --op-soft: var(--pale);
   --op-focus: var(--focus);
   --op-danger: var(--danger);
-  --op-light-ink: var(--mint);
+  --op-light-ink: #b8dfe3;
 }
 .op-banner,
-.op-account-strip,
-.op-auth-art {
-  background:
-    radial-gradient(480px 220px at 90% 10%, rgba(56, 189, 248, 0.22), transparent 72%),
-    var(--deep-navy) !important;
-  border: 1px solid rgba(96, 165, 250, 0.22);
-  border-radius: 18px;
+.op-account-strip {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--action);
+  border-radius: var(--radius);
+}
+.op-banner small,
+.op-account-strip small {
+  color: var(--action) !important;
+}
+.op-banner h2,
+.op-account-strip h2 {
+  color: var(--brand-navy);
+}
+.op-banner p,
+.op-account-strip p {
+  color: var(--muted) !important;
+}
+.op-banner-icon,
+.op-avatar {
+  border-color: var(--pale-border) !important;
+  background: var(--pale);
+  color: var(--action) !important;
+}
+.op-banner-stamp,
+.op-account-symbol {
+  border-color: var(--border) !important;
+  color: var(--muted) !important;
 }
 .op-auth-art {
-  border-radius: 0;
+  background: var(--brand-navy) !important;
+  color: #e2e8f0;
   border: 0;
 }
 .op-section,
 .op-metrics {
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
 }
 .op-step-output {
-  background: var(--deep-navy) !important;
-  color: #f8fafc !important;
-  border-left: 4px solid var(--mint) !important;
-  border-radius: 12px !important;
+  background: var(--surface-tint) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--action) !important;
+  border-radius: 10px !important;
 }
 .op-step-output h3 {
-  color: #ffffff;
+  color: var(--brand-navy);
 }
 .op-step-output output,
 .op-step-output p {
-  color: #cbd5e1 !important;
+  color: var(--muted) !important;
 }
 .op-step-output > span {
-  color: var(--mint) !important;
+  color: var(--action) !important;
 }
 
 /* === 4. COMMUNITY PREVIEW PAGES === */
@@ -238,27 +336,36 @@
 .cm-drawer {
   --cm-ink: var(--ink);
   --cm-muted: var(--muted);
-  --cm-line: var(--line);
+  --cm-line: var(--border);
   --cm-teal: var(--action);
   --cm-surface: var(--surface);
   --cm-faint: var(--pale);
   --cm-soft: var(--surface-2);
-  --cm-land: #bfdbfe;
-  --cm-mapgrid: rgba(37, 99, 235, 0.22);
+  --cm-land: #b8dfe3;
+  --cm-mapgrid: rgba(8, 127, 140, 0.18);
 }
 .cm-dark-feature {
-  background:
-    radial-gradient(420px 200px at 90% 10%, rgba(56, 189, 248, 0.22), transparent 72%),
-    var(--deep-navy) !important;
-  border: 1px solid rgba(96, 165, 250, 0.22);
-  border-radius: 18px;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--action);
+  border-radius: var(--radius);
+}
+.cm-dark-feature h2 {
+  color: var(--brand-navy);
+}
+.cm-dark-feature p {
+  color: var(--muted);
+}
+.cm-dark-feature .cm-overline {
+  color: var(--action);
 }
 .cm-kpis {
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
 }
 .cm-record,
 .cm-queue-row {
-  border-radius: 10px;
+  border-radius: 8px;
   padding-inline: 10px;
 }

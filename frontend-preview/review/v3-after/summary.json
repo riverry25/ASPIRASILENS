@@ -1,0 +1,199 @@
+{
+  "mode": "v3-after",
+  "captures": [
+    {
+      "label": "desktop",
+      "route": "/",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\01-landing.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/dashboard",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\02-connected-dashboard.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/publik",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\03-connected-publik.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/kebutuhan",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\04-connected-kebutuhan.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/program",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\05-connected-program.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/artikel",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\06-connected-artikel.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/transparansi",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\07-connected-transparansi.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/baru",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\08-connected-baru.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/terhubung/akun",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\09-connected-akun.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/dashboard",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\10-preview-dashboard.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/aspirasi",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\11-preview-aspirasi.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/factcheck",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\12-preview-factcheck.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/assistant",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\13-preview-assistant.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/program",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\14-preview-program.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/informasi",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\15-preview-informasi.png",
+      "overflow": false
+    },
+    {
+      "label": "desktop",
+      "route": "/laboratorium",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\desktop\\16-preview-laboratorium.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\01-landing.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/dashboard",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\02-connected-dashboard.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/publik",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\03-connected-publik.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/kebutuhan",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\04-connected-kebutuhan.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/program",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\05-connected-program.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/artikel",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\06-connected-artikel.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/transparansi",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\07-connected-transparansi.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/baru",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\08-connected-baru.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/terhubung/akun",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\09-connected-akun.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/dashboard",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\10-preview-dashboard.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/aspirasi",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\11-preview-aspirasi.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/factcheck",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\12-preview-factcheck.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/assistant",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\13-preview-assistant.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/program",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\14-preview-program.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/informasi",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\15-preview-informasi.png",
+      "overflow": false
+    },
+    {
+      "label": "mobile",
+      "route": "/laboratorium",
+      "file": "C:\\aspirasi\\ASPIRASILENS\\frontend-preview\\review\\v3-after\\mobile\\16-preview-laboratorium.png",
+      "overflow": false
+    }
+  ],
+  "overflowIssues": [],
+  "consoleErrors": []
+}

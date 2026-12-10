@@ -12,7 +12,6 @@ import {
   Plus,
   RotateCcw,
   Search,
-  Sparkles,
 } from 'lucide-react'
 import { getCategoryColor, STAGE_COLORS } from '../styles/tokens'
 import { type GeoRow } from './geoData'
@@ -32,14 +31,20 @@ type Node = {
   ring: number
 }
 
+// Expanded Indonesian stopword list to keep semantic keyword nodes informative and clean
 const stop = new Set(
-  'yang dan di ke dari ini pada untuk atau agar warga belum baru dengan saat perlu dalam sekitar demo simulasi'.split(
-    ' ',
-  ),
+  (
+    'yang dan di ke dari ini itu pada untuk atau agar warga masyarakat belum baru dengan saat perlu dalam sekitar ' +
+    'demo simulasi ada selama tolong perbaiki perbaikan mohon beberapa tetapi sudah akan bisa dapat juga hanya lebih ' +
+    'sangat tahun bulan hari minggu kota kabupaten daerah wilayah area karena sehingga setiap cukup parah besar ' +
+    'kecil turun sejak demi oleh secara antara melalui atas bawah terhadap bagi hingga sampai telah masih sedang ' +
+    'tidak bukan tanpa semua seluruh banyak sedikit sekali lalu kemudian serta menjadi dibuat dilakukan terkait dinas ' +
+    'pemerintah setempat umum utama menuju sepanjang bagian depan belakang mengalami terjadi padam rusak'
+  ).split(' '),
 )
 
-function words(title: string) {
-  return [...new Set((title.toLocaleLowerCase('id').match(/[\p{L}]{3,}/gu) ?? []).filter((w) => !stop.has(w)))]
+function words(text: string) {
+  return [...new Set((text.toLocaleLowerCase('id').match(/[\p{L}]{3,}/gu) ?? []).filter((w) => !stop.has(w)))]
 }
 
 function topicOf(row: GeoRow) {
@@ -99,47 +104,48 @@ function buildGraph(items: GeoRow[], mode: LayoutMode, query: string, expanded: 
     n.kind === 'category'
       ? getCategoryColor(n.label)
       : n.kind === 'stage'
-        ? (STAGE_COLORS[n.label] ?? '#38BDF8')
+        ? (STAGE_COLORS[n.label] ?? '#38B9C5')
         : n.kind === 'topic'
-          ? '#38BDF8'
+          ? '#38B9C5'
           : n.kind === 'region'
-            ? '#60A5FA'
-            : '#A78BFA'
+            ? '#3868C9'
+            : '#94A3B8'
 
   let nodes: Node[]
-  let width = 760
-  let height = 430
+  let width = 800
+  let height = 520
 
   if (mode === 'radial') {
-    width = 760
-    height = 460
+    // Generous canvas padding so outer nodes & labels NEVER clip
+    width = 800
+    height = 520
     const cx = width / 2
     const cy = height / 2
-    const radii = [82, 162, 224]
+    const radii = [74, 146, 206]
     nodes = columns.flatMap((col, ringIdx) => {
       const count = col.length
       if (!count) return []
       return col.map((n, i) => {
         const radius = ringIdx === 0 && count === 1 ? 0 : radii[ringIdx]
-        const angleOffset = ringIdx === 0 ? -Math.PI / 2 : ringIdx === 1 ? -Math.PI / 3 : -Math.PI / 5
+        const angleOffset = ringIdx === 0 ? -Math.PI / 2 : ringIdx === 1 ? -Math.PI / 3 : -Math.PI / 6
         const angle = angleOffset + (i / count) * Math.PI * 2
         return {
           ...n,
           ring: ringIdx,
-          x: cx + Math.cos(angle) * radius * (ringIdx === 2 ? 1.32 : 1.15),
-          y: cy + Math.sin(angle) * radius * 0.84,
+          x: cx + Math.cos(angle) * radius * (ringIdx === 2 ? 1.36 : 1.18),
+          y: cy + Math.sin(angle) * radius * 0.8,
           color: nodeColor(n),
         }
       })
     })
   } else {
-    height = Math.max(320, 86 + Math.max(3, ...columns.map((c) => c.length)) * 62)
+    height = Math.max(360, 106 + Math.max(3, ...columns.map((c) => c.length)) * 64)
     nodes = columns.flatMap((col, idx) =>
       col.map((n, i) => ({
         ...n,
         ring: idx,
-        x: 118 + idx * 262,
-        y: 58 + ((i + 0.5) * (height - 84)) / Math.max(1, col.length),
+        x: 132 + idx * 268,
+        y: 68 + ((i + 0.5) * (height - 104)) / Math.max(1, col.length),
         color: nodeColor(n),
       })),
     )
@@ -185,7 +191,7 @@ export function TopicNetwork({
   onSelectCategory,
   onSelectRegion,
   onSelectStage,
-  sourceLabel = 'Aspirasi publik terhubung',
+  sourceLabel = 'Aspirasi publik langsung',
   exploreBasePath = '/terhubung/publik',
 }: {
   items: GeoRow[]
@@ -236,9 +242,9 @@ export function TopicNetwork({
           <span className="stn-live-dot" aria-hidden="true" />
           <div>
             <div className="stn-kicker">
-              <Network size={13} /> {sourceLabel}
+              <Network size={13} aria-hidden="true" /> {sourceLabel}
             </div>
-            <h3>Semantic Topic Network</h3>
+            <h3>{mode === 'relasi' ? 'Jaringan pengetahuan' : 'Semantic Topic Network'}</h3>
           </div>
         </div>
 
@@ -259,7 +265,7 @@ export function TopicNetwork({
                 reset()
               }}
             >
-              <Icon size={14} /> {label}
+              <Icon size={14} aria-hidden="true" /> {label}
             </button>
           ))}
         </div>
@@ -268,7 +274,7 @@ export function TopicNetwork({
       {/* Search & Controls Strip */}
       <div className="stn-toolbar">
         <label className="stn-search">
-          <Search size={15} />
+          <Search size={15} aria-hidden="true" />
           <input
             aria-label="Cari simpul jaringan"
             placeholder="Cari topik, kategori, kata kunci, atau wilayah…"
@@ -301,13 +307,13 @@ export function TopicNetwork({
           <button type="button" aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>
             <Layers size={14} /> {expanded ? 'Ringkas' : 'Perluas'}
           </button>
-          <button type="button" onClick={reset}>
+          <button type="button" aria-label="Reset jaringan" onClick={reset}>
             <RotateCcw size={14} /> Reset
           </button>
         </div>
       </div>
 
-      {/* Main Studio Body: Left Obsidian Canvas + Right Semantic Inspector */}
+      {/* Main Studio Body: Left #0B1521 Graph Canvas + Right Inspector */}
       <div className="stn-body">
         <div
           ref={stageRef}
@@ -343,23 +349,11 @@ export function TopicNetwork({
             <svg
               className="stn-svg"
               viewBox={`0 0 ${graph.width} ${graph.height}`}
-              style={{ width: `max(${scale * 100}%, ${scale * 620}px)` }}
+              style={{ width: `max(${scale * 100}%, ${scale * 640}px)` }}
               role="group"
               aria-label="Simpul dan relasi semantik"
             >
               <defs>
-                <radialGradient id={`${gradPrefix}-aura`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
-                  <stop offset="60%" stopColor="#0284C7" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="#090D16" stopOpacity="0" />
-                </radialGradient>
-                <filter id={`${gradPrefix}-glow`} x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
                 {graph.edges.map((e, idx) => {
                   const a = graph.index.get(e.from)!
                   const b = graph.index.get(e.to)!
@@ -380,61 +374,59 @@ export function TopicNetwork({
                 })}
               </defs>
 
-              {/* Radial Orbit Guides or Column Headers */}
+              {/* Subtle Guide Rings or Column Headers (zero glow/particles) */}
               {mode === 'radial' ? (
                 <g className="stn-orbits" aria-hidden="true">
-                  <ellipse cx={graph.width / 2} cy={graph.height / 2} rx="260" ry="190" fill={`url(#${gradPrefix}-aura)`} />
-                  <ellipse cx={graph.width / 2} cy={graph.height / 2} rx="94" ry="70" className="stn-orbit-ring" />
-                  <ellipse cx={graph.width / 2} cy={graph.height / 2} rx="186" ry="136" className="stn-orbit-ring" />
-                  <ellipse cx={graph.width / 2} cy={graph.height / 2} rx="296" ry="188" className="stn-orbit-ring" />
+                  <ellipse cx={graph.width / 2} cy={graph.height / 2} rx="88" ry="60" className="stn-orbit-ring" />
+                  <ellipse cx={graph.width / 2} cy={graph.height / 2} rx="174" ry="118" className="stn-orbit-ring" />
+                  <ellipse cx={graph.width / 2} cy={graph.height / 2} rx="280" ry="166" className="stn-orbit-ring" />
                 </g>
               ) : (
                 graph.heads.map((h, i) => (
                   <g key={h}>
                     <rect
-                      x={46 + i * 262}
-                      y={12}
-                      width={144}
+                      x={58 + i * 268}
+                      y={14}
+                      width={148}
                       height={26}
                       rx={13}
-                      fill="rgba(30,41,59,0.85)"
-                      stroke="rgba(148,163,184,0.2)"
+                      fill="#142436"
+                      stroke="rgba(148,163,184,0.24)"
                     />
-                    <text className="stn-col-head" x={118 + i * 262} y={29} textAnchor="middle">
+                    <text className="stn-col-head" x={132 + i * 268} y={31} textAnchor="middle">
                       {h}
                     </text>
                   </g>
                 ))
               )}
 
-              {/* Gradient Curved Edges */}
+              {/* Crisp Static Curved Edges (thickness = co-occurrence weight) */}
               {graph.edges.map((e, idx) => {
                 const a = graph.index.get(e.from)!
                 const b = graph.index.get(e.to)!
                 const isLit = !focusNode || focusNode.id === a.id || focusNode.id === b.id
                 const pathD =
                   mode === 'radial'
-                    ? `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${(a.y + b.y) / 2 - 14} ${b.x} ${b.y}`
+                    ? `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${(a.y + b.y) / 2 - 12} ${b.x} ${b.y}`
                     : `M ${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y} ${(a.x + b.x) / 2} ${b.y} ${b.x} ${b.y}`
                 return (
-                  <g key={e.from + '|' + e.to}>
-                    <path
-                      d={pathD}
-                      fill="none"
-                      stroke={`url(#${gradPrefix}-e-${idx})`}
-                      strokeWidth={isLit ? Math.min(4.8, 1.5 + Math.sqrt(e.count) * 1.1) : 1}
-                      opacity={isLit ? 0.85 : 0.1}
-                      className={isLit && focusNode ? 'stn-edge-active' : 'stn-edge'}
-                    />
-                  </g>
+                  <path
+                    key={e.from + '|' + e.to}
+                    d={pathD}
+                    fill="none"
+                    stroke={`url(#${gradPrefix}-e-${idx})`}
+                    strokeWidth={isLit ? Math.min(4.4, 1.4 + Math.sqrt(e.count) * 1.1) : 1}
+                    opacity={isLit ? 0.8 : 0.12}
+                    className="stn-edge"
+                  />
                 )
               })}
 
-              {/* Glowing Interactive Nodes */}
+              {/* Crisp Interactive Nodes (radius = frequency; zero blur filters) */}
               {graph.nodes.map((n) => {
                 const isSelected = n.id === selectedId
                 const isLit = !focusNode || connected.has(n.id)
-                const r = (n.ring === 0 ? 15 : n.ring === 1 ? 12 : 9.5) + 6 * Math.sqrt(n.rows.length / graph.max)
+                const r = (n.ring === 0 ? 15 : n.ring === 1 ? 12 : 9.5) + 5.5 * Math.sqrt(n.rows.length / graph.max)
                 const toggle = () => setSelectedId((prev) => (prev === n.id ? '' : n.id))
                 return (
                   <g
@@ -444,7 +436,7 @@ export function TopicNetwork({
                     aria-label={`${n.label} · ${n.rows.length} aspirasi`}
                     aria-pressed={isSelected}
                     className="stn-node"
-                    opacity={isLit ? 1 : 0.18}
+                    opacity={isLit ? 1 : 0.2}
                     onMouseEnter={() => setHoveredId(n.id)}
                     onMouseLeave={() => setHoveredId('')}
                     onClick={toggle}
@@ -456,21 +448,20 @@ export function TopicNetwork({
                     }}
                   >
                     <title>{`${KIND_LABELS[n.kind]}: ${n.label} (${n.rows.length} aspirasi)`}</title>
-                    <circle cx={n.x} cy={n.y} r={r + 8} fill={n.color} opacity={isSelected ? 0.32 : 0.14} />
+                    {isSelected && <circle cx={n.x} cy={n.y} r={r + 6} fill="none" stroke="#38B9C5" strokeWidth="2" />}
                     <circle
                       cx={n.x}
                       cy={n.y}
                       r={r}
                       fill={n.color}
-                      stroke={isSelected ? '#FFFFFF' : 'rgba(9,13,22,0.85)'}
-                      strokeWidth={isSelected ? 2.8 : 2}
-                      filter={isSelected || n.ring === 0 ? `url(#${gradPrefix}-glow)` : undefined}
+                      stroke={isSelected ? '#FFFFFF' : '#0B1521'}
+                      strokeWidth={isSelected ? 2.5 : 1.8}
                     />
                     <text x={n.x} y={n.y + 3.5} textAnchor="middle" fill="#ffffff" fontSize="10.5" fontWeight="700">
                       {n.rows.length}
                     </text>
                     <text x={n.x} y={n.y + r + 15} textAnchor="middle" className="stn-node-label">
-                      {n.label.length > 22 ? n.label.slice(0, 21) + '…' : n.label}
+                      {n.label.length > 24 ? n.label.slice(0, 23) + '…' : n.label}
                     </text>
                   </g>
                 )
@@ -482,42 +473,43 @@ export function TopicNetwork({
             </div>
           )}
 
-          {/* Legend Overlay */}
-          <div className="stn-legend" aria-hidden="true">
+          {/* Legend Explaining Real Visual Encodings */}
+          <div className="stn-legend" aria-label="Legenda jejaring topik">
             {mode !== 'relasi' ? (
               <>
                 <span>
-                  <i style={{ background: '#2563EB' }} /> Kategori
+                  <i style={{ background: '#087F8C' }} /> Kategori
                 </span>
                 <span>
-                  <i style={{ background: '#38BDF8' }} /> Topik
+                  <i style={{ background: '#38B9C5' }} /> Topik
                 </span>
                 <span>
-                  <i style={{ background: '#A78BFA' }} /> Istilah
+                  <i style={{ background: '#94A3B8' }} /> Istilah
                 </span>
               </>
             ) : (
               <>
                 <span>
-                  <i style={{ background: '#60A5FA' }} /> Wilayah
+                  <i style={{ background: '#3868C9' }} /> Wilayah
                 </span>
                 <span>
-                  <i style={{ background: '#2563EB' }} /> Kategori
+                  <i style={{ background: '#087F8C' }} /> Kategori
                 </span>
                 <span>
-                  <i style={{ background: '#059669' }} /> Tahap
+                  <i style={{ background: '#15803D' }} /> Tahap
                 </span>
               </>
             )}
+            <span className="stn-legend-scale">Ukuran simpul = jumlah laporan · Tebal garis = jumlah relasi</span>
           </div>
         </div>
 
-        {/* Right Semantic Inspector Panel */}
+        {/* Right Node Inspector */}
         <aside className="stn-inspector" aria-label="Inspektor simpul jaringan">
           {active ? (
-            <div className="stn-inspector-body">
+            <div className="stn-inspector-body geo-readout">
               <div className="stn-ins-head">
-                <span className="stn-ins-kind" style={{ color: active.color, borderColor: `${active.color}55` }}>
+                <span className="stn-ins-kind" style={{ color: active.color, borderColor: `${active.color}66` }}>
                   <i style={{ background: active.color }} /> {KIND_LABELS[active.kind]}
                 </span>
                 <button type="button" className="stn-ins-close" onClick={() => setSelectedId('')}>
@@ -526,8 +518,24 @@ export function TopicNetwork({
               </div>
               <h4>{active.label}</h4>
               <p className="stn-ins-sub">
-                Terhubung pada <strong>{active.rows.length}</strong> aspirasi publik dalam cakupan aktif.
+                Muncul pada <strong>{active.rows.length}</strong> aspirasi publik dalam cakupan aktif.
               </p>
+
+              <div className="stn-ins-sec">
+                <small>SENTIMEN TERCATAT</small>
+                <p className="stn-ins-sub" style={{ margin: 0 }}>
+                  Sentimen:{' '}
+                  {(() => {
+                    const m = new Map<string, number>()
+                    for (const row of active.rows) {
+                      if (row.sentiment) m.set(row.sentiment, (m.get(row.sentiment) ?? 0) + 1)
+                    }
+                    return m.size
+                      ? [...m].map(([k, v]) => `${k} (${v})`).join(', ')
+                      : 'belum tersedia pada sumber ini'
+                  })()}
+                </p>
+              </div>
 
               <div className="stn-ins-sec">
                 <small>SEBARAN WILAYAH</small>
@@ -579,27 +587,25 @@ export function TopicNetwork({
             </div>
           ) : (
             <div className="stn-inspector-body">
-              <div className="stn-ins-kicker">
-                <Sparkles size={14} /> RINGKASAN JARINGAN
-              </div>
-              <h4>Intelijen Keterkaitan Topik</h4>
+              <div className="stn-ins-kicker">RINGKASAN JARINGAN</div>
+              <h4>Keterkaitan Topik & Istilah</h4>
               <p className="stn-ins-sub">
-                Klik atau arahkan kursor pada simpul di kanvas untuk mengisolasi jalur koneksi dan melihat aspirasi
-                terkait.
+                Klik simpul pada kanvas untuk melihat daftar aspirasi dan wilayah terkait. Ekstraksi berbasis kemunculan
+                kata pada judul dan uraian.
               </p>
 
               <div className="stn-stat-grid">
                 <div>
                   <strong>{graph.nodes.length}</strong>
-                  <span>Simpul aktif</span>
+                  <span>Simpul</span>
                 </div>
                 <div>
                   <strong>{graph.edges.length}</strong>
-                  <span>Relasi terpetakan</span>
+                  <span>Relasi</span>
                 </div>
                 <div>
                   <strong>{items.length}</strong>
-                  <span>Aspirasi dianalisis</span>
+                  <span>Aspirasi</span>
                 </div>
               </div>
 
@@ -626,7 +632,7 @@ export function TopicNetwork({
                   <div className="stn-ins-tags is-interactive">
                     {graph.topWords.map((w) => (
                       <button key={w.id} type="button" onClick={() => setSelectedId(w.id)}>
-                        #{w.label} <b>{w.rows.length}</b>
+                        {w.label} <b>{w.rows.length}</b>
                       </button>
                     ))}
                   </div>
@@ -635,6 +641,41 @@ export function TopicNetwork({
             </div>
           )}
         </aside>
+      </div>
+
+      {/* Keyboard-Accessible Table Fallback for Screen Readers & Tabular Inspection */}
+      <div className="stn-a11y-footer">
+        <details>
+          <summary>Lihat daftar simpul & relasi dalam tabel (aksesibilitas)</summary>
+          <div className="table-wrap" style={{ marginTop: 10 }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Jenis</th>
+                  <th>Label</th>
+                  <th>Jumlah aspirasi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {graph.nodes.map((n) => (
+                  <tr key={n.id}>
+                    <td>{KIND_LABELS[n.kind]}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="stn-table-pick"
+                        onClick={() => setSelectedId(n.id)}
+                      >
+                        {n.label}
+                      </button>
+                    </td>
+                    <td style={{ fontVariantNumeric: 'tabular-nums' }}>{n.rows.length}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </section>
   )

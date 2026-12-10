@@ -36,7 +36,7 @@ export default function GeoIntelligenceMap({
   onUntil,
   exploreParams,
   exploreBasePath = '/terhubung/publik',
-  sourceLabel = 'Data Terhubung · Supabase',
+  sourceLabel = 'Data Publik Langsung',
 }: {
   items: Row[]
   selectedRegion: string
@@ -331,7 +331,7 @@ export default function GeoIntelligenceMap({
                 </strong>
                 <div className="geo-legend-items">
                   <span>
-                    <i style={{ background: '#38BDF8' }} /> Terpilih
+                    <i style={{ background: '#38B9C5' }} /> Terpilih
                   </span>
                   {[...new Set(aggregated.cities.filter((c) => c.count).map((c) => c.topCategory))].map((name) => (
                     <span key={name}>

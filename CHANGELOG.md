@@ -4,6 +4,15 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
+### Changed & Fixed — 2026-12-10 · UI/UX Redesign V3 (Civic Intelligence)
+
+- **Design System & Light Shell V3:** Pembaruan palet ke `#142B3B` (Brand Navy), `#087F8C` (Action Teal), `#3868C9` (Data Blue/Focus), permukaan terang `#F5F7F9` / `#FFFFFF`, serta pembatasan kanvas gelap `#0B1521` + `#38B9C5` khusus untuk Peta 3D dan Semantic Topic Network. Sidebar diubah ke model terang tenang (`236px`) dan memperbaiki 8 bug horizontal overflow pada layar mobile `390px` di rute `/terhubung/*`.
+- **Reusable Primitives:** Menambahkan `src/components/DataPrimitives.tsx` (`StatusBadge` dengan ikon + warna semantik V3, `ChartFrame` dengan sumber/sampel/tabel lipat aksesibel, `CalmEmptyState`, `DataModePill`).
+- **Dashboard & Grafik Adaptif:** Memperjelas definisi KPI (`Dalam Penanganan` = Ditanggapi + Ditindaklanjuti), mengubah `DatedTrend` menjadi strip ringkas 1 baris saat <= 1 tanggal, mengganti grafik duplikat dengan batang bertumpuk horizontal tahap + grafik kategori horizontal satu hue adaptif.
+- **Aspirasi Publik, Program, Informasi, Transparansi, & Akun:** Header detail aspirasi diubah ke permukaan putih solid dengan tombol `Salin ID` ringkas; perbaikan bug stepper agar hanya mencentang tahap yang benar-benar tercatat di `history`; perbaikan kontras tombol putih-di-atas-putih pada empty state Program/Informasi; perbaikan sumber data live pada `/terhubung/transparansi`; penghapusan jargon `Supabase` & `RLS` dari teks publik; penambahan toggle tampilkan sandi pada halaman akun.
+- **Semantic Topic Network & Kebutuhan:** Menghapus glow blur dan animasi garis berulang, memperluas daftar stopword bahasa Indonesia, memperbaiki padding SVG agar tidak ada simpul terpotong, serta menambahkan tabel aksesibilitas daftar simpul.
+- **Dokumentasi & Verifikasi:** Menambahkan `docs/UI_DESIGN_SYSTEM_V3.md` dan `docs/UI_REDESIGN_V3_REPORT.md`; `typecheck`, `lint`, `build`, `test:database`, dan **43/43 Playwright** lulus (exit 0) dengan 0 overflow pada 7 viewport.
+
 ### Changed — 2026-12-10 · Review frontend V2
 
 - Dashboard, eksplorasi aspirasi, dan analisis kebutuhan meneruskan filter wilayah, kategori, tahap, serta tanggal lewat URL. Peta dan panel wilayah memakai pilihan yang sama.

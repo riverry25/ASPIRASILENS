@@ -11,22 +11,13 @@ import {
   RotateCcw,
   Wrench,
 } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  LabelList,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
-import { getCategoryColor, STAGE_COLORS, STAGE_ORDER } from '../styles/tokens'
-import { stageTone, useAllPublic, useRead } from './LiveData'
-
+import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CalmEmptyState, ChartFrame, StatusBadge } from '../components/DataPrimitives'
+import { getCategoryColor, PRIMARY_DATA_COLOR, STAGE_COLORS, STAGE_ORDER } from '../styles/tokens'
+import { useAllPublic, useRead } from './LiveData'
 import { DatedTrend } from './DatedTrend'
 import { exploreUrl, inSnapshot, rowDate } from './geoData'
+
 const GeoIntelligenceMap = lazy(() => import('./GeoIntelligenceMap'))
 
 type StageRow = { stage: string; total: number }
@@ -111,12 +102,12 @@ export function LiveDashboard() {
         <div className="exec-strip">
           {[0, 1, 2, 3].map((k) => (
             <div key={k} className="exec-cell">
-              <div className="skel-line" style={{ width: '60%' }} />
-              <div className="skel-line" style={{ width: '35%', height: 32 }} />
+              <div className="skel-line" style={{ width: '58%' }} />
+              <div className="skel-line" style={{ width: '34%', height: 28 }} />
             </div>
           ))}
         </div>
-        <p className="muted">Memuat Civic Intelligence Command Center…</p>
+        <p className="muted">Memuat ringkasan aspirasi dan peta persebaran…</p>
       </section>
     )
   }
@@ -127,42 +118,55 @@ export function LiveDashboard() {
   const byStage = new Map<string, number>()
   for (const r of filtered) byStage.set(r.stage, (byStage.get(r.stage) ?? 0) + 1)
 
+  const received = byStage.get('Diterima') ?? 0
   const forwarded = byStage.get('Diteruskan') ?? 0
-  const activeHandling = byStage.get('Ditanggapi') ?? 0
+  const responded = byStage.get('Ditanggapi') ?? 0
+  const inProgress = byStage.get('Ditindaklanjuti') ?? 0
   const resolved = byStage.get('Diselesaikan') ?? 0
+  const waitingCount = received + forwarded
+  const activeHandlingCount = responded + inProgress
   const trackedRegions = new Set(allRows.map((r) => r.region.trim().toLowerCase()).filter(Boolean)).size
 
-  const stageChartData = STAGE_ORDER.map((stage) => {
+  // Pick the most informative stage filter target for the "Dalam Penanganan" KPI card
+  const handlingTargetStage = inProgress >= responded && inProgress > 0 ? 'Ditindaklanjuti' : 'Ditanggapi'
+
+  const stageRows = STAGE_ORDER.map((stage) => {
     const jumlah = byStage.get(stage) ?? 0
     return {
       stage,
       jumlah,
       pct: total ? Math.round((jumlah / total) * 100) : 0,
-      color: STAGE_COLORS[stage] ?? '#2563EB',
+      color: STAGE_COLORS[stage] ?? '#64748B',
     }
   })
 
-  const respondedOrMore =
-    (byStage.get('Ditanggapi') ?? 0) + (byStage.get('Ditindaklanjuti') ?? 0) + (byStage.get('Diselesaikan') ?? 0)
+  const respondedOrMore = responded + inProgress + resolved
   const responseRate = total ? Math.round((respondedOrMore / total) * 100) : 0
   const completionRate = total ? Math.round((resolved / total) * 100) : 0
-  const dominantStage = [...stageChartData].sort((a, b) => b.jumlah - a.jumlah)[0]
 
-  const categoryChartData = Array.from(
+  const categoryData = Array.from(
     filtered.reduce((m, r) => m.set(r.category, (m.get(r.category) ?? 0) + 1), new Map<string, number>()),
   )
-    .map(([name, jumlah]) => ({ name, jumlah, color: getCategoryColor(name) }))
-    .sort((a, b) => b.jumlah - a.jumlah)
+    .map(([name, jumlah]) => ({
+      name,
+      jumlah,
+      pct: total ? Math.round((jumlah / total) * 100) : 0,
+      label: `${jumlah} (${total ? Math.round((jumlah / total) * 100) : 0}%)`,
+    }))
+    .sort((a, b) => b.jumlah - a.jumlah || a.name.localeCompare(b.name, 'id-ID'))
+
+  const updatedTime = lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
 
   return (
     <div className="stack">
+      {/* Toolbar & Global Filters */}
       <div className="dash-toolbar">
         <div>
           <h2>{total} aspirasi publik</h2>
           <p className="muted" style={{ fontSize: 13 }}>
             {hasFilter
               ? `Filter aktif (${filtered.length} dari ${allRows.length} aspirasi publik)`
-              : `Sumber: Supabase · ${trackedRegions} wilayah terpantau · Diperbarui ${lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
+              : `Data publik langsung · ${trackedRegions} wilayah terpantau · Diperbarui ${updatedTime}`}
           </p>
         </div>
         <div className="dash-filters">
@@ -174,11 +178,7 @@ export function LiveDashboard() {
               </option>
             ))}
           </select>
-          <select
-            aria-label="Filter kategori"
-            value={category}
-            onChange={(e) => setParam('kategori', e.target.value)}
-          >
+          <select aria-label="Filter kategori" value={category} onChange={(e) => setParam('kategori', e.target.value)}>
             <option value="">Semua kategori</option>
             {categoryOptions.map((c) => (
               <option key={c} value={c}>
@@ -186,11 +186,7 @@ export function LiveDashboard() {
               </option>
             ))}
           </select>
-          <select
-            aria-label="Filter tahap"
-            value={stageFilter}
-            onChange={(e) => setParam('tahap', e.target.value)}
-          >
+          <select aria-label="Filter tahap" value={stageFilter} onChange={(e) => setParam('tahap', e.target.value)}>
             <option value="">Semua tahap</option>
             {STAGE_ORDER.map((st) => (
               <option key={st} value={st}>
@@ -209,7 +205,7 @@ export function LiveDashboard() {
         </div>
       </div>
 
-      {/* Clickable Executive Statistical Overview Strip */}
+      {/* Executive Statistical Strip — Honest Stage Definitions */}
       <section className="exec-strip" aria-label="Ringkasan statistik aspirasi">
         <button
           type="button"
@@ -218,35 +214,50 @@ export function LiveDashboard() {
         >
           <div className="kpi-card-top">
             <span>{hasFilter ? 'Aspirasi Tersaring' : 'Total Aspirasi Publik'}</span>
-            <FileCheck2 size={18} />
+            <FileCheck2 size={16} aria-hidden="true" />
           </div>
           <div className="kpi-val">{total}</div>
-          <span className="kpi-sub">Lolos moderasi publikasi</span>
+          <span className="kpi-sub">Disetujui untuk publikasi</span>
         </button>
+
         <button
           type="button"
           className={'exec-cell ' + (stageFilter === 'Diteruskan' ? 'active-kpi' : '')}
           onClick={() => setParam('tahap', stageFilter === 'Diteruskan' ? '' : 'Diteruskan')}
         >
           <div className="kpi-card-top">
-            <span>Menunggu Tindak Lanjut</span>
-            <Clock size={18} />
+            <span>Menunggu Respons</span>
+            <Clock size={16} aria-hidden="true" />
           </div>
-          <div className="kpi-val">{forwarded}</div>
-          <span className="kpi-sub">Tahap diteruskan ke wilayah</span>
+          <div className="kpi-val">{waitingCount}</div>
+          <span className="kpi-sub">
+            Tahap diterima ({received}) & diteruskan ({forwarded})
+          </span>
         </button>
+
         <button
           type="button"
-          className={'exec-cell ' + (stageFilter === 'Ditanggapi' ? 'active-kpi' : '')}
-          onClick={() => setParam('tahap', stageFilter === 'Ditanggapi' ? '' : 'Ditanggapi')}
+          className={
+            'exec-cell ' +
+            (stageFilter === 'Ditanggapi' || stageFilter === 'Ditindaklanjuti' ? 'active-kpi' : '')
+          }
+          onClick={() =>
+            setParam(
+              'tahap',
+              stageFilter === 'Ditanggapi' || stageFilter === 'Ditindaklanjuti' ? '' : handlingTargetStage,
+            )
+          }
         >
           <div className="kpi-card-top">
-            <span>Ditanggapi</span>
-            <Wrench size={18} />
+            <span>Dalam Penanganan</span>
+            <Wrench size={16} aria-hidden="true" />
           </div>
-          <div className="kpi-val">{activeHandling}</div>
-          <span className="kpi-sub">Tanggapan telah dicatat</span>
+          <div className="kpi-val">{activeHandlingCount}</div>
+          <span className="kpi-sub">
+            Ditanggapi ({responded}) · Ditindaklanjuti ({inProgress})
+          </span>
         </button>
+
         <button
           type="button"
           className={'exec-cell ' + (stageFilter === 'Diselesaikan' ? 'active-kpi' : '')}
@@ -254,10 +265,10 @@ export function LiveDashboard() {
         >
           <div className="kpi-card-top">
             <span>Diselesaikan</span>
-            <CheckCircle2 size={18} />
+            <CheckCircle2 size={16} aria-hidden="true" />
           </div>
           <div className="kpi-val">{resolved}</div>
-          <span className="kpi-sub">Dengan catatan bukti penyelesaian</span>
+          <span className="kpi-sub">{completionRate}% dari cakupan aktif</span>
         </button>
       </section>
 
@@ -266,24 +277,26 @@ export function LiveDashboard() {
           Visualisasi mencakup {allRows.length} dari {nationalTotal} aspirasi publik yang tercatat.
         </p>
       )}
+
       {allRows.length === 0 ? (
-        <section className="empty-box">
-          <span className="empty-icon" aria-hidden="true">
-            <Inbox size={20} />
-          </span>
-          <strong>Belum ada aspirasi publik yang disetujui.</strong>
-          <p className="muted" style={{ maxWidth: 460 }}>
-            Data Command Center dihitung langsung dari aspirasi masyarakat yang telah lolos moderasi di database
-            Supabase.
-          </p>
-        </section>
+        <CalmEmptyState
+          icon={<Inbox size={22} />}
+          title="Belum ada aspirasi publik yang disetujui"
+          description="Ringkasan dan peta persebaran akan terisi otomatis begitu aspirasi warga lolos pemeriksaan privasi dan dipublikasikan."
+          actions={
+            <Link className="btn primary" to="/terhubung/baru">
+              Sampaikan aspirasi
+            </Link>
+          }
+        />
       ) : (
         <>
+          {/* Heroic 3D Geo Intelligence Map */}
           <Suspense
             fallback={
               <section className="geo-shell">
                 <div className="geo-loading" role="status">
-                  Memuat AspirasiLens Geo Intelligence WebGL 3D…
+                  Memuat peta persebaran wilayah 3D…
                 </div>
               </section>
             }
@@ -298,29 +311,30 @@ export function LiveDashboard() {
               onSelectCategory={(c) => setParam('kategori', c)}
               selectedStage={stageFilter}
               onSelectStage={(s) => setParam('tahap', s)}
+              sourceLabel="Data Publik Langsung"
             />
           </Suspense>
 
-          <DatedTrend rows={filtered} />
+          {/* Adaptive Temporal Trend (renders chart ONLY when >= 2 dates exist) */}
+          <DatedTrend rows={filtered} sourceLabel="Data Publik Langsung" />
+
+          {/* Balanced 6 + 6 Lower Row: Stage/Category Analytics + Recent Public Activity */}
           <section className="dash-split">
             <div className="stack">
-              <article className="panel stack">
-                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div>
-                    <span className="eyebrow-tag">STATUS LAYANAN & KINERJA PENANGANAN</span>
-                    <h3>Distribusi Tahap Penanganan</h3>
-                    <p className="muted">
-                      Klik batang grafik atau kartu tahap di bawah untuk menyaring seluruh dashboard.
-                    </p>
-                  </div>
-                  {dominantStage && dominantStage.jumlah > 0 && (
-                    <span className="st-pill info">Dominan: {dominantStage.stage}</span>
-                  )}
-                </div>
-
+              {/* Stage Distribution: Clean 100% Stacked Horizontal Bar + Counts/Proportions */}
+              <ChartFrame
+                kicker="STATUS PENANGANAN"
+                title="Distribusi Tahap Layanan"
+                subtitle="Proporsi tahap terakhir aspirasi. Pilih salah satu tahap untuk menyaring peta dan daftar."
+                source="Data Publik Langsung"
+                sampleLabel={`n = ${total} aspirasi`}
+                unit="aspirasi"
+                tableHeaders={['Tahap', 'Jumlah', 'Proporsi']}
+                tableRows={stageRows.map((s) => [s.stage, s.jumlah, `${s.pct}%`])}
+              >
                 <div className="svc-summary-strip">
                   <div>
-                    <small>Tingkat Respons</small>
+                    <small>Sudah Ditanggapi / Proses</small>
                     <strong>{responseRate}%</strong>
                   </div>
                   <div>
@@ -328,46 +342,36 @@ export function LiveDashboard() {
                     <strong>{completionRate}%</strong>
                   </div>
                   <div>
-                    <small>Menunggu Proses</small>
-                    <strong>{forwarded + (byStage.get('Diterima') ?? 0)}</strong>
+                    <small>Menunggu Respons</small>
+                    <strong>{waitingCount}</strong>
                   </div>
                 </div>
 
-                <div className="chart-box">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={stageChartData} margin={{ top: 22, right: 12, left: -16, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                      <XAxis dataKey="stage" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
-                      <Tooltip
-                        formatter={(val) => {
-                          const n = Number(val ?? 0)
-                          const pct = total ? Math.round((n / total) * 100) : 0
-                          return [`${n} aspirasi (${pct}%)`, 'Volume']
-                        }}
-                        contentStyle={{ borderRadius: 12, borderColor: '#cbd5e1', fontSize: 13 }}
-                      />
-                      <Bar dataKey="jumlah" radius={[8, 8, 0, 0]} maxBarSize={46}>
-                        <LabelList
-                          dataKey="jumlah"
-                          position="top"
-                          style={{ fontSize: 12, fill: '#0f172a', fontWeight: 700 }}
+                {/* 100% Stacked Horizontal Progress Strip */}
+                {total > 0 ? (
+                  <div className="v3-stacked-bar" role="img" aria-label="Diagram batang bertumpuk proporsi tahap penanganan">
+                    {stageRows
+                      .filter((s) => s.jumlah > 0)
+                      .map((s) => (
+                        <button
+                          key={s.stage}
+                          type="button"
+                          className="v3-stacked-seg"
+                          style={{ width: `${Math.max(6, (s.jumlah / total) * 100)}%`, background: s.color }}
+                          title={`${s.stage}: ${s.jumlah} aspirasi (${s.pct}%)`}
+                          aria-label={`Saring tahap ${s.stage}: ${s.jumlah} aspirasi (${s.pct}%)`}
+                          onClick={() => setParam('tahap', stageFilter === s.stage ? '' : s.stage)}
                         />
-                        {stageChartData.map((entry) => (
-                          <Cell
-                            key={entry.stage}
-                            fill={entry.color}
-                            cursor="pointer"
-                            onClick={() => setParam('tahap', stageFilter === entry.stage ? '' : entry.stage)}
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="muted" style={{ fontSize: 13 }}>
+                    Tidak ada data pada kombinasi filter ini.
+                  </p>
+                )}
 
                 <div className="svc-stage-legend">
-                  {stageChartData.map((s) => (
+                  {stageRows.map((s) => (
                     <button
                       key={s.stage}
                       type="button"
@@ -383,69 +387,104 @@ export function LiveDashboard() {
                     </button>
                   ))}
                 </div>
-              </article>
+              </ChartFrame>
 
-              {categoryChartData.length > 0 && (
-                <article className="panel stack">
-                  <div>
-                    <span className="eyebrow-tag">PETA KATEGORI · WARNA SEMANTIK</span>
-                    <h3>Distribusi Kategori Aspirasi</h3>
-                    <p className="muted">Klik batang kategori untuk menyaring peta 3D dan daftar aspirasi.</p>
-                  </div>
-                  <div className="chart-box" style={{ height: Math.max(190, categoryChartData.length * 46) }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart
-                        data={categoryChartData}
-                        layout="vertical"
-                        margin={{ top: 4, right: 32, left: 16, bottom: 4 }}
+              {/* Adaptive Category Ranking: Single-hue ONS Horizontal Bar (or Compact Summary when n_cat <= 1) */}
+              {categoryData.length > 0 && (
+                <ChartFrame
+                  kicker="PERINGKAT KATEGORI"
+                  title="Distribusi Kategori Aspirasi"
+                  subtitle={
+                    categoryData.length > 1
+                      ? 'Diurutkan dari kategori terbanyak. Klik batang untuk menyaring wilayah dan daftar.'
+                      : 'Ringkasan kategori dominan dalam cakupan filter aktif.'
+                  }
+                  source="Data Publik Langsung"
+                  sampleLabel={`${categoryData.length} kategori · ${total} aspirasi`}
+                  unit="aspirasi"
+                  tableHeaders={['Kategori', 'Jumlah', 'Proporsi']}
+                  tableRows={categoryData.map((c) => [c.name, c.jumlah, `${c.pct}%`])}
+                >
+                  {categoryData.length === 1 ? (
+                    <div className="v3-single-cat">
+                      <div>
+                        <span className="cat-chip">
+                          <i style={{ background: getCategoryColor(categoryData[0].name) }} />
+                          <strong>{categoryData[0].name}</strong>
+                        </span>
+                        <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>
+                          Seluruh {categoryData[0].jumlah} aspirasi (100%) dalam cakupan aktif berada pada kategori ini.
+                          Grafik perbandingan antarkategori tampil otomatis bila terdapat minimal 2 kategori.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() =>
+                          setParam('kategori', category === categoryData[0].name ? '' : categoryData[0].name)
+                        }
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
-                        <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
-                        <YAxis
-                          type="category"
-                          dataKey="name"
-                          width={122}
-                          tick={{ fontSize: 12, fill: '#0f172a', fontWeight: 560 }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip
-                          formatter={(val) => {
-                            const n = Number(val ?? 0)
-                            const pct = total ? Math.round((n / total) * 100) : 0
-                            return [`${n} aspirasi (${pct}%)`, 'Jumlah']
-                          }}
-                          contentStyle={{ borderRadius: 12, borderColor: '#cbd5e1', fontSize: 13 }}
-                        />
-                        <Bar dataKey="jumlah" radius={[0, 8, 8, 0]} maxBarSize={26}>
-                          <LabelList
-                            dataKey="jumlah"
-                            position="right"
-                            style={{ fontSize: 12, fill: '#0f172a', fontWeight: 700 }}
+                        {category === categoryData[0].name ? 'Lepas filter kategori' : 'Saring kategori ini'}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="chart-box" style={{ height: Math.max(170, categoryData.length * 42) }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={categoryData}
+                          layout="vertical"
+                          margin={{ top: 4, right: 64, left: 8, bottom: 4 }}
+                        >
+                          <XAxis type="number" hide />
+                          <YAxis
+                            type="category"
+                            dataKey="name"
+                            width={136}
+                            tick={{ fontSize: 12.5, fill: '#17212D', fontWeight: 540 }}
+                            axisLine={false}
+                            tickLine={false}
                           />
-                          {categoryChartData.map((entry) => (
-                            <Cell
-                              key={entry.name}
-                              fill={entry.color}
-                              cursor="pointer"
-                              onClick={() => setParam('kategori', category === entry.name ? '' : entry.name)}
+                          <Tooltip
+                            formatter={(val) => {
+                              const n = Number(val ?? 0)
+                              const pct = total ? Math.round((n / total) * 100) : 0
+                              return [`${n} aspirasi (${pct}%)`, 'Jumlah']
+                            }}
+                            contentStyle={{ borderRadius: 8, borderColor: '#DCE3E9', fontSize: 13 }}
+                          />
+                          <Bar
+                            dataKey="jumlah"
+                            fill={PRIMARY_DATA_COLOR}
+                            radius={[0, 6, 6, 0]}
+                            maxBarSize={24}
+                            cursor="pointer"
+                            onClick={(entry) => {
+                              const name = String(entry?.name ?? '')
+                              if (name) setParam('kategori', category === name ? '' : name)
+                            }}
+                          >
+                            <LabelList
+                              dataKey="label"
+                              position="right"
+                              style={{ fontSize: 12, fill: '#142B3B', fontWeight: 650 }}
                             />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </article>
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                </ChartFrame>
               )}
             </div>
 
+            {/* Right Column: Recent Public Activity Feed */}
             <article className="panel stack">
-              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
-                  <span className="eyebrow-tag">ALIRAN PUBLIK TERKINI</span>
-                  <h3>Aspirasi Publik Terbaru</h3>
+                  <span className="eyebrow-tag">AKTIVITAS TERBARU</span>
+                  <h3>Aspirasi Publik Terkini</h3>
                   <p className="muted" style={{ fontSize: 13 }}>
-                    Ringkasan uraian warga, lokasi, serta catatan tindak lanjut terakhir.
+                    Uraian warga beserta catatan tindak lanjut terakhir yang tercatat.
                   </p>
                 </div>
                 <Link
@@ -455,10 +494,11 @@ export function LiveDashboard() {
                   Lihat semua <ArrowRight size={14} />
                 </Link>
               </div>
-              {!publicRows ? (
-                <p className="muted">Memuat daftar terbaru…</p>
-              ) : !filtered.length ? (
-                <p className="muted">Tidak ada aspirasi publik yang cocok dengan filter aktif.</p>
+
+              {!filtered.length ? (
+                <p className="muted" style={{ fontSize: 13.5 }}>
+                  Tidak ada aspirasi publik yang cocok dengan filter aktif.
+                </p>
               ) : (
                 <div className="rich-feed-list">
                   {[...filtered]
@@ -469,7 +509,7 @@ export function LiveDashboard() {
                       const lastEvent = item.history.at(-1)
                       const dateStr = rowDate(item)
                       return (
-                        <div key={item.id} className="rich-feed-card" style={{ borderLeftColor: catColor }}>
+                        <div key={item.id} className="rich-feed-card">
                           <div className="rich-feed-top">
                             <Link
                               className="rich-feed-title"
@@ -485,7 +525,7 @@ export function LiveDashboard() {
                             >
                               {item.title}
                             </Link>
-                            <span className={'st-pill ' + stageTone(item.stage)}>{item.stage}</span>
+                            <StatusBadge value={item.stage} />
                           </div>
                           <p className="rich-feed-body">{item.body}</p>
                           {lastEvent && (
