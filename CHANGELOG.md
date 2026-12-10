@@ -3,6 +3,11 @@
 Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat release ini. Gunakan Added / Changed / Fixed / Security / Deprecated / Removed, sesuai perubahan aktual.
 
 ## [Unreleased]
+### Added & Changed — 2026-12-10 · SUP-001
+- Penyatuan jalur utama Beranda (`frontend-preview/src/landing/Landing.tsx`) dan AppShell (`Connected.tsx`) ke satu Dashboard utama Supabase (`/terhubung/dashboard`), sementara fitur AI tetap berlabel `Demo`.
+- Pembaruan desain eksekutif anti-AI-slop (`connected.css`, `LiveDashboard.tsx`) dengan *single-surface metric strip*, filter sinkron URL (`wilayah`, `kategori`, `tahap`), grafik Recharts berlabel angka langsung, dan ruang kerja Master-Detail + Linimasa (`LiveData.tsx`).
+- Penambahan peta Indonesia 3D isometrik/2D interaktif (`IndonesiaMap3D.tsx`) berbasis aset lokal `/atlas.svg` dan halaman dinamis **Analisis Kebutuhan** (`LiveNeeds.tsx`), serta paginasi penuh publik (`useAllPublic`).
+- Verifikasi: uji manual pemilik U-01 s/d U-07 pada Supabase tujuan lulus; `npm run test:database`, `npm run typecheck`, `npm run lint`, `npm run build`, dan Playwright (`tests/connected.spec.ts`, `tests/review.spec.ts` 8/8) lulus (exit 0).
 - 10 Desember 2026 · Mode Data terhubung memakai Supabase Auth dan fungsi PostgreSQL untuk alur warga, review publikasi, tindak lanjut instansi, dashboard, profil, notifikasi, artikel dan program. [Paket migrasi dan petunjuk](frontend-preview/supabase/README.md) disiapkan untuk review pemilik.
 - 10 Desember 2026 · Aspirasi Publik memiliki pilihan baca tabel uji Supabase pada `/aspirasi?sumber=supabase`. Kontrol simulasi lokal tetap tersedia.
 ### Added — 2026-12-09 · UI-PREVIEW-01

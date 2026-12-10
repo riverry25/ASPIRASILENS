@@ -1,9 +1,9 @@
 .shell {
-  --sidebar: 244px;
+  --sidebar: 252px;
   min-height: 100vh;
 }
 .shell.compact {
-  --sidebar: 76px;
+  --sidebar: 74px;
 }
 .sidebar {
   position: fixed;
@@ -12,57 +12,74 @@
   display: flex;
   flex-direction: column;
   z-index: 20;
-  padding: 20px 12px 12px;
-  background: var(--surface);
-  border-right: 1px solid var(--line);
-  transition: width 0.18s;
+  padding: 20px 12px 14px;
+  background: var(--deep-navy);
+  color: #e2e8f0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  transition: width 0.18s ease;
 }
 .sidebar > .brand {
-  margin: 4px 8px 25px;
+  margin: 4px 8px 24px;
+  color: #f8fafc;
+}
+.sidebar > .brand > span > span {
+  color: var(--mint);
 }
 .side-nav {
   overflow: auto;
   flex: 1;
   scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
 }
 .side-nav small {
   display: block;
-  color: var(--subtle);
+  color: rgba(148, 163, 184, 0.72);
   text-transform: uppercase;
   font-size: 10px;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.12em;
   font-weight: 700;
-  margin: 17px 12px 5px;
+  margin: 18px 12px 6px;
 }
 .side-nav small:first-child {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .side-nav a,
 .side-review {
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 20px;
-  font-weight: 550;
-  min-height: 37px;
-  padding: 7px 12px;
-  border-radius: 7px;
-  color: var(--muted);
+  font-weight: 500;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+  color: #cbd5e1;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 .side-nav a:hover,
 .side-review:hover {
-  background: var(--canvas);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
 }
 .side-nav a.active {
-  background: var(--pale);
-  color: var(--hover);
-  font-weight: 680;
+  background: rgba(13, 148, 136, 0.2);
+  border-left-color: var(--mint);
+  color: var(--mint);
+  font-weight: 600;
+}
+.side-nav .demo-tag {
+  background: rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
 }
 .side-review {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 0;
+  border-radius: 8px;
   margin-top: 10px;
   padding-top: 12px;
+  color: #cbd5e1;
 }
 .compact .sidebar .brand > span,
 .compact .sidebar .side-nav span,

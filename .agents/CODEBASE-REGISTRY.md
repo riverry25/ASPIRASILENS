@@ -35,7 +35,10 @@ Agar arsitektur proyek tetap rapi dan tidak tercampur, patuhi pembagian berikut:
 | :--- | :--- | :--- | :--- |
 | *Contoh: `AppPrimaryButton`* | *`lib/common/widgets/app_primary_button.dart`* | *`({required String label, VoidCallback? onPressed, bool isLoading, IconData? icon})`* | *Tombol aksi utama dengan tinggi sentuh $\ge 48\text{dp}$ dan state loading bawaan.* |
 | *Contoh: `EmptyStateView`* | *`lib/common/widgets/empty_state_view.dart`* | *`({required String title, String? subtitle, String? actionLabel, VoidCallback? onAction})`* | *Tampilan standar saat list/data kosong beserta tombol CTA.* |
-| *Contoh: `ResponsiveWrapper`* | *`lib/common/widgets/responsive_wrapper.dart`* | *`({required Widget child, double maxWidth = 960})`* | *Pembatas lebar konten agar rapi di Tablet (Medium) & Desktop (Expanded).* |
+| `Connected` | `frontend-preview/src/connected/Connected.tsx` | `default export () -> JSX.Element` | AppShell utama terhubung Supabase (memuat navigasi non-AI dinamis & tab Demo AI terpisah). |
+| `LiveDashboard` | `frontend-preview/src/connected/LiveDashboard.tsx` | `() -> JSX.Element` | Dashboard eksekutif dinamis dengan filter URL, KPI strip, peta 3D, grafik Recharts & feed. |
+| `IndonesiaMap3D` | `frontend-preview/src/connected/IndonesiaMap3D.tsx` | `({ items, selectedRegion, onSelectRegion }) -> JSX.Element` | Peta Indonesia 3D isometrik/2D berbasis `/atlas.svg` dengan pilar data & klik filter wilayah. |
+| `LiveNeeds` | `frontend-preview/src/connected/LiveNeeds.tsx` | `() -> JSX.Element` | Analisis kebutuhan dinamis dari Supabase lengkap dengan peta 3D & peringkat kategori. |
 
 ---
 

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Bell, Check, Inbox, MapPin, RefreshCw, Search, Tag } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Bell, Check, Inbox, LayoutList, List, MapPin, RefreshCw, Search, Tag } from 'lucide-react'
+import { getCategoryColor } from '../styles/tokens'
 import { rpc, message, type Account, type Row, type Article } from './api'
 
 export function useRead<T>(name: string, args: Record<string, unknown>, version: number) {
@@ -196,10 +198,12 @@ type Entry = Row & Article & { kind: string; note: string; total: number; create
 const STAGE_FILTERS = ['Semua', 'Diterima', 'Diteruskan', 'Ditanggapi', 'Ditindaklanjuti', 'Diselesaikan']
 
 export function LiveData({ scope, account }: { scope: string; account: Account }) {
+  const [searchParams] = useSearchParams()
   const [page, setPage] = useState(0),
     [version, setVersion] = useState(0),
-    [query, setQuery] = useState(''),
-    [stageFilter, setStageFilter] = useState('Semua'),
+    [query, setQuery] = useState(() => searchParams.get('wilayah') || searchParams.get('kategori') || ''),
+    [stageFilter, setStageFilter] = useState(() => searchParams.get('tahap') || 'Semua'),
+    [compactView, setCompactView] = useState(false),
     [selectedId, setSelectedId] = useState<string | null>(null)
 
   const catalog = scope === 'artikel' || scope === 'program',
@@ -252,16 +256,26 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         )}
         <div className="row" style={{ alignItems: 'center' }}>
           {!catalog && !notifications && (
-            <label className="live-search">
-              <Search size={16} />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari judul, wilayah, kategori…"
-                aria-label="Cari aspirasi"
-              />
-            </label>
+            <>
+              <div className="seg-toggle" role="group" aria-label="Mode tampilan daftar">
+                <button type="button" className={!compactView ? 'active' : ''} onClick={() => setCompactView(false)}>
+                  <LayoutList size={14} /> Daftar
+                </button>
+                <button type="button" className={compactView ? 'active' : ''} onClick={() => setCompactView(true)}>
+                  <List size={14} /> Ringkas
+                </button>
+              </div>
+              <label className="live-search">
+                <Search size={16} />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Cari judul, wilayah, kategori…"
+                  aria-label="Cari aspirasi"
+                />
+              </label>
+            </>
           )}
           <button className="btn" onClick={refresh}>
             <RefreshCw size={15} /> Muat ulang
@@ -280,11 +294,20 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
           <p className="muted">Memuat data…</p>
         </section>
       ) : !filtered.length ? (
-        <section className="panel stack">
-          <div className="row" style={{ alignItems: 'center', gap: 10 }}>
+        <section className="empty-box">
+          <span className="empty-icon" aria-hidden="true">
             <Inbox size={20} />
-            <strong>Belum ada data pada halaman ini.</strong>
-          </div>
+          </span>
+          <strong>Belum ada data pada halaman ini.</strong>
+          <p className="muted" style={{ maxWidth: 460 }}>
+            {scope === 'program'
+              ? 'Program pemerintah akan muncul di sini setelah diterbitkan oleh Administrator lengkap dengan target, realisasi, satuan, dan periode.'
+              : scope === 'artikel'
+                ? 'Artikel dan informasi publik akan muncul di sini setelah diterbitkan oleh Administrator.'
+                : scope === 'notifikasi'
+                  ? 'Pembaruan status moderasi dan tanggapan instansi atas aspirasi Anda akan tercatat otomatis di sini.'
+                  : 'Belum ada kiriman yang cocok dengan filter aktif pada cakupan ini.'}
+          </p>
           {query || stageFilter !== 'Semua' ? (
             <button
               className="btn"
@@ -356,13 +379,18 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
               <button
                 key={r.id}
                 type="button"
-                className={'md-item ' + (selected?.id === r.id ? 'active' : '')}
+                className={'md-item ' + (selected?.id === r.id ? 'active ' : '') + (compactView ? 'is-compact' : '')}
                 onClick={() => setSelectedId(r.id)}
               >
                 <span className="md-item-title">{r.title}</span>
                 <div className="md-item-meta">
                   <span className={'st-pill ' + stageTone(r.stage)}>{r.stage}</span>
-                  <span className={'st-pill ' + stageTone(r.publication)}>{r.publication}</span>
+                  {!compactView && (
+                    <span className="cat-chip">
+                      <i style={{ background: getCategoryColor(r.category) }} />
+                      {r.category}
+                    </span>
+                  )}
                   <span>
                     <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {r.region}
                   </span>
@@ -379,8 +407,9 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
                   <div className="md-item-meta">
                     <span className={'st-pill ' + stageTone(selected.stage)}>{selected.stage}</span>
                     <span className={'st-pill ' + stageTone(selected.publication)}>{selected.publication}</span>
-                    <span>
-                      <Tag size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {selected.category}
+                    <span className="cat-chip">
+                      <i style={{ background: getCategoryColor(selected.category) }} />
+                      <Tag size={12} /> {selected.category}
                     </span>
                     <span>
                       <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {selected.region}
@@ -422,15 +451,17 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         </section>
       )}
 
-      <div className="row" style={{ alignItems: 'center' }}>
-        <button className="btn" disabled={!page} onClick={() => setPage(page - 1)}>
-          Sebelumnya
-        </button>
-        <span>Halaman {page + 1}</span>
-        <button className="btn" disabled={!data || data.length < 25} onClick={() => setPage(page + 1)}>
-          Berikutnya
-        </button>
-      </div>
+      {(page > 0 || (data && data.length >= 25)) && (
+        <div className="row" style={{ alignItems: 'center' }}>
+          <button className="btn" disabled={!page} onClick={() => setPage(page - 1)}>
+            Sebelumnya
+          </button>
+          <span>Halaman {page + 1}</span>
+          <button className="btn" disabled={!data || data.length < 25} onClick={() => setPage(page + 1)}>
+            Berikutnya
+          </button>
+        </div>
+      )}
     </div>
   )
 }

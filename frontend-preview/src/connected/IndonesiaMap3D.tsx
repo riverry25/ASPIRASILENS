@@ -120,11 +120,11 @@ export function IndonesiaMap3D({
           >
             <defs>
               <pattern id="map-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-                <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(16,31,48,0.06)" strokeWidth="1" />
+                <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
               </pattern>
             </defs>
             <rect width="720" height="440" fill="url(#map-grid)" />
-            <image href="/atlas.svg" width="720" height="440" opacity="0.92" />
+            <image href="/atlas.svg" width="720" height="440" opacity="0.9" />
 
             <g className="map3d-island-labels" aria-hidden="true">
               <text x="108" y="180" transform="rotate(38 108 180)">SUMATRA</text>
@@ -143,8 +143,10 @@ export function IndonesiaMap3D({
                   ? 22 + Math.round((node.count / stats.maxCount) * 54)
                   : 0
                 : 0
-              const fill = isSelected ? 'var(--action)' : hasData ? 'var(--teal)' : 'var(--subtle)'
-              const capFill = isSelected ? 'var(--ink)' : hasData ? 'var(--action)' : 'var(--border)'
+              const fill = isSelected ? 'var(--gold)' : hasData ? 'var(--teal)' : 'rgba(226, 232, 240, 0.45)'
+              const capFill = isSelected ? 'var(--surface)' : hasData ? 'var(--pale)' : 'rgba(226, 232, 240, 0.65)'
+              const w = isSelected || isHover ? 7 : 5.5
+              const d = isSelected || isHover ? 4 : 3
 
               return (
                 <g
@@ -191,22 +193,20 @@ export function IndonesiaMap3D({
 
                   {is3D && pillarHeight > 0 && (
                     <g>
-                      <line
-                        x1={node.x}
-                        y1={node.y}
-                        x2={node.x}
-                        y2={node.y - pillarHeight}
-                        stroke={fill}
-                        strokeWidth={isSelected || isHover ? 9 : 7}
-                        strokeLinecap="round"
+                      <polygon
+                        points={`${node.x - w},${node.y} ${node.x},${node.y + d} ${node.x},${node.y + d - pillarHeight} ${node.x - w},${node.y - pillarHeight}`}
+                        fill={fill}
                       />
-                      <circle
-                        cx={node.x}
-                        cy={node.y - pillarHeight}
-                        r={isSelected || isHover ? 6.5 : 5}
+                      <polygon
+                        points={`${node.x},${node.y + d} ${node.x + w},${node.y} ${node.x + w},${node.y - pillarHeight} ${node.x},${node.y + d - pillarHeight}`}
+                        fill={fill}
+                        fillOpacity="0.72"
+                      />
+                      <polygon
+                        points={`${node.x},${node.y - d - pillarHeight} ${node.x + w},${node.y - pillarHeight} ${node.x},${node.y + d - pillarHeight} ${node.x - w},${node.y - pillarHeight}`}
                         fill={capFill}
-                        stroke="var(--surface)"
-                        strokeWidth="1.5"
+                        stroke="var(--navy)"
+                        strokeWidth="1"
                       />
                     </g>
                   )}

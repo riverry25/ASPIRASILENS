@@ -28,8 +28,9 @@ AUD-001 — audit proyek read-only. Input: root proyek di MacBook. Output: lapor
 ## 3. Catatan kerja (isi saat ada bukti)
 | Task | Requirement | Status | Evidence/test | Risiko/next |
 |---|---|---|---|---|
-| DOC-001 | Dokumentasi blueprint | PREPARED (belum dipasang) | Paket Markdown v1.0 | review/copy aman |
-| AUD-001 | Audit | TODO | — | inspeksi repo |
+| DOC-001 | Dokumentasi blueprint | PREPARED | Paket Markdown v1.0 | review/copy aman |
+| AUD-001 | Audit repo existing Python | TODO | — | inspeksi repo Python |
+| SUP-001 | Integrasi Supabase & UI/UX Dinamis Non-AI | VERIFIED (frontend-preview) | `001_integrasi.sql`, U-01 s/d U-07 oleh pemilik, `test:database`, `typecheck`, `lint`, `build`, `connected.spec.ts` & `review.spec.ts` (8/8 PASS) | Fitur AI (`FactCheck`, `Assistant`, `Lab`) tetap di jalur Demo sampai backend AI dibangun |
 
 Status: TODO, REPORTED, UNKNOWN, IN PROGRESS, BLOCKED, IMPLEMENTED (belum tes), VERIFIED, DEFERRED. Untuk test: PASS/FAIL/NOT RUN/SKIP + alasan. Catat file aktual, perubahan terakhir, dependensi, keputusan/ADR, tes dan rollback; jangan hapus histori penting. Jangan memasukkan secret/PII.
 

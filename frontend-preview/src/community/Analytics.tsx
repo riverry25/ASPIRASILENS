@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import '../connected/connected.css'
+
+const GeoIntelligenceMap = lazy(() => import('../connected/GeoIntelligenceMap'))
 import { AreaChart, Area, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
   ArrowDownRight,
@@ -151,66 +154,50 @@ function Distribution({
     </section>
   )
 }
-const mapPositions: Record<string, [number, number]> = {
-  Bandung: [175, 138],
-  Semarang: [215, 143],
-  Surabaya: [248, 143],
-  Yogyakarta: [214, 155],
-  Makassar: [311, 121],
-  Medan: [73, 57],
-}
-function RegionMap({ items, pick }: { items: Aspiration[]; pick: (v: string) => void }) {
-  const data = counts(items, 'region')
+function RegionMap({
+  items,
+  selectedRegion,
+  pick,
+  selectedCategory,
+  pickCategory,
+}: {
+  items: Aspiration[]
+  selectedRegion: string
+  pick: (v: string) => void
+  selectedCategory: string
+  pickCategory: (v: string) => void
+}) {
+  const adapted = items.map((a) => ({
+    id: a.id,
+    title: a.title,
+    body: a.body,
+    region: a.region,
+    category: a.category,
+    publication: 'disetujui',
+    stage: a.status,
+    created_at: a.date,
+    history: a.history.map((h) => ({ kind: h.title, note: h.detail, date: h.date })),
+  }))
   return (
-    <section className="panel cm-panel">
-      <PanelTitle title="Persebaran wilayah" note="Peta skematis Indonesia · simulasi" />
-      <svg
-        className="cm-map"
-        viewBox="0 0 490 194"
-        role="img"
-        aria-label="Sebaran wilayah skematis. Pilih wilayah melalui daftar di bawah peta."
-      >
-        <defs>
-          <pattern id="cm-map-grid" width="14" height="14" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r=".8" fill="var(--cm-mapgrid)" />
-          </pattern>
-        </defs>
-        <rect width="490" height="194" fill="url(#cm-map-grid)" />
-        <g className="cm-land">
-          <path d="M49 36l20 7 17 15 24 12 9 19 29 25 9 15-10 2-24-12-22-24-23-14-15-22Z" />
-          <path d="M149 130l26 1 23 7 32-2 18 4 17 9-14 2-30-3-17 2-26-8-18-1Z" />
-          <path d="M185 83l17-14 22-4 16-21 17-9 6 16-5 21 12 17-7 13-12 7-6 13-15-5-10-14-19 3-14-8Z" />
-          <path d="M310 68l12-12 18 2-8 6-15 1-4 16 7 5 14-7-2 8-12 10 10 12-5 7-11-12-4 23-9-6 3-22-6-12Z" />
-          <path d="M271 148l11 1 4 4-9 2Zm19 6 9-2 8 4-14 1Zm20 1 14-3 8 3-15 3Zm27-5 18-7 6 4-15 6Z" />
-          <path d="M369 69l6-6 3 5-4 13-5-2Zm-18 29 12-4 11 2-6 5-14 1Zm28 17 9-2 6 4-12 4Z" />
-          <path d="M392 77l13 1 7 7 15-1 16 11 24 8v30l-15-6-10-15-19-4-9-11-12 1 1-8-11-4Z" />
-        </g>
-        {data.map(({ name, value }) => {
-          const pt = mapPositions[name]
-          return (
-            pt && (
-              <g key={name}>
-                <circle
-                  cx={pt[0]}
-                  cy={pt[1]}
-                  r={4 + Math.min(8, value / 6)}
-                  className="cm-marker-halo"
-                />
-                <circle cx={pt[0]} cy={pt[1]} r="3.4" className="cm-marker" />
-              </g>
-            )
-          )
-        })}
-      </svg>
-      <div className="cm-map-list">
-        {data.map((d) => (
-          <button key={d.name} onClick={() => pick(d.name)}>
-            {d.name}
-            <b>{d.value}</b>
-          </button>
-        ))}
-      </div>
-    </section>
+    <Suspense
+      fallback={
+        <section className="cmd-deck">
+          <div className="geo-loading" role="status">
+            Memuat AspirasiLens Geo Intelligence WebGL 3D…
+          </div>
+        </section>
+      }
+    >
+      <GeoIntelligenceMap
+        items={adapted}
+        selectedRegion={selectedRegion}
+        onSelectRegion={pick}
+        selectedCategory={selectedCategory}
+        onSelectCategory={pickCategory}
+        exploreBasePath="/aspirasi"
+        sourceLabel="Preview · Data Simulasi"
+      />
+    </Suspense>
   )
 }
 export default function Analytics({ needs = false }: { needs?: boolean }) {
@@ -367,8 +354,14 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
           {!related.length && <Empty />}
         </section>
       )}
+      <RegionMap
+        items={all.filter((a) => (!source || a.source === source) && a.date >= daysBefore(days - 1))}
+        selectedRegion={region}
+        pick={setRegion}
+        selectedCategory={cat}
+        pickCategory={setCat}
+      />
       <div className="cm-two">
-        <RegionMap items={data} pick={setRegion} />
         <section className="panel cm-panel">
           <PanelTitle
             title={needs ? 'Perbandingan wilayah' : 'Topik yang dibicarakan'}

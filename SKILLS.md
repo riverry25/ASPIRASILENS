@@ -19,5 +19,7 @@ Katalog manusia, bukan pengganti `SKILL.md`. Baca AGENTS.md dahulu. Skills beris
 | [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md) | Kualitas visual, kontras WCAG, responsivitas mobile, anti-AI-slop | DESIGN, PRD, TESTING |
 | [anti-ai-writing](.agents/skills/anti-ai-writing/SKILL.md) | Audit dan penyuntingan teks ID/EN agar natural dan bebas klise AI | PRD, README, DESIGN |
 | [ci-cd-release-ready](.agents/skills/ci-cd-release-ready/SKILL.md) | Pipeline CI/CD, manajemen env aman, dan kesiapan rilis produksi | ROADMAP, SECURITY, TESTING |
+| [vercel-react-best-practices](.agents/skills/vercel-react-best-practices/SKILL.md) | Optimasi performa React, data fetching, dan efisiensi re-render | ARCHITECTURE, DESIGN |
+| [supabase-postgres-best-practices](.agents/skills/supabase-postgres-best-practices/SKILL.md) | Arsitektur PostgreSQL/Supabase, RLS, RPC, dan keamanan query | DATABASE, SECURITY |
 
 Pemakaian: agent dapat membaca skill secara otomatis atau pengguna dapat menyebut skill dengan nama/path (mis. `/project-audit` jika didukung versi Antigravity). Jika discovery tidak bekerja, minta agent membaca file secara eksplisit. Jangan membuat skill ganda dengan nama sama. Dokumentasi resmi: https://antigravity.google/docs/skills/ dan https://antigravity.google/docs/rules/ (diperiksa 9 Desember 2026). Cek workspace yang dibuka adalah root proyek; versi UI/CLI yang terpasang dapat berbeda.

@@ -17,6 +17,7 @@ import {
   MessageSquareText,
   PanelLeftClose,
   ScanSearch,
+  Search,
   ShieldCheck,
   SquarePen,
   TrendingUp,
@@ -179,10 +180,24 @@ function Workspace({
   const [version, setVersion] = useState(0),
     [compact, setCompact] = useState(false),
     [mobileNav, setMobileNav] = useState(false),
+    [cmdOpen, setCmdOpen] = useState(false),
+    [cmdQuery, setCmdQuery] = useState(''),
     [error, setError] = useState('')
   const { data: account, error: readError } = useRead<Account>('al_account', {}, version)
   const active = pages.find((p) => p.path === scope)
   const visible = pages.filter((p) => !p.roles || p.roles.includes(account?.role ?? ''))
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdQuery('')
+        setCmdOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -251,6 +266,19 @@ function Workspace({
             Ruang Publik <ChevronRight size={14} /> {active?.section ?? 'Terhubung'}
           </span>
           <div className="top-actions">
+            <button
+              type="button"
+              className="cmd-trigger"
+              onClick={() => {
+                setCmdQuery('')
+                setCmdOpen(true)
+              }}
+              aria-label="Buka pencarian cepat"
+            >
+              <Search size={15} />
+              <span>Cari halaman…</span>
+              <kbd>Ctrl K</kbd>
+            </button>
             <span className="live-pill">Data Terhubung · Supabase</span>
             {account?.role === 'Masyarakat' && (
               <Link className="icon-btn" to="/terhubung/notifikasi" aria-label="Notifikasi">
@@ -279,17 +307,19 @@ function Workspace({
         </header>
 
         <main id="main-content" className="workspace">
-          <div className="live-page-head">
-            <div>
-              <h1>{pageHeading}</h1>
-              {active?.subtitle && <p>{active.subtitle}</p>}
+          {!['transparansi', 'factcheck', 'assistant', 'laboratorium'].includes(scope) && (
+            <div className="live-page-head">
+              <div>
+                <h1>{pageHeading}</h1>
+                {active?.subtitle && <p>{active.subtitle}</p>}
+              </div>
+              {scope === 'dashboard' && account?.role === 'Masyarakat' && (
+                <Link className="btn primary" to="/terhubung/baru">
+                  <SquarePen size={16} /> Sampaikan Aspirasi
+                </Link>
+              )}
             </div>
-            {scope === 'dashboard' && account?.role === 'Masyarakat' && (
-              <Link className="btn primary" to="/terhubung/baru">
-                <SquarePen size={16} /> Sampaikan Aspirasi
-              </Link>
-            )}
-          </div>
+          )}
 
           {error && <p role="alert">{error}</p>}
           {readError && (
@@ -342,6 +372,43 @@ function Workspace({
 
       <Overlay title="Navigasi AspirasiLens" open={mobileNav} drawer onClose={() => setMobileNav(false)}>
         {sidebarContent}
+      </Overlay>
+
+      <Overlay title="Pencarian Cepat (Command Palette)" open={cmdOpen} onClose={() => setCmdOpen(false)}>
+        <div className="stack">
+          <label className="live-search" style={{ width: '100%' }}>
+            <Search size={16} />
+            <input
+              autoFocus
+              type="search"
+              value={cmdQuery}
+              onChange={(e) => setCmdQuery(e.target.value)}
+              placeholder="Ketik nama halaman atau fitur (mis. Dashboard, Kebutuhan, Moderasi)…"
+              aria-label="Cari halaman"
+            />
+          </label>
+          <div className="cmd-list">
+            {visible
+              .filter((p) => (p.title + ' ' + p.section + ' ' + p.subtitle).toLowerCase().includes(cmdQuery.trim().toLowerCase()))
+              .map((p) => (
+                <button
+                  key={p.path}
+                  type="button"
+                  className="cmd-item"
+                  onClick={() => {
+                    setCmdOpen(false)
+                    navigate('/terhubung/' + p.path)
+                  }}
+                >
+                  <p.icon size={17} />
+                  <div>
+                    <strong>{p.title}</strong>
+                    <small>{p.section} · {p.subtitle}</small>
+                  </div>
+                </button>
+              ))}
+          </div>
+        </div>
       </Overlay>
     </div>
   )
