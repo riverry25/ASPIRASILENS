@@ -144,7 +144,7 @@ export default function Landing() {
               </div>
               <div className="hero-foot">
                 <PreviewNotice />
-                <span>Independen dan berbasis bukti</span>
+                <Link className="text-link" to="/terhubung/dashboard">Buka data terhubung <ArrowUpRight size={15}/></Link>
               </div>
             </div>
             <Atlas />

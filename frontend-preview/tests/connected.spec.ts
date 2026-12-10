@@ -1,0 +1,113 @@
+import { test, expect } from '@playwright/test'
+
+test('Halaman terhubung memakai hasil RPC, menampilkan kesalahan, dan membatasi menu pengunjung', async ({ page }) => {
+  let ready = false
+  await page.route('**/rest/v1/rpc/**', async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop()
+    const fixtures: Record<string, unknown> = {
+      al_account: { role: 'Pengunjung', alias: null, region: null },
+      al_list: [
+        {
+          id: 'uji-1',
+          title: 'Jalur pejalan kaki',
+          body: 'Perbaikan jalur menuju pasar.',
+          region: 'Bandung',
+          category: 'Infrastruktur',
+          publication: 'disetujui',
+          stage: 'Ditanggapi',
+          history: [],
+        },
+      ],
+      al_dashboard: [{ stage: 'Ditanggapi', total: 1 }],
+    }
+    const failure = name === 'al_list' && !ready
+    await route.fulfill({
+      status: failure ? 503 : 200,
+      contentType: 'application/json',
+      body: JSON.stringify(failure ? { message: 'Gangguan simulasi' } : fixtures[name ?? '']),
+    })
+  })
+  await page.goto('/terhubung/dashboard')
+  await expect(page.getByRole('heading', { name: '1 aspirasi publik' })).toBeVisible({ timeout: 20000 })
+  await expect(page.getByRole('link', { name: 'Moderasi', exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Aspirasi Publik', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Permintaan gagal')
+  ready = true
+  await page.getByRole('button', { name: 'Muat ulang' }).click()
+  await page.getByText('Jalur pejalan kaki', { exact: true }).click()
+  await expect(page.getByText('Perbaikan jalur menuju pasar.')).toBeVisible()
+  await page.goto('/terhubung/moderasi')
+  await expect(page.getByText('Halaman ini tidak tersedia untuk peran Pengunjung.')).toBeVisible()
+})
+
+test('Pendaftaran, login warga, pengiriman dan pelacakan lewat antarmuka Supabase', async ({ page }) => {
+  let submitted: Record<string, string> | undefined
+  let signedIn = false
+  const uid = '11111111-1111-4111-8111-111111111100'
+  const user = {
+    id: uid,
+    aud: 'authenticated',
+    email: 'warga@example.invalid',
+    app_metadata: {},
+    user_metadata: {},
+    created_at: new Date().toISOString(),
+  }
+  await page.route('**/auth/v1/**', async (route) => {
+    const login = route.request().url().includes('/token')
+    signedIn = login
+    const token = login
+      ? {
+          access_token: 'fixture-test-only',
+          refresh_token: 'fixture-refresh-only',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user,
+        }
+      : user
+    await route.fulfill({ json: token })
+  })
+  await page.route('**/rest/v1/rpc/**', async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop()
+    if (name === 'al_submit') submitted = route.request().postDataJSON()
+    const data =
+      name === 'al_account'
+        ? { role: signedIn ? 'Masyarakat' : 'Pengunjung', alias: null, region: null }
+        : name === 'al_submit'
+          ? submitted?.p_id
+          : submitted
+            ? [
+                {
+                  id: submitted.p_id,
+                  title: submitted.p_title,
+                  body: submitted.p_body,
+                  region: submitted.p_region,
+                  category: submitted.p_category,
+                  stage: 'Diterima',
+                  publication: 'menunggu',
+                  history: [],
+                },
+              ]
+            : []
+    await route.fulfill({ json: data })
+  })
+  await page.goto('/terhubung/akun')
+  await page.getByRole('button', { name: 'Buat akun warga' }).click()
+  const fillAccount = async () => {
+    await page.getByLabel('Email', { exact: true }).fill(user.email)
+    await page.getByLabel('Kata sandi').fill('contoh-fixture-test')
+  }
+  await fillAccount()
+  await page.getByRole('button', { name: 'Daftar', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Permintaan pendaftaran diproses')
+  await page.getByRole('button', { name: 'Sudah punya akun' }).click()
+  await fillAccount()
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click()
+  await page.getByRole('link', { name: 'Sampaikan Aspirasi' }).click()
+  await page.getByLabel('Judul').fill('Penerangan area pasar')
+  await page.getByLabel('Wilayah layanan').fill('Bandung')
+  await page.getByLabel('Isi aspirasi').fill('Mohon tinjau penerangan pada area pasar contoh.')
+  await page.getByRole('button', { name: 'Kirim untuk ditinjau' }).click()
+  await page.getByRole('link', { name: 'Lacak aspirasi saya' }).click()
+  await expect(page.getByText('Penerangan area pasar', { exact: true })).toBeVisible()
+  expect(submitted?.p_region).toBe('Bandung')
+})

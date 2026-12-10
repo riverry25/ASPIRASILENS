@@ -4,6 +4,7 @@ import { Bell, ChevronLeft, ChevronRight, Plus, SlidersHorizontal } from 'lucide
 import { usePreview } from '../state'
 import { categories, publicItems, regions, statuses, types } from './data'
 import { Detail, Empty, PanelTitle, Row, SearchField, SelectField } from './parts'
+import PublicDatabase from './PublicDatabase'
 export default function Explore({ mine = false }: { mine?: boolean }) {
   const { items } = usePreview(),
     [params, setParams] = useSearchParams()
@@ -69,6 +70,11 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
   )[0]
   return (
     <div className="cm cm-flow">
+      {!mine && <nav className="row" aria-label="Sumber aspirasi">
+        <Link className="btn" to="/aspirasi" aria-current={params.get('sumber') !== 'supabase' ? 'page' : undefined}>Simulasi lokal</Link>
+        <Link className="btn" to="/aspirasi?sumber=supabase" aria-current={params.get('sumber') === 'supabase' ? 'page' : undefined}>Data uji Supabase</Link>
+      </nav>}
+      {!mine && params.get('sumber') === 'supabase' ? <PublicDatabase /> : <>
       {mine && (
         <section className="cm-dark-feature">
           <div>
@@ -170,6 +176,7 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
         </div>
       </section>
       {selected && <Detail item={selected} open={select} onClose={() => select()} similar={all} />}
+      </>}
     </div>
   )
 }

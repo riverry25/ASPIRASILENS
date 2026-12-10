@@ -3,6 +3,8 @@
 Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat release ini. Gunakan Added / Changed / Fixed / Security / Deprecated / Removed, sesuai perubahan aktual.
 
 ## [Unreleased]
+- 10 Desember 2026 · Mode Data terhubung memakai Supabase Auth dan fungsi PostgreSQL untuk alur warga, review publikasi, tindak lanjut instansi, dashboard, profil, notifikasi, artikel dan program. [Paket migrasi dan petunjuk](frontend-preview/supabase/README.md) disiapkan untuk review pemilik.
+- 10 Desember 2026 · Aspirasi Publik memiliki pilihan baca tabel uji Supabase pada `/aspirasi?sumber=supabase`. Kontrol simulasi lokal tetap tersedia.
 ### Added — 2026-12-09 · UI-PREVIEW-01
 - Preview React terisolasi untuk desain F-01 hingga F-18 tersedia di `frontend-preview/`. Sebanyak 18 kelompok halaman dan satu panduan reviewer dapat dibuka melalui 23 rute lokal.
 - Simulasi mencakup pengiriman aspirasi, moderasi, tanggapan instansi, penelusuran bukti, percakapan, anotasi, evaluasi sintetis, serta reset sesi. Akun, data dan layanan berada di memori browser.

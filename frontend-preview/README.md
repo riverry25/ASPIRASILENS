@@ -1,5 +1,7 @@
 # AspirasiLens — preview interaktif
 
+**Mode Data terhubung.** Integrasi akun, aspirasi, moderasi, portal instansi, katalog dan dasbor memiliki [skrip SQL dan panduan penerapan](supabase/README.md). Buka [/terhubung/dashboard](http://localhost:5173/terhubung/dashboard) untuk menggunakan data Supabase. Panduan berikut menjelaskan mode simulasi.
+
 Preview lokal untuk meninjau alur partisipasi warga, pelacakan layanan, dan penelusuran bukti. Beranda memuat atlas Indonesia yang dapat dijelajahi. [Panduan preview](http://localhost:5173/preview-guide) menyediakan tautan ke seluruh halaman serta pilihan peran.
 
 ## Menjalankan preview

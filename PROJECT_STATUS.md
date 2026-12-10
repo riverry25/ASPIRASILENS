@@ -1,5 +1,11 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+10 Desember 2026 · Paket integrasi lokal Supabase untuk F-01/02/03/07/11/12/13/17 tersedia di `/terhubung/dashboard`. Migrasi PostgreSQL dan penugasan petugas di proyek tujuan menunggu pemilik. Pengujian kontrak database memakai PGlite, Auth dan Data API pada tes browser menggunakan respons sintetis. [Keputusan dan lingkup](docs/decisions/ADR-001-mode-supabase.md).
+
+Verifikasi lokal paket integrasi: `npm run test:database`, `npm run lint`, `npm run build`, dan `npm test` lulus dengan exit 0. Sebanyak 26 tes Playwright lulus. Lima halaman pengunjung mode terhubung juga diperiksa di Chrome pada lebar 320 px.
+
+10 Desember 2026 · Integrasi baca tabel sintetis `aspirasi_uji` terverifikasi di Chrome. Halaman sumber Supabase menampilkan Contoh A dan menyembunyikan Contoh B. Build TypeScript/Vite dan lint lulus. Pengiriman aspirasi tetap memakai simulasi lokal. Pilih sumber Simulasi lokal untuk kembali ke fixture.
+
 Update awal: 9 Desember 2026 | Blueprint 1.0 | Fase aktif: 0 | Task aktif: AUD-001 | Audit approval: **BELUM**.
 
 Dokumen ini menjadi sumber kebenaran progres aktual, bukan daftar fitur target. Perbarui setelah tugas disetujui dan dikerjakan. Jangan mengubah status menjadi VERIFIED tanpa bukti.

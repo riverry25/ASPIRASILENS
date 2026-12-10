@@ -7,6 +7,7 @@ import { authRoutes } from './navigation'
 const Community = lazy(() => import('./community/Community'))
 const Research = lazy(() => import('./research/Research'))
 const Operations = lazy(() => import('./operations/Operations'))
+const Connected = lazy(() => import('./connected/Connected'))
 const groups = [
   { routes: ['/dashboard', '/aspirasi', '/aspirasi/saya', '/aspirasi/baru', '/kebutuhan', '/instansi', '/moderasi'], Page: Community },
   { routes: ['/factcheck', '/assistant', '/program', '/informasi', '/transparansi'], Page: Research },
@@ -27,6 +28,7 @@ export default function App() {
     >
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/terhubung/*" element={<Connected />} />
         {authRoutes.map(([p]) => (
           <Route key={p} path={p} element={<Operations />} />
         ))}
