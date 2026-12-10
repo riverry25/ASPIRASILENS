@@ -56,7 +56,11 @@ function Action({ row, scope, refresh }: { row: Row; scope: string; refresh: () 
         </select>
       </label>
       <label className="field">
-        {scope === 'instansi' ? 'Tanggapan yang akan dipublikasikan' : 'Alasan keputusan untuk warga'}
+        {scope === 'instansi'
+          ? next[row.stage] === 'Diselesaikan'
+            ? 'Catatan penyelesaian & rujukan bukti / konfirmasi yang dapat ditelusuri'
+            : 'Tanggapan resmi yang akan dipublikasikan'
+          : 'Alasan keputusan untuk warga'}
         <textarea required minLength={8} maxLength={1500} name="note" />
       </label>
       <button disabled={busy} className="btn primary">

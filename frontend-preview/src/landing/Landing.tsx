@@ -105,7 +105,7 @@ export default function Landing() {
             <button className="public-controls" title="Kontrol preview" aria-label="Kontrol preview" onClick={() => setReview(true)}>
               <SlidersHorizontal size={18} />
             </button>
-            <Link className="enter" to="/login">
+            <Link className="enter" to="/terhubung/akun">
               Masuk <ArrowUpRight size={15} />
             </Link>
             <button className="icon-btn mobile-toggle" aria-label="Buka menu" onClick={() => setMenu(true)}>
@@ -132,19 +132,19 @@ export default function Landing() {
               </p>
               <div className="hero-actions">
                 <Button asChild>
-                  <Link to="/aspirasi/baru" onClick={() => setRole('Masyarakat')}>
+                  <Link to="/terhubung/baru">
                     <SquarePen size={17} /> Sampaikan aspirasi
                   </Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link to="/dashboard">
+                  <Link to="/terhubung/dashboard">
                     Jelajahi data publik <ArrowRight size={16} />
                   </Link>
                 </Button>
               </div>
               <div className="hero-foot">
                 <PreviewNotice />
-                <Link className="text-link" to="/terhubung/dashboard">Buka data terhubung <ArrowUpRight size={15}/></Link>
+                <Link className="text-link" to="/dashboard">Buka Mode Demo (Simulasi) <ArrowUpRight size={15}/></Link>
               </div>
             </div>
             <Atlas />
