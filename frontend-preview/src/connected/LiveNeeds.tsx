@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { DatedTrend } from './DatedTrend'
 import { inSnapshot } from './geoData'
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { Inbox, RefreshCw, RotateCcw } from 'lucide-react'
+import { Inbox, RefreshCw, RotateCcw, Sparkles } from 'lucide-react'
 import {
   Bar,
   BarChart,
@@ -146,6 +146,34 @@ export function LiveNeeds() {
         </section>
       ) : (
         <>
+          <section className="needs-hero" aria-label="Sorotan analisis kebutuhan">
+            <div>
+              <small>
+                <Sparkles size={13} /> PRIORITAS KEBUTUHAN TERBANYAK
+              </small>
+              <h2>{categoryRank[0]?.name ?? 'Analisis Kebutuhan Publik'}</h2>
+              <p>
+                {categoryRank[0]
+                  ? `${categoryRank[0].jumlah} dari ${filtered.length} aspirasi (${Math.round((categoryRank[0].jumlah / Math.max(1, filtered.length)) * 100)}%) berpusat pada isu ${categoryRank[0].name.toLowerCase()}. Jelajahi relasi kata & wilayah pada jejaring di bawah.`
+                  : 'Gunakan jejaring topik semantik dan peta 3D untuk membandingkan kebutuhan layanan antarwilayah.'}
+              </p>
+            </div>
+            <div className="needs-hero-stats">
+              <div>
+                <strong>{filtered.length}</strong>
+                <span>Aspirasi aktif</span>
+              </div>
+              <div>
+                <strong>{categoryRank.length}</strong>
+                <span>Kategori isu</span>
+              </div>
+              <div>
+                <strong>{heatmap.regions.length}</strong>
+                <span>Wilayah terdata</span>
+              </div>
+            </div>
+          </section>
+
           <TopicNetwork
             items={filtered}
             onSelectStage={setStage}
@@ -254,7 +282,8 @@ export function LiveNeeds() {
                               style={{
                                 fontVariantNumeric: 'tabular-nums',
                                 fontWeight: val ? 650 : 400,
-                                background: val ? `rgba(13, 148, 136, ${alpha.toFixed(2)})` : 'transparent',
+                                background: val ? `rgba(37, 99, 235, ${alpha.toFixed(2)})` : 'transparent',
+                                color: val && alpha > 0.35 ? '#ffffff' : 'inherit',
                               }}
                             >
                               <button

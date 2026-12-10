@@ -33,6 +33,7 @@ import { Login, nextRouteForRole, Profile, Submission } from './LiveForms'
 import '../research/research.css'
 import '../operations/operations.css'
 import './connected.css'
+import './v3-studio.css'
 
 const Transparency = lazy(() => import('../research/Transparency'))
 const Factcheck = lazy(() => import('../research/Factcheck'))

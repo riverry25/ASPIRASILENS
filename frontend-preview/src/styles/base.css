@@ -1,40 +1,62 @@
 :root {
-  --deep-navy: #0b1826;
-  --navy: #101f30;
-  --ocean-navy: #142d40;
-  --sec-navy: #1e3a4c;
-  --teal: #0d9488;
-  --action: #0f766e;
-  --hover: #115e59;
-  --mint: #5eead4;
-  --soft-mint: #d1fae5;
+  /* V3.0 Precision Civic Intelligence Palette — Obsidian Slate + Electric Cobalt + Signal Cyan */
+  --deep-navy: #090d16;
+  --navy: #0f172a;
+  --ocean-navy: #121b2e;
+  --sec-navy: #1e293b;
+  --teal: #0284c7;
+  --action: #2563eb;
+  --hover: #1d4ed8;
+  --indigo: #4f46e5;
+  --mint: #38bdf8;
+  --soft-mint: #e0f2fe;
   --info: #2563eb;
-  --canvas: #f1f5f9;
+
+  /* Architectural Surfaces & Depth */
+  --canvas: #f4f7fb;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
+  --surface-2: #edf2f9;
+  --surface-tint: #f8fafd;
   --border: #cbd5e1;
   --line: #e2e8f0;
-  --ink: #0f172a;
+
+  /* Ink & Hierarchy */
+  --ink: #0b1220;
   --muted: #475569;
   --subtle: #64748b;
-  --pale: #e6f6f3;
-  --success: #166534;
-  --success-bg: #dcfce7;
-  --warning: #92400e;
-  --warning-bg: #fef3c7;
+  --pale: #eff6ff;
+  --pale-border: #bfdbfe;
+
+  /* Semantic Status */
+  --success: #047857;
+  --success-bg: #ecfdf5;
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
   --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --neutral-bg: #f1f5f9;
+  --danger-bg: #fef2f2;
+  --neutral-bg: #eef2f7;
   --focus: #2563eb;
-  --cream: #f9f9f3;
-  --gold: #f0c982;
-  --dark-teal: #142d40;
-  --radius: 12px;
-  --sans: "Inter Variable", Inter, system-ui, sans-serif;
+
+  /* Accent Surfaces (Replacing dated beige/emerald) */
+  --cream: #eef3fa;
+  --gold: #f59e0b;
+  --dark-teal: #0c1628;
+
+  /* Shadows & Radii */
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-xs: 0 1px 2px rgba(9, 13, 22, 0.04);
+  --shadow-sm: 0 1px 3px rgba(9, 13, 22, 0.05), 0 8px 20px -12px rgba(15, 23, 42, 0.12);
+  --shadow-md: 0 4px 12px -2px rgba(9, 13, 22, 0.07), 0 16px 36px -14px rgba(15, 23, 42, 0.16);
+  --shadow-glow: 0 0 0 1px rgba(37, 99, 235, 0.14), 0 12px 30px -12px rgba(37, 99, 235, 0.25);
+
+  /* Typography */
+  --sans: "Inter Variable", Inter, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --t-caption: 12px;
   --t-small: 13px;
   --t-body: 15px;
-  --t-heading: clamp(26px, 3vw, 32px);
+  --t-heading: clamp(26px, 3vw, 34px);
   font-family: var(--sans);
   font-optical-sizing: auto;
   color: var(--ink);
@@ -49,6 +71,8 @@
 body {
   margin: 0;
   min-width: 300px;
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
 }
 h1,
 h2,
@@ -61,9 +85,9 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.035em;
+  font-weight: 680;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
 }
 h1 {
   font-size: var(--t-heading);
@@ -95,7 +119,7 @@ button {
   color: inherit;
 }
 button:disabled {
-  opacity: 0.55;
+  opacity: 0.52;
   cursor: not-allowed;
 }
 button,
@@ -107,21 +131,29 @@ button:active:not(:disabled),
   transform: translateY(1px);
 }
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
 }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
 textarea,
 select {
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--ink);
-  padding: 9px 12px;
-  min-height: 42px;
+  padding: 10px 13px;
+  min-height: 44px;
   max-width: 100%;
   font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  outline: none;
 }
 input[type="checkbox"],
 input[type="radio"],
@@ -130,7 +162,7 @@ progress {
 }
 textarea {
   resize: vertical;
-  min-height: 90px;
+  min-height: 96px;
 }
 small {
   font-size: var(--t-caption);
@@ -147,11 +179,14 @@ th,
 td {
   text-align: left;
   border-bottom: 1px solid var(--line);
-  padding: 12px;
+  padding: 12px 14px;
 }
 th {
-  background: var(--canvas);
-  font-weight: 600;
+  background: var(--surface-tint);
+  font-weight: 620;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 progress {

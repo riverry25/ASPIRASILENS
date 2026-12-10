@@ -331,7 +331,7 @@ export default function GeoIntelligenceMap({
                 </strong>
                 <div className="geo-legend-items">
                   <span>
-                    <i style={{ background: '#5EEAD4' }} /> Terpilih
+                    <i style={{ background: '#38BDF8' }} /> Terpilih
                   </span>
                   {[...new Set(aggregated.cities.filter((c) => c.count).map((c) => c.topCategory))].map((name) => (
                     <span key={name}>

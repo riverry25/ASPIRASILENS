@@ -1,31 +1,22 @@
 # 🗂️ Katalog & Indeks Kode Terpusat (Codebase Registry: `/core`, `/common`, & `Services`)
 
 > **PANDUAN HEMAT TOKEN UNTUK AI AGENT (MANDATORY WRITE-THROUGH INDEX):**
-> 1. **BACA FILE INI DULU SEBELUM NGODING:** Sebelum membuat fungsi helper, formatter, validator, widget UI umum, atau service/repository baru, **baca tabel di bawah ini**. Jika sudah ada, langsung `import` dan gunakan sesuai *Signature*-nya **tanpa perlu membuka/membaca isi file aslinya** (kecuali ingin memodifikasi file tersebut).
-> 2. **WAJIB UPDATE SAAT MENAMBAH / MENGUBAH / MENGHAPUS:** Setiap kali Anda menambahkan, mengubah parameter/return, atau menghapus fungsi/service/komponen di `/core`, `/common`, atau `Services`, Anda **WAJIB memperbarui tabel di file ini pada giliran (turn) yang sama**.
-> 3. **FORMAT HEMAT TOKEN (ULTRA-COMPACT):** Tulis **1 baris per item**. Dilarang menaruh blok kode panjang di file ini agar ukuran file tetap kecil ($\le 800$ token) dan cepat dibaca.
+> 1. **BACA FILE INI DULU SEBELUM NGODING:** Cek tabel di bawah sebelum membuat helper, token, komponen UI, atau service baru.
+> 2. **WAJIB UPDATE SAAT MENAMBAH / MENGUBAH / MENGHAPUS:** Sinkronkan baris 1-baris per item pada giliran yang sama.
+> 3. **FORMAT HEMAT TOKEN:** 1 baris padat per item tanpa blok kode panjang.
 
 ---
 
-## Panduan Penempatan Folder: `/core` vs `/common`
-
-Agar arsitektur proyek tetap rapi dan tidak tercampur, patuhi pembagian berikut:
-- **`/core` (Mesin & Pondasi Aplikasi):** Hanya untuk konfigurasi tingkat aplikasi yang dipasang sekali, seperti *Theme Tokens (`AppColors`, `AppTypography`), HTTP/API Client, Database/Supabase/Firebase Initializer, Error/Result Wrapper (`Result<T>`, `Failure`), Router & Auth Guards, Localization (`AppStrings`),* dan *Env Config*.
-- **`/common` atau `/shared` (Komponen & Alat Pakai Ulang):** Untuk potongan kode yang dipakai berulang lintas fitur, dibagi menjadi:
-  - `/common/widgets` (atau `/shared/components`): Tombol, Input, Dialog, Empty State, Loading Skeleton, Responsive Wrapper.
-  - `/common/utils` (atau `/shared/utils`): Formatter (Rupiah/Tanggal), Validator form, Debouncer, Extension helper.
-- **`Services & Repositories` (Layanan Bisnis & Data):** Service lintas fitur atau repository pengelola data/API utama.
-
----
-
-## 1. Kategori `/core` — Infrastruktur & Pondasi Aplikasi
+## 1. Kategori `/core` — Infrastruktur, Token Desain & Pondasi Aplikasi
 
 | Nama Class / Modul | Lokasi File (`Path`) | Signature Utama (`Method / Getter -> Return`) | Kegunaan Singkat (1 Kalimat) |
 | :--- | :--- | :--- | :--- |
-| *Contoh: `AppColors`* | *`lib/core/theme/app_colors.dart`* | *`.primary`, `.surface`, `.canvas`, `.ink`, `.muted` -> `Color`* | *Token warna semantik tunggal (otomatis adaptif Light & Dark mode).* |
-| *Contoh: `AppTypography`* | *`lib/core/theme/app_typography.dart`* | *`.headlineLarge`, `.titleMedium`, `.bodyMedium`, `.labelSmall` -> `TextStyle`* | *Hirarki tipografi tunggal proyek; modifikasi hanya via `.copyWith()`.* |
-| *Contoh: `ApiClient` / `SupabaseConfig`* | *`lib/core/network/api_client.dart`* | *`get(path, {query})`, `post(path, {body})` -> `Future<Result<T>>`* | *Instance HTTP/Supabase client terpusat lengkap dengan auth header & timeout.* |
-| *Contoh: `Result<T>`* | *`lib/core/error/result.dart`* | *`Result.ok(T data)`, `Result.err(AppFailure error)`* | *Pembungkus hasil operasi async agar bebas try-catch berulang di UI.* |
+| `V3 Base Tokens` | `frontend-preview/src/styles/base.css` | CSS vars `--deep-navy`, `--action`, `--mint`, `--canvas`, `--surface`, `--shadow-*` | Sumber kebenaran warna V3.0 (Obsidian Slate + Electric Cobalt + Signal Cyan) dan tipografi global. |
+| `Semantic Tokens` | `frontend-preview/src/styles/tokens.ts` | `CATEGORY_COLORS`, `STAGE_COLORS`, `STAGE_ORDER`, `getCategoryColor(cat) -> string` | Pemetaan warna semantik kategori aspirasi dan urutan tahap layanan untuk grafik & peta 3D. |
+| `V3 Theme Layer` | `frontend-preview/src/styles/theme-v3.css` | Global theme overrides untuk `.cmd-deck`, `.research`, `.op-workspace`, `.cm` | Penyelaras visual V3.0 lintas modul agar konsisten antara mode terhubung dan demo. |
+| `Supabase API Client` | `frontend-preview/src/connected/api.ts` | `database() -> SupabaseClient`, `rpc<T>(name, args) -> Promise<T>`, `message(err) -> string` | Klien tunggal Supabase Auth + pemanggil fungsi RPC `al_*` dengan sanitasi error. |
+| `Preview State` | `frontend-preview/src/state.tsx` | `PreviewProvider`, `usePreview()`, `useMemory<T>(key, init)` | State sesi in-memory untuk mode preview simulasi, role switcher, toast, dan reset. |
+| `App Navigation` | `frontend-preview/src/navigation.ts` | `nav`, `authRoutes`, `allowed(entry, role) -> boolean` | Daftar rute, ikon, deskripsi, dan hak akses menu mode preview. |
 
 ---
 
@@ -33,29 +24,29 @@ Agar arsitektur proyek tetap rapi dan tidak tercampur, patuhi pembagian berikut:
 
 | Nama Komponen / Widget | Lokasi File (`Path`) | Parameter Utama (`Props / Args`) | Kegunaan Singkat (1 Kalimat) |
 | :--- | :--- | :--- | :--- |
-| *Contoh: `AppPrimaryButton`* | *`lib/common/widgets/app_primary_button.dart`* | *`({required String label, VoidCallback? onPressed, bool isLoading, IconData? icon})`* | *Tombol aksi utama dengan tinggi sentuh $\ge 48\text{dp}$ dan state loading bawaan.* |
-| *Contoh: `EmptyStateView`* | *`lib/common/widgets/empty_state_view.dart`* | *`({required String title, String? subtitle, String? actionLabel, VoidCallback? onAction})`* | *Tampilan standar saat list/data kosong beserta tombol CTA.* |
-| `Connected` | `frontend-preview/src/connected/Connected.tsx` | `default export () -> JSX.Element` | AppShell utama terhubung Supabase (memuat navigasi non-AI dinamis & tab Demo AI terpisah). |
-| `LiveDashboard` | `frontend-preview/src/connected/LiveDashboard.tsx` | `() -> JSX.Element` | Dashboard eksekutif dinamis dengan filter URL, KPI strip, peta 3D, grafik Recharts & feed. |
-| `IndonesiaMap3D` | `frontend-preview/src/connected/IndonesiaMap3D.tsx` | `({ items, selectedRegion, onSelectRegion }) -> JSX.Element` | Peta Indonesia 3D isometrik/2D berbasis `/atlas.svg` dengan pilar data & klik filter wilayah. |
-| `LiveNeeds` | `frontend-preview/src/connected/LiveNeeds.tsx` | `() -> JSX.Element` | Analisis kebutuhan dinamis dari Supabase lengkap dengan peta 3D & peringkat kategori. |
+| `Brand`, `PreviewNotice`, `Overlay` | `frontend-preview/src/components/shared.tsx` | `Overlay({ title, open, onClose, drawer?, children })` | Logo merek, lencana simulasi, dan modal/drawer aksesibel berbasis Radix Dialog. |
+| `Button` | `frontend-preview/src/components/ui/button.tsx` | `Button({ asChild?, variant?, size?, ...props })` | Tombol shadcn/ui berbasis CVA + Radix Slot dengan varian primary/outline/ghost. |
+| `Atlas` | `frontend-preview/src/landing/Atlas.tsx` | `Atlas()` | Hero Atlas 3D WebGL MapLibre Nusantara interaktif dengan fallback SVG & tab Alur NLP. |
+| `GeoIntelligenceMap` | `frontend-preview/src/connected/GeoIntelligenceMap.tsx` | `GeoIntelligenceMap({ items, selectedRegion, onSelectRegion, ... })` | Command Deck peta 3D ekstrusi WebGL Indonesia lengkap dengan kontrol layer & time machine. |
+| `TopicNetwork` | `frontend-preview/src/connected/TopicNetwork.tsx` | `TopicNetwork({ items, selectedCategory, onSelectCategory, onSelectRegion, ... })` | Obsidian Knowledge Graph Studio dengan 3 mode layout (Radial, Alur, Relasi) & panel inspektor. |
+| `DatedTrend` | `frontend-preview/src/connected/DatedTrend.tsx` | `DatedTrend({ rows })` | Panel riwayat publik temporal dengan 4 KPI, AreaChart multi-hari, atau rincian aktivitas 1-hari. |
 
 ---
 
-## 3. Kategori `/common/utils` — Helper, Formatter, Validator, & Extension
+## 3. Kategori `/common/utils` — Helper, Formatter, Validator, & Geo Utilities
 
 | Nama Fungsi / Helper | Lokasi File (`Path`) | Signature (`Input Params -> Return Type`) | Kegunaan Singkat (1 Kalimat) |
 | :--- | :--- | :--- | :--- |
-| *Contoh: `CurrencyFormatter`* | *`lib/common/utils/currency_formatter.dart`* | *`formatIdr(num value, {bool withSymbol = true}) -> String`* | *Mengubah angka menjadi format mata uang Rupiah (contoh: `Rp 150.000`).* |
-| *Contoh: `DateFormatter`* | *`lib/common/utils/date_formatter.dart`* | *`formatShortDate(DateTime date) -> String`, `timeAgo(DateTime date) -> String`* | *Format tanggal lokal (`16 Nov 2026`) dan waktu relatif (`5 menit lalu`).* |
-| *Contoh: `FormValidators`* | *`lib/common/utils/form_validators.dart`* | *`required(String? val)`, `email(String? val)`, `minLength(String? val, int n) -> String?`* | *Validator standar untuk field input form.* |
-| *Contoh: `ScreenBreakpointsExt`* | *`lib/common/extensions/context_ext.dart`* | *`context.isCompact`, `context.isMedium`, `context.isExpanded -> bool`* | *Cek ukuran layar aktif secara instan untuk percabangan layout responsif.* |
+| `Community Helpers` | `frontend-preview/src/community/data.ts` | `formatDate(d)`, `hasPersonalData(t)`, `suggestedCategory(b)`, `publicItems(items)`, `counts(items, key)` | Formatter tanggal lokal, deteksi pola PII dasar, saran kategori, dan agregasi data preview. |
+| `Geo Data & Sources` | `frontend-preview/src/connected/geoData.ts`, `geoSources.ts` | `CITIES`, `rowDate(r)`, `inSnapshot(r, day)`, `exploreUrl(...)`, `aggregateCities()`, `buildGeoSources()` | Utilitas agregasi spasial kota Indonesia dan pembentuk GeoJSON 3D untuk MapLibre. |
 
 ---
 
-## 4. Kategori `Services & Repositories` — Layanan Bisnis & Integrasi Data
+## 4. Kategori `Services & Repositories` — Layanan Data & Integrasi
 
 | Nama Service / Repo | Lokasi File (`Path`) | Method Utama (`Signature -> Return Type`) | Kegunaan Singkat (1 Kalimat) |
 | :--- | :--- | :--- | :--- |
-| *Contoh: `AuthService`* | *`lib/features/auth/data/auth_service.dart`* | *`signIn(email, pass) -> Future<Result<User>>`, `signOut() -> Future<void>`, `currentUser -> User?`* | *Mengelola sesi login, logout, dan state autentikasi pengguna aktif.* |
-| *Contoh: `LocalStorageService`* | *`lib/common/services/local_storage_service.dart`* | *`getString(key) -> String?`, `setString(key, val) -> Future<bool>`, `remove(key)`* | *Penyimpanan preferensi lokal ringan (tema, onboarding flag, cache sederhana).* |
+| `Live Data Hooks` | `frontend-preview/src/connected/LiveData.tsx` | `useRead<T>(name, args, version, collection?)`, `useAllPublic(version)`, `stageTone(val)` | Hook pembacaan RPC Supabase (termasuk paginasi koleksi penuh) dan helper tone status. |
+| `Collection Reader` | `frontend-preview/src/connected/readCollection.ts` | `readCollection(name, args, isActive) -> Promise<unknown[]>` | Pembaca batch berhalaman untuk mengambil koleksi data publik Supabase secara aman. |
+| `Assistant Service` | `frontend-preview/src/research/assistant-service.ts` | `prompts`, `answer(prompt, items) -> Reply` | Layanan jawaban terprogram untuk mode demonstrasi AI Assistant. |
+| `NLP Lab Service` | `frontend-preview/src/operations/services.ts` | `analyzeText(input, candidates)`, `modelRegistry`, `nextComment(source, rows)` | Simulator 12 tahap pipeline NLP bahasa Indonesia dan registri model untuk AI Laboratory. |

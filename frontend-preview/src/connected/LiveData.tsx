@@ -1,9 +1,24 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Bell, Check, Inbox, LayoutList, List, MapPin, RefreshCw, Search, Tag } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import {
+  ArrowRight,
+  Bell,
+  Check,
+  Clock3,
+  FileText,
+  Inbox,
+  Landmark,
+  LayoutList,
+  List,
+  MapPin,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Tag,
+} from 'lucide-react'
 import { readCollection } from './readCollection'
 import { inSnapshot } from './geoData'
-import { getCategoryColor } from '../styles/tokens'
+import { getCategoryColor, STAGE_ORDER } from '../styles/tokens'
 import { rpc, message, type Account, type Row, type Article } from './api'
 
 export function useRead<T>(name: string, args: Record<string, unknown>, version: number, collection = false) {
@@ -321,6 +336,27 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         </div>
       </div>
 
+      {!catalog && !notifications && data && data.length > 0 && (
+        <section className="scope-strip" aria-label="Ringkasan cakupan daftar">
+          <div className="scope-kpi">
+            <small>Total Tercatat</small>
+            <strong>{filtered.length}</strong>
+          </div>
+          <div className="scope-kpi">
+            <small>Diterima / Diteruskan</small>
+            <strong>{filtered.filter((r) => ['Diterima', 'Diteruskan'].includes(r.stage)).length}</strong>
+          </div>
+          <div className="scope-kpi">
+            <small>Ditanggapi / Ditindaklanjuti</small>
+            <strong>{filtered.filter((r) => ['Ditanggapi', 'Ditindaklanjuti'].includes(r.stage)).length}</strong>
+          </div>
+          <div className="scope-kpi">
+            <small>Diselesaikan</small>
+            <strong>{filtered.filter((r) => r.stage === 'Diselesaikan').length}</strong>
+          </div>
+        </section>
+      )}
+
       {error ? (
         <section className="panel stack">
           <p role="alert">{error}</p>
@@ -332,80 +368,155 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
           <p className="muted">Memuat data…</p>
         </section>
       ) : !filtered.length ? (
-        <section className="empty-box">
-          <span className="empty-icon" aria-hidden="true">
-            <Inbox size={20} />
-          </span>
-          <strong>Belum ada data pada halaman ini.</strong>
-          <p className="muted" style={{ maxWidth: 460 }}>
-            {scope === 'program'
-              ? 'Program pemerintah akan muncul di sini setelah diterbitkan oleh Administrator lengkap dengan target, realisasi, satuan, dan periode.'
-              : scope === 'artikel'
-                ? 'Artikel dan informasi publik akan muncul di sini setelah diterbitkan oleh Administrator.'
-                : scope === 'notifikasi'
-                  ? 'Pembaruan status moderasi dan tanggapan instansi atas aspirasi Anda akan tercatat otomatis di sini.'
-                  : 'Belum ada kiriman yang cocok dengan filter aktif pada cakupan ini.'}
-          </p>
-          {query || stageFilter !== 'Semua' ? (
-            <button
-              className="btn"
-              onClick={() => {
-                setQuery('')
-                setStageFilter('Semua')
-              }}
-            >
-              Reset filter
-            </button>
-          ) : null}
-        </section>
-      ) : notifications ? (
-        <section className="panel tl-list">
-          {displayed.map((r, i) => (
-            <article key={i} className="tl-item">
-              <span className="tl-dot" aria-hidden="true">
-                <Bell size={11} />
-              </span>
-              <div className="tl-head">
-                <strong>
-                  {r.title} · <span className={'st-pill ' + stageTone(r.kind)}>{r.kind}</span>
-                </strong>
-                <small>{new Date(r.created_at).toLocaleString('id-ID')}</small>
+        catalog && !query ? (
+          <section className="empty-showcase">
+            <div className="empty-hero-v3">
+              <div>
+                <span className="stn-kicker">
+                  {scope === 'program' ? <Landmark size={14} /> : <FileText size={14} />}{' '}
+                  {scope === 'program' ? 'PEMANTAUAN PROGRAM PEMERINTAH' : 'MEJA REDAKSI INFORMASI PUBLIK'}
+                </span>
+                <h3>Belum ada {scope === 'program' ? 'program' : 'artikel'} diterbitkan di database</h3>
+                <p>
+                  {scope === 'program'
+                    ? 'Program pemerintah akan muncul secara otomatis di halaman ini begitu Administrator menerbitkannya lengkap dengan target, realisasi, satuan capaian, dan periode.'
+                    : 'Artikel kebijakan, ringkasan layanan, dan edukasi publik bersumber akan tampil di sini begitu diterbitkan oleh Administrator.'}
+                </p>
               </div>
-              <p className="tl-note">{r.note}</p>
-            </article>
-          ))}
-        </section>
+              <div className="row">
+                <Link className="btn primary" to="/terhubung/dashboard">
+                  Buka Command Center <ArrowRight size={15} />
+                </Link>
+                <Link className="btn" to={scope === 'program' ? '/program' : '/informasi'}>
+                  Lihat Contoh Demo
+                </Link>
+              </div>
+            </div>
+            <div className="empty-blueprint-grid">
+              {(scope === 'program'
+                ? [
+                    ['STRUKTUR INDIKATOR', 'Target & Realisasi Terukur', 'Setiap program wajib mencantumkan angka target, capaian terkini, dan satuan unit yang jelas.'],
+                    ['BUKTI & PROVENANCE', 'Sumber & Periode Terverifikasi', 'Progres realisasi disandingkan dengan periode pemantauan dan catatan pemeriksaan lapangan.'],
+                    ['SUARA TERDAMPAK', 'Tersambung ke Aspirasi Warga', 'Aspirasi masyarakat pada wilayah dan kategori yang sama dapat dibaca berdampingan secara terpisah.'],
+                  ]
+                : [
+                    ['PROVENANCE JELAS', 'Artikel & Ringkasan Bersumber', 'Memisahkan fakta terverifikasi, informasi program, dan panduan edukasi partisipasi warga.'],
+                    ['HAK KOREKSI', 'Transparansi Tanggal & Revisi', 'Setiap publikasi mencatat tanggal terbit dan pembaruan agar pembaca dapat menelusuri konteksnya.'],
+                    ['INTEGRASI DATA', 'Terhubung ke Peta & Program', 'Pembaca dapat melompat langsung dari artikel ke dashboard wilayah atau rincian program terkait.'],
+                  ]
+              ).map(([k, t, p]) => (
+                <article key={t} className="empty-blueprint-card">
+                  <small>{k}</small>
+                  <strong>{t}</strong>
+                  <p>{p}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section className="empty-box">
+            <span className="empty-icon" aria-hidden="true">
+              <Inbox size={20} />
+            </span>
+            <strong>Belum ada data pada halaman ini.</strong>
+            <p className="muted" style={{ maxWidth: 460 }}>
+              {scope === 'notifikasi'
+                ? 'Pembaruan status moderasi dan tanggapan instansi atas aspirasi Anda akan tercatat otomatis di sini.'
+                : 'Belum ada kiriman yang cocok dengan filter aktif pada cakupan ini.'}
+            </p>
+            {query || stageFilter !== 'Semua' ? (
+              <button
+                className="btn"
+                onClick={() => {
+                  setQuery('')
+                  setStageFilter('Semua')
+                }}
+              >
+                Reset filter
+              </button>
+            ) : null}
+          </section>
+        )
+      ) : notifications ? (
+        <div className="stack">
+          <section className="scope-strip" aria-label="Ringkasan notifikasi">
+            <div className="scope-kpi">
+              <small>Total Pembaruan</small>
+              <strong>{displayed.length}</strong>
+            </div>
+            <div className="scope-kpi">
+              <small>Tanggapan & Tindak Lanjut</small>
+              <strong>
+                {displayed.filter((r) => ['Ditanggapi', 'Ditindaklanjuti', 'Diselesaikan'].includes(r.kind)).length}
+              </strong>
+            </div>
+            <div className="scope-kpi">
+              <small>Keputusan Moderasi</small>
+              <strong>{displayed.filter((r) => ['Diteruskan', 'disetujui', 'revisi'].includes(r.kind)).length}</strong>
+            </div>
+            <div className="scope-kpi">
+              <small>Pembaruan Terakhir</small>
+              <strong style={{ fontSize: 15 }}>
+                {displayed[0] ? new Date(displayed[0].created_at).toLocaleDateString('id-ID') : '—'}
+              </strong>
+            </div>
+          </section>
+          <section className="panel tl-list">
+            {displayed.map((r, i) => (
+              <article key={i} className="tl-item">
+                <span className="tl-dot" aria-hidden="true">
+                  <Bell size={11} />
+                </span>
+                <div className="tl-head">
+                  <strong>
+                    {r.title} · <span className={'st-pill ' + stageTone(r.kind)}>{r.kind}</span>
+                  </strong>
+                  <small>
+                    <Clock3 size={11} style={{ display: 'inline', verticalAlign: '-1px' }} />{' '}
+                    {new Date(r.created_at).toLocaleString('id-ID')}
+                  </small>
+                </div>
+                <p className="tl-note">{r.note}</p>
+              </article>
+            ))}
+          </section>
+        </div>
       ) : catalog ? (
         <section className={scope === 'artikel' ? 'catalog-grid editorial-list' : 'catalog-grid program-register'}>
           {displayed.map((r) => {
             const pct =
               scope === 'program' && r.target && r.target > 0 ? Math.round(((r.realized ?? 0) / r.target) * 100) : null
             return (
-              <article key={r.id} className="panel stack">
-                <div className="md-item-meta">
-                  <span className="st-pill info">
-                    {scope === 'program' ? 'Program Pemerintah' : 'Informasi Publik'}
+              <article key={r.id} className="spotlight-card">
+                <div
+                  className="spotlight-banner"
+                  style={{ '--spot-accent': scope === 'program' ? '#059669' : '#2563EB' } as React.CSSProperties}
+                >
+                  <span className="spotlight-icon">
+                    {scope === 'program' ? <Landmark size={18} /> : <FileText size={18} />}
                   </span>
-                  {r.period && <span>{r.period}</span>}
-                  {r.updated_at && <span>· {new Date(r.updated_at).toLocaleDateString('id-ID')}</span>}
+                  <span className="spotlight-pill">
+                    {r.period || (r.updated_at ? new Date(r.updated_at).toLocaleDateString('id-ID') : 'Terbit')}
+                  </span>
                 </div>
-                <h3>{r.title}</h3>
-                <p style={{ whiteSpace: 'pre-wrap' }} className="muted">
-                  {r.body}
-                </p>
-                {scope === 'program' && pct !== null && (
-                  <div className="stack" style={{ gap: 6 }}>
-                    <div className="row" style={{ justifyContent: 'space-between', fontSize: 13 }}>
-                      <span>
-                        Realisasi {r.realized} dari target {r.target} {r.unit}
-                      </span>
-                      <strong>{pct}%</strong>
+                <div className="spotlight-body">
+                  <small>{scope === 'program' ? 'PROGRAM PEMERINTAH' : 'INFORMASI PUBLIK'}</small>
+                  <strong style={{ fontSize: 19 }}>{r.title}</strong>
+                  <p style={{ whiteSpace: 'pre-wrap' }}>{r.body}</p>
+                  {scope === 'program' && pct !== null && (
+                    <div className="stack" style={{ gap: 6, marginTop: 8 }}>
+                      <div className="row" style={{ justifyContent: 'space-between', fontSize: 13 }}>
+                        <span>
+                          Realisasi {r.realized} dari target {r.target} {r.unit}
+                        </span>
+                        <strong>{pct}%</strong>
+                      </div>
+                      <div className="prog-track">
+                        <div className="prog-fill" style={{ width: `${Math.min(100, pct)}%` }} />
+                      </div>
                     </div>
-                    <div className="prog-track">
-                      <div className="prog-fill" style={{ width: `${Math.min(100, pct)}%` }} />
-                    </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </article>
             )
           })}
@@ -413,54 +524,85 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
       ) : (
         <section className="md-grid">
           <div className="md-list" role="list" aria-label="Daftar aspirasi">
-            {displayed.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                className={'md-item ' + (selected?.id === r.id ? 'active ' : '') + (compactView ? 'is-compact' : '')}
-                onClick={() => setSelectedId(r.id)}
-              >
-                <span className="md-item-title">{r.title}</span>
-                <div className="md-item-meta">
-                  <span className={'st-pill ' + stageTone(r.stage)}>{r.stage}</span>
-                  {!compactView && (
-                    <span className="cat-chip">
-                      <i style={{ background: getCategoryColor(r.category) }} />
-                      {r.category}
+            {displayed.map((r) => {
+              const catColor = getCategoryColor(r.category)
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={'md-item ' + (selected?.id === r.id ? 'active ' : '') + (compactView ? 'is-compact' : '')}
+                  style={{ borderLeftColor: selected?.id === r.id ? 'var(--action)' : catColor }}
+                  onClick={() => setSelectedId(r.id)}
+                >
+                  <span className="md-item-title">{r.title}</span>
+                  {!compactView && (r.history.at(-1)?.note || r.body.length > 70) && (
+                    <span className="rich-feed-body">
+                      {r.history.at(-1)?.note ?? r.body.slice(0, 70) + '…'}
                     </span>
                   )}
-                  <span>
-                    <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {r.region}
-                  </span>
-                </div>
-              </button>
-            ))}
+                  <div className="md-item-meta">
+                    <span className={'st-pill ' + stageTone(r.stage)}>{r.stage}</span>
+                    {!compactView && (
+                      <span className="cat-chip">
+                        <i style={{ background: catColor }} />
+                        {r.category}
+                      </span>
+                    )}
+                    <span>
+                      <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {r.region}
+                    </span>
+                    {!compactView && r.history.length > 0 && <span>· {r.history.length} linimasa</span>}
+                  </div>
+                </button>
+              )
+            })}
           </div>
 
           {selected && (
             <article className="md-detail">
-              <div className="md-detail-head">
-                <div className="stack" style={{ gap: 6 }}>
-                  <h2>{selected.title}</h2>
-                  <div className="md-item-meta">
-                    <span className={'st-pill ' + stageTone(selected.stage)}>{selected.stage}</span>
-                    <span className={'st-pill ' + stageTone(selected.publication)}>{selected.publication}</span>
-                    <span className="cat-chip">
-                      <i style={{ background: getCategoryColor(selected.category) }} />
-                      <Tag size={12} /> {selected.category}
-                    </span>
-                    <span>
-                      <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {selected.region}
-                    </span>
-                  </div>
+              <div className="case-banner">
+                <div className="case-banner-top">
+                  <span className="stn-kicker">
+                    <Sparkles size={13} /> BERKAS ASPIRASI TERLACAK
+                  </span>
+                  <span className="case-track-pill">Nomor pelacakan {selected.id}</span>
                 </div>
-                <span className="md-track">Nomor pelacakan {selected.id}</span>
+                <h2>{selected.title}</h2>
+                <div className="md-item-meta" style={{ color: '#cbd5e1' }}>
+                  <span className={'st-pill ' + stageTone(selected.stage)}>{selected.stage}</span>
+                  <span className={'st-pill ' + stageTone(selected.publication)}>{selected.publication}</span>
+                  <span className="cat-chip" style={{ color: '#f8fafc' }}>
+                    <i style={{ background: getCategoryColor(selected.category) }} />
+                    <Tag size={12} /> {selected.category}
+                  </span>
+                  <span>
+                    <MapPin size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> {selected.region}
+                  </span>
+                </div>
               </div>
 
-              <p style={{ whiteSpace: 'pre-wrap' }}>{selected.body}</p>
+              <div className="case-stepper" aria-label="Progres tahapan layanan">
+                {STAGE_ORDER.map((st, idx) => {
+                  const curIdx = STAGE_ORDER.indexOf(selected.stage as (typeof STAGE_ORDER)[number])
+                  const state = idx < curIdx ? 'done' : idx === curIdx ? 'current' : ''
+                  return (
+                    <div key={st} className={'case-step ' + state}>
+                      <i>{idx < curIdx ? '✓' : idx + 1}</i>
+                      <span>{st}</span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="preview-live-card" style={{ borderLeftColor: getCategoryColor(selected.category) }}>
+                <small style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--action)' }}>
+                  URAIAN ASPIRASI WARGA
+                </small>
+                <p style={{ whiteSpace: 'pre-wrap', color: 'var(--ink)', fontSize: 14.5 }}>{selected.body}</p>
+              </div>
 
               <div className="tl-section">
-                <h3>Linimasa Penanganan</h3>
+                <h3>Linimasa Penanganan ({selected.history.length})</h3>
                 {selected.history.length ? (
                   <div className="tl-list">
                     {selected.history.map((h, j) => (

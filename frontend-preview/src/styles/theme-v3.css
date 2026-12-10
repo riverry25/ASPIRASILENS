@@ -1,0 +1,264 @@
+/* AspirasiLens V3.0 Cross-Module Modernization Layer
+   Elevates Research (FactCheck, Assistant, Programs, News, Transparency),
+   Operations (Lab, Listening, Admin, Account, Auth), Community, and Geo Command Deck
+   into one unified Obsidian + Electric Cobalt + Signal Cyan aesthetic. */
+
+/* === 1. GEO COMMAND DECK COLOR HARMONY (Obsidian + Signal Cyan) === */
+.cmd-deck {
+  background: var(--deep-navy) !important;
+  border-color: rgba(96, 165, 250, 0.25) !important;
+  box-shadow: 0 22px 54px -26px rgba(9, 13, 22, 0.65);
+}
+.cmd-deck-bar,
+.cmd-left-rail,
+.cmd-right-panel,
+.cmd-time-strip {
+  background: #0d1424 !important;
+}
+.cmd-map-center,
+.cmd-mode-pills,
+.cmd-tabs {
+  background: var(--deep-navy) !important;
+}
+.cmd-left-rail select,
+.cmd-region-chips button,
+.cmd-time-card,
+.cmd-dark-card,
+.cmd-reset-pill {
+  background: #141e33 !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+.cmd-source-tag,
+.cmd-badge {
+  background: rgba(37, 99, 235, 0.24) !important;
+  color: var(--mint) !important;
+}
+.cmd-region-chips button.active,
+.cmd-time-card.active {
+  background: rgba(37, 99, 235, 0.3) !important;
+  border-color: var(--mint) !important;
+  color: #ffffff !important;
+}
+.cmd-mode-pills button.active,
+.cmd-tabs button.active {
+  background: var(--action) !important;
+  color: #ffffff !important;
+}
+.cmd-play-btn {
+  background: rgba(37, 99, 235, 0.24) !important;
+  border-color: var(--action) !important;
+  color: var(--mint) !important;
+}
+.geo-range input,
+.geo-play-row input {
+  accent-color: var(--mint) !important;
+}
+.geo-city-tag {
+  background: rgba(9, 13, 22, 0.92) !important;
+  border-color: rgba(56, 189, 248, 0.48) !important;
+}
+
+/* === 2. RESEARCH PAGES (FactCheck, Assistant, Programs, News, Transparency) === */
+.research {
+  --r-paper: var(--surface);
+  --r-ink: var(--ink);
+  --r-muted: var(--muted);
+  --r-rule: var(--line);
+  --r-teal: var(--action);
+  --r-wash: var(--pale);
+  --r-light: #dbeafe;
+}
+.research .r-ledger,
+.research .r-feature {
+  background:
+    radial-gradient(420px 200px at 92% 10%, rgba(56, 189, 248, 0.2), transparent 72%),
+    var(--deep-navy) !important;
+  border-color: rgba(96, 165, 250, 0.24) !important;
+  color: #f8fafc !important;
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+}
+.research .r-ledger h2,
+.research .r-feature h2 {
+  color: #ffffff;
+}
+.research .r-ledger p,
+.research .r-feature p,
+.research .r-feature .r-legend {
+  color: #cbd5e1;
+}
+.research .r-ledger .r-kicker,
+.research .r-feature .r-kicker,
+.research .r-ledger .r-textlink {
+  color: var(--mint) !important;
+}
+.research .r-ledger .r-emblem {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: var(--mint);
+}
+.research .r-tinted {
+  background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%) !important;
+  border-color: var(--pale-border) !important;
+}
+.research.r-chat {
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+}
+.research .r-chat-aside {
+  background: var(--deep-navy) !important;
+  color: #e2e8f0;
+  border-right-color: rgba(148, 163, 184, 0.16) !important;
+}
+.research .r-chat-aside .r-kicker {
+  color: var(--mint);
+}
+.research .r-chat-aside .btn {
+  background: rgba(37, 99, 235, 0.24);
+  border-color: rgba(96, 165, 250, 0.38);
+  color: #ffffff;
+}
+.research .r-chat-aside .btn:hover {
+  background: var(--action);
+}
+.research .r-chat-aside nav button {
+  color: #cbd5e1;
+}
+.research .r-chat-aside nav button[aria-current='page'] {
+  background: rgba(37, 99, 235, 0.32);
+  color: #ffffff;
+}
+.research .r-balloon.is-user {
+  background: var(--action);
+  border-color: var(--action);
+  color: #ffffff;
+}
+.research .r-balloon.is-user small {
+  color: #dbeafe;
+}
+.research .r-pipeline button {
+  border-radius: 12px;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+.research .r-pipeline button:hover {
+  transform: translateY(-2px);
+  border-color: var(--action);
+}
+.research .r-pipeline button[aria-pressed='true'] {
+  background: var(--deep-navy);
+  border-color: var(--action);
+  color: var(--mint);
+  box-shadow: var(--shadow-glow);
+}
+.research .r-stage-info {
+  border-radius: 0 12px 12px 0;
+  background: var(--surface-tint);
+  border-left-width: 4px;
+}
+.research .r-newshead {
+  border-bottom-color: var(--action);
+}
+.research .r-stamp {
+  border-radius: 999px;
+  background: var(--pale);
+  border-color: var(--pale-border);
+  padding: 5px 12px;
+}
+/* Modernized Cobalt/Indigo/Amber Editorial Illustration Palette */
+.art-paper {
+  fill: #dbeafe !important;
+}
+.art-sun {
+  fill: #f59e0b !important;
+}
+.art-hill {
+  fill: #60a5fa !important;
+}
+.art-road {
+  fill: #e0f2fe !important;
+}
+.art-tree {
+  fill: #2563eb !important;
+}
+.art-line {
+  stroke: #0f172a !important;
+}
+
+/* === 3. OPERATIONS PAGES (AI Lab, Social Listening, Admin, Account, Auth) === */
+.op-workspace,
+.op-auth {
+  --op-ink: var(--ink);
+  --op-teal: var(--action);
+  --op-line: var(--line);
+  --op-muted: var(--muted);
+  --op-paper: var(--surface);
+  --op-canvas: var(--canvas);
+  --op-soft: var(--pale);
+  --op-focus: var(--focus);
+  --op-danger: var(--danger);
+  --op-light-ink: var(--mint);
+}
+.op-banner,
+.op-account-strip,
+.op-auth-art {
+  background:
+    radial-gradient(480px 220px at 90% 10%, rgba(56, 189, 248, 0.22), transparent 72%),
+    var(--deep-navy) !important;
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  border-radius: 18px;
+}
+.op-auth-art {
+  border-radius: 0;
+  border: 0;
+}
+.op-section,
+.op-metrics {
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.op-step-output {
+  background: var(--deep-navy) !important;
+  color: #f8fafc !important;
+  border-left: 4px solid var(--mint) !important;
+  border-radius: 12px !important;
+}
+.op-step-output h3 {
+  color: #ffffff;
+}
+.op-step-output output,
+.op-step-output p {
+  color: #cbd5e1 !important;
+}
+.op-step-output > span {
+  color: var(--mint) !important;
+}
+
+/* === 4. COMMUNITY PREVIEW PAGES === */
+.cm,
+.cm-drawer {
+  --cm-ink: var(--ink);
+  --cm-muted: var(--muted);
+  --cm-line: var(--line);
+  --cm-teal: var(--action);
+  --cm-surface: var(--surface);
+  --cm-faint: var(--pale);
+  --cm-soft: var(--surface-2);
+  --cm-land: #bfdbfe;
+  --cm-mapgrid: rgba(37, 99, 235, 0.22);
+}
+.cm-dark-feature {
+  background:
+    radial-gradient(420px 200px at 90% 10%, rgba(56, 189, 248, 0.22), transparent 72%),
+    var(--deep-navy) !important;
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  border-radius: 18px;
+}
+.cm-kpis {
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.cm-record,
+.cm-queue-row {
+  border-radius: 10px;
+  padding-inline: 10px;
+}

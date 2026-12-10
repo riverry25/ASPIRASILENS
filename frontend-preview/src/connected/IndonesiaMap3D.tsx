@@ -81,7 +81,7 @@ export function IndonesiaMap3D({
                   cx={c.x}
                   cy={c.y}
                   r={c.value ? 12 * Math.sqrt(c.value / max) : 2}
-                  fill={selected ? '#99f6e4' : getCategoryColor(c.top)}
+                  fill={selected ? '#38BDF8' : getCategoryColor(c.top)}
                   stroke="white"
                   strokeWidth={selected ? 2.5 : 1}
                 />
