@@ -72,7 +72,7 @@ const faqs = [
   ],
 ]
 export default function Landing() {
-  const { items, setRole } = usePreview(),
+  const { items } = usePreview(),
     data = publicItems(items),
     rank = categoryCounts(data),
     [review, setReview] = useState(false),

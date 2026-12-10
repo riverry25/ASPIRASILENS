@@ -68,7 +68,7 @@ test('Navigasi atlas, pencarian, kondisi gagal, reset, dan akses langsung', asyn
   await page.getByRole('button', { name: 'Alur NLP' }).click()
   await page.getByRole('button', { name: 'Bukti', exact: true }).click()
   await expect(page.locator('.atlas-flow h3')).toHaveText('Bukti')
-  await page.getByRole('link', { name: 'Jelajahi data publik' }).click()
+  await page.getByRole('link', { name: 'Buka Mode Demo (Simulasi)' }).click()
   await page.getByRole('button', { name: 'Pencarian global' }).click()
   await page.getByRole('textbox', { name: 'Halaman atau aspirasi' }).fill('FactCheck')
   await page
