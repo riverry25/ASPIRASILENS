@@ -1,5 +1,11 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+11 Desember 2026 · **Atlas Nusantara menjadi beranda frontend-preview di `/`.** Rute `/review/atlas/a` membuka edisi yang sama. Halaman sebelumnya tersedia di `/review/atlas/sebelumnya` untuk perbandingan.
+
+11 Desember 2026 · **Pemilik memilih A, Atlas Nusantara.** Edisi lengkap tersedia di `/review/atlas/a` dan lulus 58 tes Playwright lokal. Integrasi ke `/` menunggu persetujuan. [Hasil dan tangkapan layar](frontend-preview/review/living-atlas/README.md)
+
+11 Desember 2026 · **Living Civic Atlas menunggu pemilihan konsep oleh pemilik.** Tiga prototipe berjalan pada `/review/atlas`. Pemeriksaan lokal mencakup enam lebar layar dan 56 tes Playwright. [Galeri](frontend-preview/review/living-atlas/index.html) · [Hasil dan batas pengujian](frontend-preview/review/living-atlas/README.md)
+
 11 Desember 2026 ? **Koreksi arsitektur desain V4.1 terverifikasi lokal di `frontend-preview/`.** Dasbor menggunakan kelas tema analitik dari navigasi hingga kanvas. Filter, peta, inspektor, dan kendali waktu menjadi satu ruang kerja. Jejaring, inbox, register program, jurnal, dan akun diperiksa pada lima viewport. Typecheck, lint, build, PGlite, dan 49 tes Playwright lulus. Matriks Chrome mencatat 220 pemeriksaan per versi tanpa galat runtime atau overflow horizontal yang terdeteksi. [Galeri perbandingan](frontend-preview/review/v41/index.html) ? [Bukti dan pemulihan](frontend-preview/review/v41/README.md)
 
 11 Desember 2026 · **Redesign AspirasiLens V4 terverifikasi lokal di `frontend-preview/`.** Pemilik menyetujui audit baca-saja frontend dan lingkup implementasi V4. Peta dan waktu menyatu di dasbor, Analisis Kebutuhan memiliki tiga tampilan dengan filter bersama, dan halaman publik serta ruang riset memakai komposisi baru. Typecheck, lint, build, PGlite, dan 46 tes Playwright lulus dengan exit 0. Matriks Chrome mencakup 119 pemeriksaan pada tujuh ukuran viewport tanpa overflow horizontal atau galat runtime yang terdeteksi. [Desain V4](frontend-preview/DESIGN.md) · [Bukti dan pemulihan](frontend-preview/review/v4/README.md) · [Lingkup keputusan](docs/decisions/ADR-002-preview-v4.md)

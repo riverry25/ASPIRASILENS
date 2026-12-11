@@ -1,0 +1,170 @@
+[
+  {
+    "kind": "baseline",
+    "width": 1440,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "a",
+    "width": 1440,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "b",
+    "width": 1440,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "c",
+    "width": 1440,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "baseline",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "a",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "b",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "c",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "baseline",
+    "width": 320,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "a",
+    "width": 320,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "b",
+    "width": 320,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "c",
+    "width": 320,
+    "height": 844,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "baseline",
+    "width": 768,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "a",
+    "width": 768,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "b",
+    "width": 768,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "c",
+    "width": 768,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "baseline",
+    "width": 1280,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "a",
+    "width": 1280,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "b",
+    "width": 1280,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "c",
+    "width": 1280,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "baseline",
+    "width": 1920,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "a",
+    "width": 1920,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "b",
+    "width": 1920,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "kind": "c",
+    "width": 1920,
+    "height": 900,
+    "overflow": 0,
+    "errors": []
+  }
+]

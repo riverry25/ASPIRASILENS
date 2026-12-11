@@ -61,12 +61,13 @@ for (const width of [1920, 1440, 1280, 768, 390, 320]) {
 }
 test('Navigasi atlas, pencarian, kondisi gagal, reset, dan akses langsung', async ({ page }) => {
   await enter(page, '/')
-  await page.getByRole('button', { name: 'Wilayah berikutnya' }).click()
-  await expect(page.locator('.atlas-readout')).toContainText('Semarang')
-  await page.getByRole('button', { name: 'Alur NLP' }).click()
-  await page.getByRole('button', { name: 'Bukti', exact: true }).click()
-  await expect(page.locator('.atlas-flow h3')).toHaveText('Bukti')
-  await page.getByRole('link', { name: 'Buka Mode Demo (Simulasi)' }).click()
+  await expect(page).toHaveTitle('Atlas Nusantara · AspirasiLens')
+  await page.getByRole('button', { name: 'Semarang', exact: true }).click()
+  await expect(page.getByLabel('Wilayah', { exact: true })).toHaveValue('Semarang')
+  await page.locator('#journey button').filter({ hasText: 'Tindak lanjut' }).click()
+  await page.getByRole('link', { name: /Lihat cara klaim diperiksa/ }).click()
+  await expect(page.locator('#evidence summary')).toBeInViewport()
+  await page.getByRole('link', { name: 'Dashboard demo' }).click()
   await page.getByRole('button', { name: 'Pencarian global' }).click()
   await page.getByRole('textbox', { name: 'Halaman atau aspirasi' }).fill('FactCheck')
   await page

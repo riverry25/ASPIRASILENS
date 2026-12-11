@@ -27,7 +27,7 @@ function textContrast(locator: Locator) {
 test('ajakan beranda, filter dasbor, dan navigasi aktif memiliki kontras teks yang cukup', async ({ page }) => {
   await page.goto('/')
   const primary = page.getByRole('link', { name: 'Sampaikan aspirasi', exact: true }).first()
-  const secondary = page.getByRole('link', { name: 'Jelajahi data publik', exact: true })
+  const secondary = page.getByRole('link', { name: 'Jelajahi atlas', exact: true })
   await expect(primary).toBeVisible()
   expect(await textContrast(primary)).toBeGreaterThanOrEqual(4.5)
   expect(await textContrast(secondary)).toBeGreaterThanOrEqual(4.5)

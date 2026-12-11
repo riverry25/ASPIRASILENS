@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Perbandingan beranda · AspirasiLens</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1600px;
+      margin: auto;
+      padding: clamp(18px, 4vw, 68px);
+      color: #18352e;
+      background: #f8f7ef;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(32px, 5vw, 72px)/1.05 Georgia,
+        serif;
+      margin: 28px 0 12px;
+    }
+    h2 {
+      font-size: 26px;
+    }
+    a {
+      color: #245340;
+    }
+    header {
+      border-bottom: 1px solid #adbaac;
+      padding-bottom: 20px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    label {
+      display: grid;
+      font-size: 14px;
+    }
+    select {
+      min-height: 44px;
+      background: white;
+      color: #17382d;
+      border: 1px solid #879d8e;
+      padding: 6px;
+      font: inherit;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(8px, 2vw, 28px);
+    }
+    figure {
+      margin: 0;
+    }
+    img {
+      width: 100%;
+      height: auto;
+      border: 1px solid #c5cbbf;
+    }
+    figcaption {
+      margin: 0 0 8px;
+      font-weight: bold;
+    }
+    a:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #98601e;
+      outline-offset: 3px;
+    }
+    @media (max-width: 600px) {
+      .pair {
+        grid-template-columns: 1fr;
+      }
+      .filters {
+        gap: 8px;
+      }
+    }
+  </style>
+  <header>
+    <a href="/review/atlas">← Tiga preview interaktif</a>
+    <h1>Beranda dalam perbandingan.</h1>
+    <p>
+      Pilih konsep, ukuran layar, dan cara melihat komposisi. Klik gambar untuk
+      memeriksa detail pada ukuran asli.
+    </p>
+  </header>
+  <main>
+    <div class="filters">
+      <label
+        >Konsep<select id="kind">
+          <option value="a">A · Atlas Nusantara</option>
+          <option value="b">B · Jurnal Warga</option>
+          <option value="c">C · Jejak Aspirasi</option>
+        </select></label
+      ><label
+        >Tampilan<select id="mode">
+          <option value="hero">Viewport pertama</option>
+          <option value="full">Seluruh halaman</option>
+          <option value="gray">Grayscale</option>
+          <option value="wire">Siluet struktur</option>
+        </select></label
+      ><label>Lebar layar<select id="width"></select></label>
+    </div>
+    <p id="note" aria-live="polite"></p>
+    <div class="pair">
+      <figure>
+        <figcaption>Beranda sebelumnya · V4.1</figcaption>
+        <a id="old"><img alt="Tangkapan beranda sebelumnya" /></a>
+      </figure>
+      <figure>
+        <figcaption id="concept"></figcaption>
+        <a id="new"><img alt="Tangkapan konsep pilihan" /></a>
+      </figure>
+    </div>
+  <details style="margin-top:24px">
+<summary>Periksa setiap bagian Atlas Nusantara</summary>
+<ul><li>Atlas · <a href="shots/bagian-atlas-1440.webp">Desktop</a> · <a href="shots/bagian-atlas-390.webp">Ponsel</a></li><li>Statistik · <a href="shots/bagian-angka-1440.webp">Desktop</a> · <a href="shots/bagian-angka-390.webp">Ponsel</a></li><li>Cerita warga · <a href="shots/bagian-pulse-1440.webp">Desktop</a> · <a href="shots/bagian-pulse-390.webp">Ponsel</a></li><li>Hubungan kata · <a href="shots/bagian-jejaring-1440.webp">Desktop</a> · <a href="shots/bagian-jejaring-390.webp">Ponsel</a></li><li>Perjalanan naskah · <a href="shots/bagian-bahasa-1440.webp">Desktop</a> · <a href="shots/bagian-bahasa-390.webp">Ponsel</a></li><li>Bukti dan program · <a href="shots/bagian-bukti-1440.webp">Desktop</a> · <a href="shots/bagian-bukti-390.webp">Ponsel</a></li><li>Sumber dan metode · <a href="shots/bagian-transparansi-1440.webp">Desktop</a> · <a href="shots/bagian-transparansi-390.webp">Ponsel</a></li><li>FAQ · <a href="shots/bagian-faq-1440.webp">Desktop</a> · <a href="shots/bagian-faq-390.webp">Ponsel</a></li></ul></details>
+</main>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const layouts = {
+      hero: [1440, 1920, 1280, 768, 390, 320],
+      full: [1440, 390],
+      gray: [1440],
+      wire: [1440],
+    };
+    function draw() {
+      const mode = el("mode").value,
+        width = el("width").value;
+      const suffix =
+        mode === "hero"
+          ? width + ".webp"
+          : mode === "full"
+            ? (width === "390" ? "mobile-full" : "full") + ".webp"
+            : mode === "gray"
+              ? "gray.webp"
+              : "wire.png";
+      for (const [id, key] of [
+        ["old", "baseline"],
+        ["new", el("kind").value],
+      ]) {
+        const file = "shots/" + key + "-" + suffix;
+        el(id).href = file;
+        el(id).firstElementChild.src = file;
+      }
+      el("concept").textContent = el("kind").selectedOptions[0].text;
+      el("note").textContent = {
+        hero: "Viewport pada posisi awal.",
+        full: "Seluruh halaman. Atlas pada bab wilayah dibuka untuk perbandingan.",
+        gray: "Kecerahan asli dipertahankan saat warna dihilangkan.",
+        wire: "Posisi blok dihitung dari dokumen yang dirender. Garis membatasi bagian, blok gelap menandai judul atau kutipan, abu-abu menandai visual dan isi.",
+      }[mode];
+    }
+    function sizes() {
+      const prev = Number(el("width").value),
+        opts = layouts[el("mode").value];
+      el("width").replaceChildren(...opts.map((w) => new Option(w + " px", w)));
+      if (opts.includes(prev)) el("width").value = prev;
+      draw();
+    }
+    el("kind").onchange = draw;
+    el("mode").onchange = sizes;
+    el("width").onchange = draw;
+    sizes();
+  </script>
+</html>

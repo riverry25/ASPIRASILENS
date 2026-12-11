@@ -4,6 +4,16 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
+- Atlas Nusantara (konsep A) kini tampil langsung di beranda `frontend-preview/`. Masuk dan kirim aspirasi mengarah ke ruang terhubung. Arsip atlas diberi label simulasi.
+
+### Changed · 11 Desember 2026 · Atlas Nusantara
+
+- Pemilihan A dilanjutkan menjadi edisi review lengkap. Arsip mempertahankan filter kota dan kategori, pembaca dapat membandingkan klaim dan kutipan dari katalog simulasi, serta melihat periode dan cakupan sumber. [Bukti review](frontend-preview/review/living-atlas/README.md)
+
+### Added · 11 Desember 2026 · Review Living Civic Atlas
+
+- Tiga konsep beranda interaktif tersedia pada `/review/atlas`. Galeri menampilkan pembanding beranda saat ini, grayscale, dan siluet. [Hasil review dan pengujian](frontend-preview/review/living-atlas/README.md)
+
 ### Changed ? 2026-12-11 ? Koreksi arsitektur desain V4.1
 
 - Dasbor preview dan terhubung memakai ruang kerja gelap setinggi viewport pada desktop. Peta berada di tengah filter dan inspektor. Kendali waktu muncul sesuai ketersediaan tanggal.

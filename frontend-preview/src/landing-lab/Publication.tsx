@@ -1,0 +1,403 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { articles, factCases, programs } from "../research/catalog";
+import {
+  counts,
+  demoDate,
+  formatDate,
+  type Aspiration,
+} from "../community/data";
+export const photoSource =
+  "https://commons.wikimedia.org/wiki/File:Jakarta_Car_Free_Day.jpg";
+export function Photo({
+  bus = false,
+  lazy = bus,
+}: {
+  bus?: boolean;
+  lazy?: boolean;
+}) {
+  return (
+    <figure className={"ll-photo " + (bus ? "ll-bus" : "")}>
+      <img
+        width={bus ? 987 : 1580}
+        height={bus ? 1480 : 1184}
+        src={"/living-atlas/" + (bus ? "perwira" : "minggu") + ".webp"}
+        loading={lazy ? "lazy" : "eager"}
+        alt={
+          bus
+            ? "Bus Transjakarta di Jalan Perwira, Jakarta Pusat"
+            : "Warga beraktivitas di jalan Jakarta saat hari bebas kendaraan"
+        }
+      />
+      <figcaption>
+        {bus ? "Jalan Perwira, 2021." : "Hari bebas kendaraan, Jakarta, 2010."}{" "}
+        Ilustrasi kehidupan kota.{" "}
+        <a
+          href={
+            bus
+              ? "https://commons.wikimedia.org/wiki/File:Sebuah_bis_Transjakarta_yang_sedang_melalui_Jalan_Perwira,_Jakarta_Pusat.jpg"
+              : photoSource
+          }
+        >
+          {bus ? "Atmawinanda" : "Gunawan Kartapranata"}
+        </a>{" "}
+        ·{" "}
+        <a
+          href={
+            "https://creativecommons.org/licenses/by-sa/" +
+            (bus ? "4.0" : "3.0") +
+            "/"
+          }
+        >
+          CC BY-SA {bus ? "4.0" : "3.0"}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+export function Figures({ rows }: { rows: Aspiration[] }) {
+  return (
+    <section className="ll-figures" aria-label="Cakupan data simulasi">
+      <p>
+        Isi atlas <span>Publikasi simulasi · {formatDate(demoDate)}</span>
+      </p>
+      <dl>
+        {[
+          [rows.length, "aspirasi publik"],
+          [new Set(rows.map((r) => r.region)).size, "wilayah tercatat"],
+          [programs.length, "program contoh"],
+          [factCases.length, "kasus FactCheck"],
+        ].map(([v, k]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+export function Pulse({
+  rows,
+  city,
+  pick,
+  photo = false,
+  archive = false,
+}: {
+  rows: Aspiration[];
+  city: string;
+  pick: (s: string) => void;
+  photo?: boolean;
+  archive?: boolean;
+}) {
+  const [cat, filter] = useState("");
+  const filtered = rows.filter(
+    (r) => (!city || city === r.region) && (!cat || r.category === cat),
+  );
+  const first = filtered[0];
+  const query = new URLSearchParams();
+  if (city) query.set("wilayah", city);
+  if (cat) query.set("kategori", cat);
+  return (
+    <section id="pulse" className="ll-pulse">
+      <div className="ll-sect-head">
+        <div>
+          <div className="ll-kicker">Aspirasi publik · simulasi</div>
+          <h2>
+            Suara dari <em>{city || "daerah"}.</em>
+          </h2>
+        </div>
+        <div className="ll-filters">
+          <label>
+            Wilayah
+            <select
+              aria-label="Wilayah"
+              value={city}
+              onChange={(e) => pick(e.target.value)}
+            >
+              <option value="">Semua wilayah</option>
+              {counts(rows, "region").map((x) => (
+                <option key={x.name}>{x.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Kategori
+            <select
+              aria-label="Kategori"
+              value={cat}
+              onChange={(e) => filter(e.target.value)}
+            >
+              <option value="">Semua kategori</option>
+              {counts(rows, "category").map((x) => (
+                <option key={x.name}>{x.name}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            onClick={() => {
+              pick("");
+              filter("");
+            }}
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+      <p className="ll-count" aria-live="polite">
+        {filtered.length} dari {rows.length} laporan pada arsip simulasi
+      </p>
+      {first ? (
+        <div className={"ll-stories " + (photo ? "with-photo" : "")}>
+          {photo && <Photo bus />}
+          <article>
+            <small>
+              {first.region} · {first.category}
+            </small>
+            <h3>
+              <Link to={"/aspirasi?id=" + first.id}>{first.title}</Link>
+            </h3>
+            <blockquote>“{first.body}”</blockquote>
+            <p>
+              {first.status} · {formatDate(first.date)}
+            </p>
+            <Link to={"/aspirasi?id=" + first.id}>
+              Baca rekaman <ArrowUpRight size={15} />
+            </Link>
+          </article>
+          <ul>
+            {filtered
+              .filter((r) => r.title !== first.title)
+              .slice(0, 3)
+              .map((r) => (
+                <li key={r.id}>
+                  <small>
+                    {r.region} · {r.category}
+                  </small>
+                  <Link to={"/aspirasi?id=" + r.id}>{r.title} ↗</Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ) : (
+        <p role="status">
+          Belum ada laporan yang cocok. Gunakan Reset untuk membuka seluruh
+          arsip.
+        </p>
+      )}
+      {archive && filtered.length > 0 && (
+        <div className="ll-archive-link">
+          <Link to={{ pathname: "/aspirasi", search: query.toString() }}>
+            Buka daftar lengkap · {filtered.length} laporan{" "}
+            <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+}
+export function Evidence({ featured = false }: { featured?: boolean }) {
+  const [caseId, setCaseId] = useState(factCases[0].id);
+  const p = programs[0],
+    f = factCases.find((item) => item.id === caseId) ?? factCases[0],
+    a = articles[0];
+  const journal = (
+    <article className="ll-journal">
+      <small>Jurnal publik · {a.minutes} menit</small>
+      {featured && <Photo lazy />}
+      <h3>{a.title}</h3>
+      <p>{a.summary}</p>
+      {featured && (
+        <small>
+          {a.date} · {a.reference}
+        </small>
+      )}
+      <Link to={"/informasi?id=" + a.id}>Baca jurnal ↗</Link>
+    </article>
+  );
+  return (
+    <section id="evidence" className="ll-evidence">
+      <div className="ll-kicker">Bacaan dan sumber · katalog simulasi</div>
+      <h2>
+        Membaca <em>bukti.</em>
+      </h2>
+      <div
+        className={
+          "ll-evidence-grid" + (featured ? " ll-evidence-feature" : "")
+        }
+      >
+        {featured && journal}
+        <article className="ll-verification">
+          <small>Pemeriksaan klaim</small>
+          {featured && (
+            <label className="ll-case-select">
+              Pilih kasus
+              <select
+                value={caseId}
+                aria-label="Pilih kasus"
+                onChange={(event) => setCaseId(event.target.value)}
+              >
+                {factCases.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <blockquote>“{f.claim}”</blockquote>
+          <details key={f.id}>
+            <summary>{f.verdict} · lihat kutipan</summary>
+            {(featured ? f.evidence : f.evidence.slice(0, 1)).map((item) => (
+              <div className="ll-citation" key={item.source}>
+                <p>“{item.quote}”</p>
+                <small>
+                  {item.source} · {item.date} · {item.scope}
+                </small>
+              </div>
+            ))}
+            <p>{f.reason}</p>
+          </details>
+          <Link to={"/factcheck?contoh=" + f.id}>Periksa kasus ↗</Link>
+        </article>
+        <article className="ll-register">
+          <small>Register program</small>
+          <h3>{p.title}</h3>
+          {featured && <p>{p.description}</p>}
+          <strong>
+            {p.realized}
+            <i>
+              {" "}
+              / {p.target} {p.unit}
+            </i>
+          </strong>
+          <progress
+            aria-label={"Capaian " + p.title}
+            max={p.target}
+            value={p.realized}
+          />
+          <p>
+            {p.period} · tersisa {p.target - p.realized} {p.unit}
+          </p>
+          {featured && (
+            <p className="ll-register-note">
+              {p.region} · {p.followUp}
+            </p>
+          )}
+          <Link to={"/program?id=" + p.id}>Buka indikator ↗</Link>
+        </article>
+        {!featured && journal}
+      </div>
+    </section>
+  );
+}
+export function Sources({ rows }: { rows: Aspiration[] }) {
+  const dates = rows.map((r) => r.date).sort();
+  return (
+    <section
+      id="trust"
+      className="ll-sources"
+      aria-labelledby="ll-source-title"
+    >
+      <div>
+        <div className="ll-kicker">Sumber dan metode</div>
+        <h2 id="ll-source-title">
+          Apa yang tercatat <em>di atlas?</em>
+        </h2>
+        <p>
+          Setiap titik merangkum laporan di satu kota. Banyaknya kiriman
+          bergantung pada siapa yang berpartisipasi. Wilayah dengan sedikit
+          laporan tetap bisa memiliki kebutuhan besar.
+        </p>
+        <Link to="/terhubung/transparansi">
+          Baca metodologi ruang terhubung ↗
+        </Link>
+      </div>
+      <dl>
+        <div>
+          <dt>Arsip yang dibaca</dt>
+          <dd>
+            {rows.length} laporan simulasi berstatus publik.{" "}
+            {dates.length > 0 && (
+              <>
+                Tanggal laporan {formatDate(dates[0])} hingga{" "}
+                {formatDate(dates[dates.length - 1])}.
+              </>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Lokasi di peta</dt>
+          <dd>
+            Kolom ditempatkan di pusat kota. Tingginya menunjukkan jumlah
+            laporan. Alamat pelapor tidak ditampilkan.
+          </dd>
+        </div>
+        <div>
+          <dt>Siapa yang meninjau?</dt>
+          <dd>
+            AspirasiLens dikelola secara independen. Kiriman warga masuk ke
+            peninjauan moderator sebelum dapat dibaca publik.
+          </dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+export function End({ edition = false }: { edition?: boolean }) {
+  return (
+    <footer id={edition ? "faq" : "trust"} className="ll-end">
+      <div>
+        {edition ? (
+          <div className="ll-footer-brand">
+            <img src="/lens.svg" width="32" height="32" alt="" />
+            AspirasiLens
+          </div>
+        ) : (
+          <div className="ll-kicker">Tentang AspirasiLens</div>
+        )}
+        <h2>
+          Perubahan dimulai dari <em>suara Anda.</em>
+        </h2>
+        <p>
+          Platform partisipasi independen. Dari suara masyarakat menjadi
+          informasi, bukti, dan perbaikan.
+        </p>
+        <Link className="ll-cta" to="/terhubung/baru">
+          Sampaikan aspirasi ↗
+        </Link>
+      </div>
+      <div>
+        <details>
+          <summary>Apakah ini kanal resmi pemerintah?</summary>
+          <p>
+            AspirasiLens adalah platform independen. Partisipasi instansi
+            bergantung pada penugasan yang sah.
+          </p>
+        </details>
+        <details>
+          <summary>Data apa yang saya lihat?</summary>
+          <p>
+            Preview membaca rekaman publik simulasi. Akun dan pengiriman
+            aspirasi menggunakan ruang terhubung. Publikasi memerlukan tinjauan
+            moderator.
+          </p>
+        </details>
+        <details>
+          <summary>Bagaimana analisisnya bekerja?</summary>
+          <p>
+            Demonstrasi memakai aturan kata kunci dan kemunculan bersama. Input
+            percobaan hanya berada di memori halaman.
+          </p>
+        </details>
+        <nav>
+          <Link to="/terhubung/transparansi">Transparansi</Link>
+          <Link to="/terhubung/kebutuhan">Analisis terhubung</Link>
+          <Link to="/dashboard">Dashboard demo</Link>
+          <Link to="/preview-guide">Panduan demo</Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}

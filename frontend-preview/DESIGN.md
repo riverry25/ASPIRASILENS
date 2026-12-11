@@ -41,7 +41,7 @@ Preview React menetapkan tema editorial pada ruang publik, katalog, dan akun. Da
 
 | Layar | Komposisi V4.1 |
 |---|---|
-| Beranda, F-18 | Masthead dengan bidang judul dan ajakan bertindak, atlas lebar, preview jejaring, indeks simulasi, lalu cerita warga. |
+| Beranda, F-18 | Atlas Nusantara. Judul, CTA dan peta berbagi satu bidang. Pilihan kota menyaring arsip warga. Statistik, jejaring kata, perjalanan naskah, bukti dan sumber mengikuti peta. |
 | Shell analitik | Rel 64 px pada keadaan ringkas dan 228 px ketika diperluas. Toolbar 56 px pada desktop. Label tautan tetap tersedia untuk teknologi bantu saat rel ringkas. |
 | Dasbor dan peta, F-07 | Dasbor desktop setinggi viewport. Panel filter/lapisan 248 px, MapLibre fleksibel, inspektor 312 px. Di bawah peta ada kendali waktu jika tanggal mendukung. Panel tutup/buka dengan tombol yang bernama dan berpindah menjadi laci pada layar sempit. |
 | Grafik dan inspektor | Ringkasan metrik, grafik tanggal, distribusi kategori, tahapan, dan aktivitas ditempatkan menurut konteks. Gunakan label angka langsung atau tabel dan tulis cakupan sumber. Satu kategori tampil sebagai angka. |

@@ -4,7 +4,7 @@
 
 **Mode Data terhubung.** Integrasi akun, aspirasi, moderasi, portal instansi, katalog dan dasbor memiliki [skrip SQL dan panduan penerapan](supabase/README.md). Buka [/terhubung/dashboard](http://localhost:5173/terhubung/dashboard) untuk menggunakan data Supabase. Panduan berikut menjelaskan mode simulasi.
 
-Preview lokal untuk meninjau alur partisipasi warga, pelacakan layanan, dan penelusuran bukti. Beranda memuat atlas Indonesia yang dapat dijelajahi. [Panduan preview](http://localhost:5173/preview-guide) menyediakan tautan ke seluruh halaman serta pilihan peran.
+Preview lokal untuk meninjau alur partisipasi warga, pelacakan layanan, dan penelusuran bukti. Atlas Nusantara adalah beranda di `/`. Pilih kota pada peta untuk menyaring laporan simulasi. Tombol kirim dan masuk membuka ruang terhubung. [Panduan preview](http://localhost:5173/preview-guide) menyediakan tautan ke seluruh halaman serta pilihan peran.
 
 ## Menjalankan preview
 
@@ -27,7 +27,7 @@ Stop-Process -Id $previewProcess
 
 ## Mencoba satu perjalanan aspirasi
 
-1. Pilih **Sampaikan aspirasi** di beranda. CTA mengaktifkan akun contoh Masyarakat. Pilih Bandung agar contoh dapat diteruskan ke lingkup unit instansi demo. Gunakan teks fiktif, selesaikan lima langkah lalu catat nomor pelacakannya.
+1. Untuk menguji alur simulasi, buka [form aspirasi demo](http://localhost:5173/aspirasi/baru) dan pilih peran Masyarakat jika diminta. Pilih Bandung agar contoh dapat diteruskan ke lingkup unit instansi demo. Gunakan teks fiktif, selesaikan lima langkah lalu catat nomor pelacakannya.
 2. Buka **Aspirasi Saya** untuk melihat kiriman. Buka **Kontrol preview → Navigasi cepat → Moderation Center**. Navigasi cepat memilih peran yang sesuai jika diperlukan. Masukkan alasan lalu setujui publikasi.
 3. Kunjungi **Aspirasi Publik** dan cari nomor tadi. Buka **Dashboard Instansi** melalui kontrol preview, pilih kiriman, lalu catat tanggapan simulasi.
 4. Kembali ke **Aspirasi Saya** sebagai Masyarakat. Buka detail dan periksa urutan penanganan. Tanggapan, tindak lanjut, dan penyelesaian memiliki status masing-masing.
@@ -41,7 +41,7 @@ Tautan gambar mengarah ke tampilan desktop 1440 px. Gambar 390 px tersimpan di [
 
 | Kelompok | Status preview | Rute | Alur yang dapat dicoba | Screenshot |
 |---|---|---|---|---|
-| 01 Beranda | Completed | `/` | Pilih wilayah pada atlas, telusuri alur NLP, buka FAQ dan CTA | [Beranda](review/screenshots/beranda.png) |
+| 01 Beranda | Completed | `/` | Pilih wilayah pada atlas, telusuri alur NLP, buka FAQ dan CTA | [Beranda](review/living-atlas/shots/a-1440.webp) |
 | 02 Dashboard | Completed | `/dashboard` | Filter indikator dan tren, lihat sumber serta daftar terkait | [Dashboard](review/screenshots/dashboard.png) |
 | 03 Aspirasi Publik | Completed | `/aspirasi` | Cari, filter, urutkan, pindah halaman, buka rincian dan linimasa | [Eksplorasi](review/screenshots/aspirasi.png) |
 | 04 Sampaikan Aspirasi | Completed | `/aspirasi/baru` | Lima langkah, saran kategori, privasi, lampiran contoh, nomor pelacakan | [Formulir](review/screenshots/aspirasi-baru.png) |
@@ -70,7 +70,7 @@ Satu aplikasi React dengan React Router. Rute menggunakan URL browser biasa dan 
 | `src/main.tsx`, `App.tsx`, `navigation.ts`, `state.tsx` | Entry point, routing, hak akses preview, data sesi, reset dan notifikasi |
 | `src/Shell.tsx`, `Reviewer.tsx`, `components/` | App shell, sidebar, topbar, breadcrumb, pencarian, kontrol, panduan, button shadcn/ui, merek, notice dan modal berbasis Radix |
 | `src/styles/`, `style.css` | Token, tipografi, kontrol, dialog, shell dan breakpoint |
-| `src/landing/`, `public/`, `scripts/make-atlas.mjs` | Komposisi editorial, atlas, logo usulan, berkas aset dan generator peta lokal |
+| `src/landing-lab/`, `src/landing/`, `public/`, `scripts/make-atlas.mjs` | Atlas Nusantara pada beranda, tampilan V4.1 untuk perbandingan, aset dan generator peta lokal |
 | `src/community/` | Fixture aspirasi, kontrak status, validasi, mutasi moderasi dan tanggapan, formulir, antrean, detail, peta dan grafik |
 | `src/research/` | Katalog program/artikel/bukti, layanan respons terprogram, workspace riset, ilustrasi lokal dan metodologi |
 | `src/operations/` | Registri, data komentar, evaluasi sintetis, NLP Playground, direktori admin, profil dan akun demonstrasi |
