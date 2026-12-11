@@ -7,7 +7,7 @@ import type { Reply } from './assistant-service'
 
 export type ReplyData = { label: string; rows: { label: string; value: number }[]; unit: string }
 export function replyData(reply: Reply, items: Aspiration[]): ReplyData | undefined {
-  if (reply.ref?.path === '/kebutuhan' || reply.ref?.path === '/dashboard') {
+  if (reply.ref?.path === '/demo/kebutuhan' || reply.ref?.path === '/demo/dashboard') {
     const counts = categoryCounts(publicItems(items)).filter((c) => c.value > 0)
     return {
       label: 'Kategori terbanyak saat jawaban dibuat',
@@ -15,7 +15,7 @@ export function replyData(reply: Reply, items: Aspiration[]): ReplyData | undefi
       unit: 'laporan',
     }
   }
-  const p = programs.find((p) => reply.ref?.path === '/program?id=' + p.id)
+  const p = programs.find((p) => reply.ref?.path === '/demo/program?id=' + p.id)
   if (p)
     return {
       label: p.title + ' · ' + p.period,
@@ -63,13 +63,13 @@ export default function AssistantContext({
   onClose: () => void
 }) {
   const published = publicItems(items)
-  const program = programs.find((p) => reply?.ref?.path === '/program?id=' + p.id)
+  const program = programs.find((p) => reply?.ref?.path === '/demo/program?id=' + p.id)
   const top = categoryCounts(published).find((c) => c.value > 0)?.name
   const related = published
     .filter((a) => (program ? a.region === program.region && a.category === program.category : a.category === top))
     .slice(0, 2)
   const article =
-    articles.find((a) => (program ? a.href === reply?.ref?.path : '/informasi?id=' + a.id === reply?.ref?.path)) ??
+    articles.find((a) => (program ? a.href === reply?.ref?.path : '/demo/informasi?id=' + a.id === reply?.ref?.path)) ??
     articles.find((a) => a.id === 'peta-kebutuhan')
   return (
     <aside className="r-context" id="research-context" tabIndex={-1} aria-label="Konteks percakapan">
@@ -103,7 +103,7 @@ export default function AssistantContext({
       <section>
         <h4>{program ? 'Aspirasi terkait program' : 'Aspirasi pada kategori teratas'}</h4>
         {related.map((a) => (
-          <Link key={a.id} to={'/aspirasi?id=' + a.id}>
+          <Link key={a.id} to={'/demo/aspirasi?id=' + a.id}>
             <FileText />
             <span>
               {a.title}
@@ -122,7 +122,7 @@ export default function AssistantContext({
             .filter((p) => p.category === top)
             .slice(0, 2)
             .map((p) => (
-              <Link key={p.id} to={'/program?id=' + p.id}>
+              <Link key={p.id} to={'/demo/program?id=' + p.id}>
                 {p.title}
                 <ArrowUpRight />
               </Link>
@@ -132,7 +132,7 @@ export default function AssistantContext({
       {article && (
         <section>
           <h4>Bacaan terkait</h4>
-          <Link to={'/informasi?id=' + article.id}>
+          <Link to={'/demo/informasi?id=' + article.id}>
             {article.title}
             <ArrowUpRight />
           </Link>

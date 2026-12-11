@@ -170,7 +170,7 @@ export default function Transparency({ mode = 'demo' }: { mode?: 'live' | 'demo'
               ? 'Seluruh angka pada Dashboard, Peta Wilayah, dan Aspirasi Publik di ruang ini dihitung langsung dari catatan warga yang telah lolos pemeriksaan privasi moderator. Modul AI FactCheck, Assistant, dan AI Laboratory tetap bertanda Demo.'
               : `${collection.length} aspirasi publik pada sesi ini dapat ditelusuri ke koleksi sintetis yang sama.`}
           </p>
-          <Link className="r-textlink" to={isLive ? '/terhubung/publik' : '/aspirasi'}>
+          <Link className="r-textlink" to={isLive ? '/aspirasi' : '/demo/aspirasi'}>
             {isLive ? 'Buka daftar aspirasi publik' : 'Buka koleksi aspirasi'}
             <ArrowRight />
           </Link>

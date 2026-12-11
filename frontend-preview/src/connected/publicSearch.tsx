@@ -1,3 +1,4 @@
+import { canonicalPaths } from '../routes'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { message, type Row, type Article } from './api'
@@ -11,13 +12,13 @@ async function aspirationHits(active: () => boolean): Promise<Hit[]> {
     [...new Set(rows.map((row) => row[field]).filter(Boolean))].map((label) => ({
       label,
       kind,
-      path: 'publik?' + param + '=' + encodeURIComponent(label),
+      path: canonicalPaths.publik + '?' + param + '=' + encodeURIComponent(label),
     }))
   return [
     ...rows.map((row) => ({
       label: row.title,
       kind: 'Aspirasi publik',
-      path: 'publik?id=' + encodeURIComponent(row.id),
+      path: canonicalPaths.publik + '?id=' + encodeURIComponent(row.id),
     })),
     ...labels('region', 'Wilayah', 'wilayah'),
     ...labels('category', 'Kategori', 'kategori'),
@@ -32,7 +33,7 @@ export function PublicSearch({ query, choose }: { query: string; choose: (path: 
     const isActive = () => active
     const catalogHits = async (kind: 'program' | 'artikel') => {
       const rows = await readCollection<Article>('al_content', { p_kind: kind }, isActive)
-      return rows.map((row) => ({ label: row.title, kind, path: kind + '?id=' + encodeURIComponent(row.id) }))
+      return rows.map((row) => ({ label: row.title, kind, path: canonicalPaths[kind] + '?id=' + encodeURIComponent(row.id) }))
     }
     Promise.allSettled([aspirationHits(isActive), catalogHits('program'), catalogHits('artikel')]).then((blocks) => {
       if (!active) return

@@ -1,5 +1,8 @@
+import { useAllPublic, useRead } from "../connected/useRead";
+import { type Article } from "../connected/api";
+import { rowDate } from "../connected/geoData";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight, Menu, X, Compass } from "lucide-react";
 import { usePreview } from "../state";
 import {
@@ -8,9 +11,11 @@ import {
   demoDate,
   type Aspiration,
 } from "../community/data";
-import { Figures, Pulse, Photo, Evidence, End, Sources } from "./Publication";
+import { Figures, Pulse, Photo, Evidence, PublishedEvidence, End, Sources } from "./Publication";
 import Journey from "./Journey";
 import "./living.css";
+export type AtlasRecord = Pick<Aspiration, "id" | "title" | "body" | "region" | "category" | "date"> & { status: string };
+
 const MapView = lazy(() => import("./NationalMap"));
 const Graph = lazy(() => import("./WordGraph"));
 const concepts = {
@@ -104,13 +109,13 @@ function Header({ kind }: { kind: Key }) {
             {title}
           </a>
         ))}
-        <Link to="/terhubung/dashboard">
+        <Link to="/dashboard">
           {kind === "a" ? "Dasbor terhubung" : "Dashboard"} ↗
         </Link>
-        <Link to="/terhubung/akun">Masuk ↗</Link>
+        <Link to="/akun">Masuk ↗</Link>
       </nav>
       {kind === "a" ? (
-        <Link className="ll-cta ll-head-submit" to="/terhubung/baru" aria-label="Kirim aspirasi">
+        <Link className="ll-cta ll-head-submit" to="/aspirasi/baru" aria-label="Kirim aspirasi">
           <span>Kirim<span className="ll-submit-object"> aspirasi</span></span>
         </Link>
       ) : (
@@ -169,9 +174,11 @@ function Hub() {
 function DeferredGraph({
   rows,
   list = false,
+  live = false,
 }: {
-  rows: Aspiration[];
+  rows: AtlasRecord[];
   list?: boolean;
+  live?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null),
     [visible, setVisible] = useState(false);
@@ -194,15 +201,29 @@ function DeferredGraph({
     <div id="graph" ref={container} style={{ minHeight: 320 }}>
       {visible && (
         <Suspense fallback={<p role="status">Memuat hubungan kata…</p>}>
-          <Graph rows={rows} list={list} />
+          <Graph rows={rows} list={list} live={live} />
         </Suspense>
       )}
     </div>
   );
 }
-function Edition({ kind }: { kind: Key }) {
-  const { items } = usePreview(),
-    rows = useMemo(() => publicItems(items), [items]);
+type AtlasContent = { articles?: Article[]; programs?: Article[]; error: string };
+
+function AtlasFallback({ hero, children }: { hero: boolean; children: React.ReactNode }) {
+  return (
+    <section id="atlas" className={"ll-atlas ll-atlas-placeholder" + (hero ? " ll-atlas-hero" : "")} aria-label="Atlas Nusantara">
+      <div className="ll-map-title"><span>Atlas Nusantara</span></div>
+      <div className="ll-map-space">
+        <div className="ll-fallback">{children}</div>
+      </div>
+      <div className="ll-map-caption" aria-hidden="true"><span>&nbsp;</span><span>&nbsp;</span></div>
+      <div className="ll-cities" aria-hidden="true"><span>&nbsp;</span></div>
+      <div className="ll-place" aria-hidden="true"><b>&nbsp;</b></div>
+    </section>
+  );
+}
+
+function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord[]; content?: AtlasContent; status?: React.ReactNode }) {
   const [city, pick] = useState(""),
     [story, selectStory] = useState(0),
     [mapOpen, openMap] = useState(kind === "a");
@@ -221,11 +242,11 @@ function Edition({ kind }: { kind: Key }) {
     if (!window.location.hash) window.scrollTo(0, 0);
   }, [kind]);
   const map = (
-    <Suspense fallback={<p role="status">Memuat atlas…</p>}>
+    <Suspense fallback={<AtlasFallback hero={kind === "a"}><p role="status">Memuat atlas…</p></AtlasFallback>}>
       <MapView rows={rows} city={city} pick={pick} hero={kind === "a"} />
     </Suspense>
   );
-  const graph = <DeferredGraph rows={rows} list={kind === "a"} />;
+  const graph = <DeferredGraph rows={rows} list={kind === "a"} live={!!content} />;
   const openRegion = () => {
     pick(lead?.region ?? "");
     openMap(true);
@@ -258,6 +279,7 @@ function Edition({ kind }: { kind: Key }) {
       pick={pick}
       photo={kind !== "c"}
       archive={kind === "a"}
+      live={!!content}
     />
   );
   return (
@@ -274,7 +296,7 @@ function Edition({ kind }: { kind: Key }) {
                 <div>
                   <div className="ll-kicker">
                     <span className="ll-dash" />
-                    Atlas partisipasi Indonesia · Simulasi
+                    Atlas partisipasi Indonesia{content ? "" : " · Simulasi"}
                   </div>
                   <h1>
                     Suara warga
@@ -287,7 +309,7 @@ function Edition({ kind }: { kind: Key }) {
                     Telusuri kebutuhan warga, dari satu laporan di sebuah kota
                     hingga pola yang muncul di berbagai wilayah.
                   </p>
-                  <Link className="ll-cta" to="/terhubung/baru">
+                  <Link className="ll-cta" to="/aspirasi/baru">
                     Sampaikan aspirasi <ArrowUpRight size={16} />
                   </Link>{" "}
                   <a href="#atlas">
@@ -295,14 +317,24 @@ function Edition({ kind }: { kind: Key }) {
                   </a>
                 </div>
               </div>
-              {map}
+              {status ? <AtlasFallback hero>{status}</AtlasFallback> : map}
             </div>
-            <Figures rows={rows} />
-            {pulse}
-            {graph}
-            <Journey rows={rows} />
-            <Evidence featured />
-            <Sources rows={rows} />
+            <Figures rows={status ? undefined : rows} live={!!content} programCount={content?.programs?.length} />
+            {!status && <>
+              {pulse}
+              {graph}
+            </>}
+            {content ? <>
+              <section id="journey" className="ll-journey">
+                <div className="ll-journey-content">
+                  <h2>Perjalanan satu <em>aspirasi.</em></h2>
+                  <p>Moderator meninjau kelayakan publikasi. Instansi mencatat tanggapan dan perkembangan penanganan sesuai wilayahnya.</p>
+                  <Link to="/demo/laboratorium">Lihat simulasi pengolahan teks · Demo ↗</Link>
+                </div>
+              </section>
+              <PublishedEvidence {...content} />
+            </> : <><DemoJourney /><Evidence featured /></>}
+            <Sources rows={status ? undefined : rows} live={!!content} />
           </>
         ) : kind === "b" ? (
           <>
@@ -353,7 +385,7 @@ function Edition({ kind }: { kind: Key }) {
             <Evidence />
             <Figures rows={rows} />
             {graph}
-            <Journey rows={rows} />
+            <DemoJourney />
           </>
         ) : (
           <>
@@ -381,7 +413,7 @@ function Edition({ kind }: { kind: Key }) {
                 </nav>
                 <small>Arsip simulasi · {formatDate(demoDate)}</small>
               </aside>
-              <Journey rows={rows} />
+              <DemoJourney />
             </div>
             {graph}
             {mapsub}
@@ -407,12 +439,41 @@ function Edition({ kind }: { kind: Key }) {
     </div>
   );
 }
-export default function LivingAtlas({ home = false }: { home?: boolean }) {
-  const { concept } = useParams();
-  if (home) return <Edition kind="a" />;
+export default function LivingAtlas({ home = false, concept }: { home?: boolean; concept?: string }) {
+  if (home) return <LiveEdition />;
   return concept && paths.includes(concept as Key) ? (
-    <Edition key={concept} kind={concept as Key} />
+    <ReviewEdition key={concept} kind={concept as Key} />
   ) : (
     <Hub />
   );
+}
+
+function ReviewEdition({ kind }: { kind: Key }) {
+  const { items } = usePreview();
+  return <Edition kind={kind} rows={publicItems(items)} />;
+}
+
+function DemoJourney() {
+  const { items } = usePreview();
+  return <Journey rows={publicItems(items)} />;
+}
+
+function LiveEdition() {
+  const [version, retry] = useState(0);
+  const reports = useAllPublic(version);
+  const articles = useRead<Article[]>("al_content", { p_kind: "artikel" }, version, true);
+  const programs = useRead<Article[]>("al_content", { p_kind: "program" }, version, true);
+  const rows = useMemo(() => (reports.data ?? []).map((row) => ({
+    id: row.id, title: row.title, body: row.body, region: row.region,
+    category: row.category, date: rowDate(row), status: row.stage,
+  })), [reports.data]);
+  const error = reports.error || articles.error || programs.error;
+  const status = reports.error ? <p role="alert">{reports.error}</p>
+    : !reports.data ? <p role="status">Memuat aspirasi publik…</p>
+    : undefined;
+  return <>
+    <Edition kind="a" rows={rows} status={status}
+      content={{ articles: articles.data, programs: programs.data, error: articles.error || programs.error || "" }} />
+    {error && <button className="btn" onClick={() => retry((value) => value + 1)}>Muat ulang</button>}
+  </>;
 }

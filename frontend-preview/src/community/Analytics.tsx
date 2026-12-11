@@ -232,7 +232,7 @@ function RegionMap({
         until={until}
         onUntil={onUntil}
         exploreParams={params}
-        exploreBasePath="/aspirasi"
+        exploreBasePath="/demo/aspirasi"
         sourceLabel="Preview · Data Simulasi"
         timelineDetail={timelineDetail}
         summary={summary}
@@ -302,7 +302,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
       .sort((a, b) => b.value - a.value)
   const picked = focus || cats[0]?.name
   const related = data.filter((a) => a.category === picked)
-  const go = (id: string) => navigate('/aspirasi?id=' + encodeURIComponent(id))
+  const go = (id: string) => navigate('/demo/aspirasi?id=' + encodeURIComponent(id))
   const stats = [
     { name: 'Aspirasi publik', value: data.length, Icon: MessagesSquare },
     {
@@ -382,7 +382,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
               <li key={name} className="v41-direct-value"><span>{name}</span><strong>{value}</strong></li>
             ))}
           </ul>
-          <Link className="cm-text" to="/transparansi">Lihat metodologi <ArrowRight size={14} /></Link>
+          <Link className="cm-text" to="/demo/transparansi">Lihat metodologi <ArrowRight size={14} /></Link>
         </>
       )}
     />
@@ -395,7 +395,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
       onSelectRegion={setRegion}
       onSelectStage={setStage}
       sourceLabel="Aspirasi sintetis"
-      exploreBasePath="/aspirasi"
+      exploreBasePath="/demo/aspirasi"
     />
   )
   const summary = (
@@ -510,7 +510,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
         <div className="cm-two">
           <section className="panel cm-panel">
             <PanelTitle title="Aspirasi terbaru">
-              <Link aria-label="Jelajahi semua aspirasi" className="cm-icon" to="/aspirasi">
+              <Link aria-label="Jelajahi semua aspirasi" className="cm-icon" to="/demo/aspirasi">
                 <ArrowUpRight size={18} />
               </Link>
             </PanelTitle>
@@ -525,7 +525,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
           <section className="panel cm-panel">
             <PanelTitle title="Program terkait" note="Capaian indikator program demonstrasi" />
             {matchPrograms.slice(0, 3).map((p) => (
-              <Link className="cm-line-link" key={p.id} to={'/program?id=' + p.id}>
+              <Link className="cm-line-link" key={p.id} to={'/demo/program?id=' + p.id}>
                 <span>
                   {p.title}
                   <small>
@@ -561,7 +561,7 @@ export default function Analytics({ needs = false }: { needs?: boolean }) {
             <p className="muted">
               {sent.length} label sentimen teramati. Frekuensi laporan belum mewakili kebutuhan seluruh populasi.
             </p>
-            <Link className="cm-text" to="/transparansi">
+            <Link className="cm-text" to="/demo/transparansi">
               Lihat metodologi <ArrowRight size={14} />
             </Link>
           </section>

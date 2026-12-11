@@ -25,7 +25,7 @@ test('drill-down URL keeps source, period and region; compact view and contextua
       x.date >= start.toISOString().slice(0, 10) &&
       x.date <= row.date
   )
-  await page.goto('/aspirasi?' + params)
+  await page.goto('/demo/aspirasi?' + params)
   await expect(page.locator('.cm-results')).toContainText(expected.length + ' aspirasi ditemukan')
   await expect(page.getByLabel('Wilayah', { exact: true })).toHaveValue(row.region)
   await page.getByRole('button', { name: 'Ringkas', exact: true }).click()
@@ -40,7 +40,7 @@ test('drill-down URL keeps source, period and region; compact view and contextua
 
 test('mobile explorer has no horizontal page overflow, opens and dismisses the full-width dossier', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
-  await page.goto('/aspirasi?wilayah=Semarang')
+  await page.goto('/demo/aspirasi?wilayah=Semarang')
   await page.locator('.cm-record').first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
   expect(await page.getByRole('dialog').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(320)
@@ -49,7 +49,7 @@ test('mobile explorer has no horizontal page overflow, opens and dismisses the f
 })
 
 test('map exploration returns to the filtered public list with its source and region', async ({ page }) => {
-  await page.goto('/aspirasi?wilayah=Bandung&kanal=Formulir+warga&periode=30')
+  await page.goto('/demo/aspirasi?wilayah=Bandung&kanal=Formulir+warga&periode=30')
   const total = await page.locator('.cm-results span').innerText()
   await page.getByRole('button', { name: 'Peta', exact: true }).click()
   const browse = page.getByRole('link', { name: 'Lihat Aspirasi Wilayah' })

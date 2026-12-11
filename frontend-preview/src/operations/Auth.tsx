@@ -22,22 +22,22 @@ const accessNotes: Record<Role, string> = {
   Administrator: 'Kelola direktori sumber, eksperimen, dan jejak aktivitas sesi.'
 }
 const authContent = {
-  '/login': {
+  '/demo/login': {
     title: 'Masuk ke ruang partisipasi',
     desc: 'Pilih akun contoh untuk menjelajahi fitur sesuai perannya.',
     action: 'Masuk dengan akun demo'
   },
-  '/registrasi': {
+  '/demo/registrasi': {
     title: 'Buat akun demonstrasi',
     desc: 'Coba alur pendaftaran dengan identitas warga sintetis.',
     action: 'Daftarkan akun demo'
   },
-  '/lupa-sandi': {
+  '/demo/lupa-sandi': {
     title: 'Pulihkan akses akun',
     desc: 'Pilih akun contoh untuk membuka alur pemulihan lokal.',
     action: 'Siapkan pemulihan'
   },
-  '/reset-sandi': {
+  '/demo/reset-sandi': {
     title: 'Atur ulang sandi demo',
     desc: 'Gunakan contoh sandi yang disediakan untuk mencoba konfirmasi.',
     action: 'Simpan sandi simulasi'
@@ -58,9 +58,9 @@ export default function Auth({ path }: { path: AuthPath }) {
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const { title, desc, action } = authContent[path]
-  const isRecovery = path === '/lupa-sandi',
-    isRegister = path === '/registrasi',
-    isReset = path === '/reset-sandi'
+  const isRecovery = path === '/demo/lupa-sandi',
+    isRegister = path === '/demo/registrasi',
+    isReset = path === '/demo/reset-sandi'
   const hasPassword = !isRecovery
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -81,13 +81,13 @@ export default function Auth({ path }: { path: AuthPath }) {
     timer.current = window.setTimeout(() => {
       setBusy(false)
       setSuccess(true)
-      if (path === '/login') {
+      if (path === '/demo/login') {
         setRole(selected)
         notify('Masuk sebagai ' + selected + ' dalam preview.')
       }
     }, 350)
   }
-  const next = isRecovery ? '/reset-sandi' : isRegister || isReset ? '/login' : '/dashboard'
+  const next = isRecovery ? '/demo/reset-sandi' : isRegister || isReset ? '/demo/login' : '/demo/dashboard'
   return (
     <main className="op-auth v4-auth">
       <section className="op-auth-main">
@@ -115,12 +115,12 @@ export default function Auth({ path }: { path: AuthPath }) {
               <p>
                 {isRecovery
                   ? 'Buka langkah berikutnya untuk mencoba konfirmasi sandi. Tidak ada surel yang dikirim.'
-                  : path === '/login'
+                  : path === '/demo/login'
                     ? 'Peran aktif Anda adalah ' + selected + '.'
                     : 'Lanjutkan ke halaman masuk untuk memilih akun contoh.'}
               </p>
               <button className="btn primary" onClick={() => navigate(next)}>
-                {isRecovery ? 'Lanjut atur ulang' : path === '/login' ? 'Buka dashboard' : 'Ke halaman masuk'}
+                {isRecovery ? 'Lanjut atur ulang' : path === '/demo/login' ? 'Buka dashboard' : 'Ke halaman masuk'}
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -140,7 +140,7 @@ export default function Auth({ path }: { path: AuthPath }) {
                     ))}
                   </select>
                 </label>
-                {path === '/login' && (
+                {path === '/demo/login' && (
                   <p className="op-role-note" aria-live="polite">
                     <ShieldCheck size={16} />
                     {accessNotes[selected]}
@@ -211,13 +211,13 @@ export default function Auth({ path }: { path: AuthPath }) {
                 </button>
               </form>
               <div className="op-auth-links">
-                {path === '/login' ? (
+                {path === '/demo/login' ? (
                   <>
-                    <Link to="/registrasi">Daftar akun demo</Link>
-                    <Link to="/lupa-sandi">Lupa sandi?</Link>
+                    <Link to="/demo/registrasi">Daftar akun demo</Link>
+                    <Link to="/demo/lupa-sandi">Lupa sandi?</Link>
                   </>
                 ) : (
-                  <Link to="/login">Kembali ke halaman masuk</Link>
+                  <Link to="/demo/login">Kembali ke halaman masuk</Link>
                 )}
               </div>
             </>

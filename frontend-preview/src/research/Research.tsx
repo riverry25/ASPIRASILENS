@@ -8,13 +8,13 @@ import './research.css'
 export default function Research() {
   const { pathname } = useLocation()
   switch (pathname.replace(/\/$/, '')) {
-    case '/factcheck':
+    case '/demo/factcheck':
       return <Factcheck />
-    case '/assistant':
+    case '/demo/assistant':
       return <Assistant />
-    case '/program':
+    case '/demo/program':
       return <Programs />
-    case '/informasi':
+    case '/demo/informasi':
       return <News />
     default:
       return <Transparency />

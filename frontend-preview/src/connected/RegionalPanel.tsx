@@ -195,7 +195,7 @@ export function RegionalPanel({
               <p>Program terkait:{' '}
                 {linkedPrograms.filter((program) => (!selectedRegion || program.region === selectedRegion) &&
                   (!selectedCategory || program.category === selectedCategory)).map((program) => (
-                    <Link key={program.id} to={'/program?id=' + program.id}>{program.title}{' '}</Link>
+                    <Link key={program.id} to={'/demo/program?id=' + program.id}>{program.title}{' '}</Link>
                   ))}
               </p>
             )}

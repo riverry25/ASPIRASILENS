@@ -193,7 +193,7 @@ export function TopicNetwork({
   onSelectRegion,
   onSelectStage,
   sourceLabel = 'Aspirasi publik langsung',
-  exploreBasePath = '/terhubung/publik',
+  exploreBasePath = '/aspirasi',
 }: {
   items: GeoRow[]
   selectedCategory: string

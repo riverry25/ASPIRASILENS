@@ -66,7 +66,7 @@ export function exploreUrl(
   const values = {
     wilayah: region,
     kategori: category,
-    [base.startsWith('/terhubung') ? 'tahap' : 'status']: stage,
+    [base.startsWith('/demo/') ? 'status' : 'tahap']: stage,
     hingga: until,
     id,
   }

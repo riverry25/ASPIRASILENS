@@ -17,7 +17,7 @@ test('pipeline uses twelve reproducible steps, preserves negation, and never imp
 })
 
 test('reviewer traces a phrase, inspects a model, saves a draft experiment', async ({ page }) => {
-  await openRestricted(page, '/laboratorium', 'Moderator')
+  await openRestricted(page, '/demo/laboratorium', 'Moderator')
   await page.getByLabel('Teks sintetis').fill(labSamples[2])
   await page.getByRole('button', { name: 'Jalankan pipeline' }).click()
   await page.getByRole('button', { name: /08 Analisis sentimen/ }).click()
@@ -30,7 +30,7 @@ test('reviewer traces a phrase, inspects a model, saves a draft experiment', asy
 })
 
 test('registry CRUD is reflected in listening, and provenance prevents deletion after import', async ({ page }) => {
-  await openRestricted(page, '/admin', 'Administrator')
+  await openRestricted(page, '/demo/admin', 'Administrator')
   await page.getByRole('button', { name: 'Tambah entitas' }).click()
   await page.getByLabel('Nama sintetis').fill('Kanal Taman')
   await page.getByLabel('Keterangan', { exact: true }).fill('Forum simulasi')
@@ -55,7 +55,7 @@ test('registry CRUD is reflected in listening, and provenance prevents deletion 
 })
 
 test('account examples validate, register, recover and start a role session', async ({ page }) => {
-  await page.goto('/registrasi')
+  await page.goto('/demo/registrasi')
   await page.getByRole('button', { name: 'Daftarkan akun demo' }).click()
   await expect(page.getByRole('alert')).toContainText('Isi sandi contoh')
   await page.getByRole('button', { name: 'Isi sandi contoh', exact: true }).click()
@@ -79,7 +79,7 @@ test('account examples validate, register, recover and start a role session', as
 })
 
 test('profile alias and notification preference survive route changes within session', async ({ page }) => {
-  await page.goto('/profil')
+  await page.goto('/demo/profil')
   await page.getByLabel('Alias demonstrasi').selectOption('Pembaca Kenari')
   await page.getByRole('switch', { name: /Sembunyikan alias/ }).uncheck()
   await page.getByRole('button', { name: 'Simpan profil' }).click()

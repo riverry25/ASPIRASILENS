@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -15,38 +15,12 @@ import {
   Search,
   Tag,
 } from 'lucide-react'
+import ReadingProgress from '../research/ReadingProgress'
 import { CalmEmptyState, StatusBadge } from '../components/DataPrimitives'
-import { readCollection } from './readCollection'
+import { useRead } from './useRead'
 import { inSnapshot, rowDate } from './geoData'
 import { getCategoryColor, STAGE_ORDER } from '../styles/tokens'
 import { rpc, message, type Account, type Row, type Article } from './api'
-
-export function useRead<T>(name: string, args: Record<string, unknown>, version: number, collection = false) {
-  const [result, setResult] = useState<{ data?: T; error?: string }>({})
-  const key = JSON.stringify(args)
-  useEffect(() => {
-    let active = true
-    setResult({})
-    const pending = collection
-      ? (readCollection(name, JSON.parse(key), () => active) as Promise<T>)
-      : rpc<T>(name, JSON.parse(key))
-    pending
-      .then((data) => {
-        if (active) setResult({ data })
-      })
-      .catch((err) => {
-        if (active) setResult({ error: message(err) })
-      })
-    return () => {
-      active = false
-    }
-  }, [name, key, version, collection])
-  return result
-}
-
-export function useAllPublic(version: number) {
-  return useRead<Row[]>('al_list', { p_scope: 'publik' }, version, true)
-}
 
 export function stageTone(value: string) {
   const v = value.toLowerCase()
@@ -206,7 +180,7 @@ function ProgramRegister({ rows }: { rows: Entry[] }) {
             <th scope="col">Program</th>
             <th scope="col">Periode</th>
             <th scope="col">Target</th>
-            <th scope="col">Realisasi</th>
+            <th scope="col">Realisasi dilaporkan</th>
           </tr>
         </thead>
         <tbody>
@@ -214,7 +188,7 @@ function ProgramRegister({ rows }: { rows: Entry[] }) {
             const percent = row.target && row.target > 0 ? Math.round(((row.realized ?? 0) / row.target) * 100) : null
             return (
               <tr key={row.id}>
-                <th scope="row"><strong>{row.title}</strong><p>{row.body}</p></th>
+                <th scope="row"><strong><Link to={"/program?id=" + row.id}>{row.title}</Link></strong><p>{row.body}</p></th>
                 <td>{row.period || (row.updated_at ? new Date(row.updated_at).toLocaleDateString('id-ID') : '?')}</td>
                 <td>{row.target == null ? '?' : [row.target, row.unit].filter(Boolean).join(' ')}</td>
                 <td>
@@ -230,8 +204,8 @@ function ProgramRegister({ rows }: { rows: Entry[] }) {
                 <div className="v41-register-empty">
                   <h2>Belum ada program yang dipublikasikan</h2>
                   <p>Periode, target, dan realisasi akan tersedia ketika pengelola memublikasikan program.</p>
-                  <Link className="btn" to="/program">Lihat Contoh Demo <ArrowRight size={15} /></Link>
-                  <Link className="text-link" to="/terhubung/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
+                  <Link className="btn" to="/demo/program">Lihat Contoh Demo <ArrowRight size={15} /></Link>
+                  <Link className="text-link" to="/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
                 </div>
               </td>
             </tr>
@@ -247,6 +221,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
   const [page, setPage] = useState(0),
     [version, setVersion] = useState(0),
     [query, setQuery] = useState(''),
+    [completed, setCompleted] = useState(false),
     [stageFilter, setStageFilter] = useState(() => searchParams.get('tahap') || 'Semua'),
     [compactView, setCompactView] = useState(false),
     [selectedId, setSelectedId] = useState<string | null>(searchParams.get('id')),
@@ -286,6 +261,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
     if (notifications) return data
     const q = query.trim().toLowerCase()
     return data.filter((r) => {
+      if (scope === 'instansi' && (r.stage === 'Diselesaikan') !== completed) return false
       if (cross.id && r.id !== cross.id) return false
       if (cross.region && r.region?.toLowerCase() !== cross.region.toLowerCase()) return false
       if (cross.category && r.category !== cross.category) return false
@@ -298,7 +274,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         .toLocaleLowerCase('id')
         .includes(q)
     })
-  }, [data, catalog, notifications, query, stageFilter, cross])
+  }, [data, catalog, notifications, query, stageFilter, cross, scope, completed])
 
   const displayed = collection ? filtered.slice(page * 25, (page + 1) * 25) : filtered
   const selected = useMemo(() => {
@@ -348,8 +324,15 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         </div>
       )}
 
+      {scope === 'instansi' && (
+        <div className="filter-chips" role="group" aria-label="Antrean instansi">
+          <button type="button" className="chip-btn" aria-pressed={!completed} onClick={() => { setCompleted(false); setStageFilter('Semua'); setPage(0) }}>Aktif</button>
+          <button type="button" className="chip-btn" aria-pressed={completed} onClick={() => { setCompleted(true); setStageFilter('Semua'); setPage(0) }}>Selesai</button>
+          <small>Filter berlaku pada halaman wilayah yang sedang dimuat.</small>
+        </div>
+      )}
       <div className="filter-bar">
-        {!catalog && !notifications ? (
+        {!catalog && !notifications && scope !== 'instansi' ? (
           <div className="filter-chips" role="group" aria-label="Filter tahap">
             {STAGE_FILTERS.map((st) => (
               <button
@@ -453,12 +436,13 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
           ) : (
             <section className="v41-publication v41-publication-empty" aria-label="Koleksi informasi publik">
               <header><span>Informasi publik</span></header>
+            <p className="muted">Tanggal yang ditampilkan adalah pembaruan terakhir. Sumber dapat dicantumkan dalam isi artikel.</p>
               <article>
                 <h2>Belum ada informasi publik yang diterbitkan</h2>
                 <p>Artikel kebijakan, ringkasan layanan, dan panduan warga akan tampil setelah diterbitkan.</p>
-                <Link className="btn" to="/informasi">Lihat Contoh Demo <ArrowRight size={15} /></Link>
+                <Link className="btn" to="/demo/informasi">Lihat Contoh Demo <ArrowRight size={15} /></Link>
               </article>
-              <Link className="text-link" to="/terhubung/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
+              <Link className="text-link" to="/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
             </section>
           )
         ) : (
@@ -536,10 +520,12 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         ) : (
           <section className="v41-publication" aria-label="Koleksi informasi publik">
             <header><span>Informasi publik</span></header>
+            <p className="muted">Tanggal yang ditampilkan adalah pembaruan terakhir. Sumber dapat dicantumkan dalam isi artikel.</p>
             {displayed.map((r) => (
               <article key={r.id}>
                 {r.updated_at && <time dateTime={r.updated_at}>{new Date(r.updated_at).toLocaleDateString('id-ID')}</time>}
-                <h2>{r.title}</h2>
+                <h2>{cross.id ? r.title : <Link to={"/informasi?id=" + r.id}>{r.title}</Link>}</h2>
+                {cross.id && <ReadingProgress articleId={r.id} />}
                 <p>{r.body}</p>
               </article>
             ))}
@@ -549,7 +535,7 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         <section className={'md-grid v41-live-inbox ' + (mobileDetailOpen ? 'md-mobile-detail' : 'md-mobile-list')}>
           {/* Left Master List (34%) */}
           <div className="md-list" role="group" aria-label="Daftar aspirasi">
-            <div className="v41-list-heading">Daftar aspirasi <span>{filtered.length} hasil</span></div>
+            <div className="v41-list-heading">Daftar aspirasi <span>{filtered.length} hasil{!collection ? " di halaman ini" : ""}</span></div>
             {displayed.map((r) => {
               const catColor = getCategoryColor(r.category)
               const isSelected = selected?.id === r.id

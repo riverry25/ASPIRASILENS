@@ -70,10 +70,10 @@ export default function Account({ settings }: { settings: boolean }) {
         </span>
       </div>
       <nav className="op-tabs" aria-label="Navigasi akun">
-        <Link to="/profil" aria-current={!settings ? 'page' : undefined}>
+        <Link to="/demo/profil" aria-current={!settings ? 'page' : undefined}>
           Profil
         </Link>
-        <Link to="/pengaturan" aria-current={settings ? 'page' : undefined}>
+        <Link to="/demo/pengaturan" aria-current={settings ? 'page' : undefined}>
           Pengaturan
         </Link>
       </nav>
@@ -146,7 +146,7 @@ export default function Account({ settings }: { settings: boolean }) {
         <div className="op-form-stack">
           <Section title="Keamanan sesi" kicker="AKSES DEMONSTRASI" action={<ShieldCheck size={20} />}>
             <p>Sesi ini memakai akun contoh. Pemulihan sandi dapat dicoba melalui formulir simulasi.</p>
-            <Link className="op-text-action" to="/lupa-sandi">
+            <Link className="op-text-action" to="/demo/lupa-sandi">
               <KeyRound size={16} />
               Coba pemulihan sandi
             </Link>
@@ -183,7 +183,7 @@ export default function Account({ settings }: { settings: boolean }) {
               onClick={() => {
                 setConfirm(false)
                 reset()
-                navigate('/dashboard')
+                navigate('/demo/dashboard')
               }}
             >
               Reset seluruh simulasi

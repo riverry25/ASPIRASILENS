@@ -215,7 +215,7 @@ export const articles: Article[] = [
     minutes: 2,
     art: 'street',
     reference: 'Register simulasi Jalur Rimbun',
-    href: '/program?id=jalur-rimbun',
+    href: '/demo/program?id=jalur-rimbun',
     paragraphs: [
       'Pada program contoh Jalur Rimbun, tim wilayah menargetkan perbaikan dua belas ruas. Register semester kedua mencatat delapan ruas selesai. Satuan ruas memudahkan pembaca membandingkan target dan realisasi dalam periode yang sama.',
       'Pengalaman warga menambah konteks. Permukaan yang sudah diperbaiki tetap perlu dilihat bersama akses menuju halte, penyeberangan, dan sekolah. Komentar yang masuk dapat membantu merumuskan pertanyaan untuk pemeriksaan lapangan.',
@@ -231,7 +231,7 @@ export const articles: Article[] = [
     minutes: 2,
     art: 'book',
     reference: 'Panduan alur aspirasi',
-    href: '/transparansi',
+    href: '/demo/transparansi',
     paragraphs: [
       'Mulailah dengan wilayah umum. Sebutkan fasilitas atau layanan yang dimaksud tanpa menyertakan alamat rumah atau identitas seseorang.',
       'Pisahkan hal yang terlihat dari dugaan penyebab. Tuliskan dampaknya pada kegiatan sehari-hari dan usulan perbaikan yang konkret.',
@@ -247,7 +247,7 @@ export const articles: Article[] = [
     minutes: 2,
     art: 'map',
     reference: 'Analisis kebutuhan pada data preview',
-    href: '/kebutuhan',
+    href: '/demo/kebutuhan',
     paragraphs: [
       'Peta mengelompokkan laporan menurut wilayah yang disebutkan. Banyaknya laporan dipengaruhi oleh siapa yang menggunakan platform.',
       'Wilayah dengan sedikit laporan tetap dapat memiliki kebutuhan besar. Bandingkan periode, kategori, dan cakupan sumber sebelum menafsirkan perbedaan.',
@@ -262,7 +262,7 @@ export const articles: Article[] = [
     minutes: 1,
     art: 'book',
     reference: 'Kebijakan moderasi preview',
-    href: '/transparansi',
+    href: '/demo/transparansi',
     paragraphs: [
       'Dalam simulasi, moderator memeriksa risiko privasi dan kesesuaian konten. Alasan keputusan menyertai tindakan yang membutuhkan penjelasan.',
       'Kritik terhadap layanan tetap merupakan bentuk partisipasi yang sah. Status publikasi dan penyelesaian layanan memiliki riwayat tersendiri.',
@@ -277,7 +277,7 @@ export const articles: Article[] = [
     minutes: 1,
     art: 'map',
     reference: 'Ringkasan program Pilah Kampung',
-    href: '/program?id=pilah-kampung',
+    href: '/demo/program?id=pilah-kampung',
     paragraphs: [
       'Program Pilah Kampung menggunakan titik pemilahan sebagai satuan capaian. Setiap titik dihitung sekali dalam periode contoh.',
       'Capaian fisik memberi gambaran pelaksanaan. Data tentang pemakaian titik dan pengangkutan sampah masih dibutuhkan untuk menilai manfaatnya.',

@@ -27,10 +27,10 @@ export default function Shell({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation(),
     navigate = useNavigate(),
     entry = nav.find((n) => n.path === pathname)
-  const dashboard = pathname === '/dashboard'
+  const dashboard = pathname === '/demo/dashboard'
   const params = new URLSearchParams(search)
-  const publicMap = pathname === '/aspirasi' && params.get('vista') === 'Peta' && params.get('sumber') !== 'supabase'
-  const analytical = dashboard || pathname === '/kebutuhan' || publicMap
+  const publicMap = pathname === '/demo/aspirasi' && params.get('vista') === 'Peta' && params.get('sumber') !== 'supabase'
+  const analytical = dashboard || pathname === '/demo/kebutuhan' || publicMap
   const [analyticalCompact, setAnalyticalCompact] = useState(true)
   const compact = analytical ? analyticalCompact : editorialCompact
   const setCompact = analytical ? setAnalyticalCompact : setEditorialCompact
@@ -99,7 +99,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     [...new Set(published.map((a) => a[field]))].map((title) => ({
       title,
       type,
-      path: '/aspirasi?' + param + '=' + encodeURIComponent(title),
+      path: '/demo/aspirasi?' + param + '=' + encodeURIComponent(title),
     }))
   const results = [
     ...visible.map((n) => ({ path: n.path, title: n.title, type: 'Halaman' })),
@@ -107,10 +107,10 @@ export default function Shell({ children }: { children: ReactNode }) {
       ? [
           ...taxonomy('region', 'wilayah', 'Wilayah'),
           ...taxonomy('category', 'kategori', 'Kategori'),
-          ...programs.map((p) => ({ path: '/program?id=' + p.id, title: p.title, type: 'Program simulasi' })),
-          ...articles.map((a) => ({ path: '/informasi?id=' + a.id, title: a.title, type: 'Artikel simulasi' })),
+          ...programs.map((p) => ({ path: '/demo/program?id=' + p.id, title: p.title, type: 'Program simulasi' })),
+          ...articles.map((a) => ({ path: '/demo/informasi?id=' + a.id, title: a.title, type: 'Artikel simulasi' })),
           ...published.map((a) => ({
-            path: '/aspirasi?id=' + a.id,
+            path: '/demo/aspirasi?id=' + a.id,
             title: a.title,
             type: 'Aspirasi publik',
             context: a.region + ' ' + a.category,
@@ -181,7 +181,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
-        <main id="main-content" className={pathname === '/dashboard' ? 'workspace atlas-workspace v4-analysis' : 'workspace'} data-view={entry?.path.slice(1)}>
+        <main id="main-content" className={pathname === '/demo/dashboard' ? 'workspace atlas-workspace v4-analysis' : 'workspace'} data-view={entry?.path.slice('/demo/'.length)}>
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 5 }}
@@ -205,7 +205,7 @@ export default function Shell({ children }: { children: ReactNode }) {
                   Coba sebagai {entry.roles?.[0]} <ArrowRight size={16} />
                 </button>
               </div>
-            ) : scenario === 'Normal' || scenario === 'Berhasil' || pathname === '/preview-guide' ? (
+            ) : scenario === 'Normal' || scenario === 'Berhasil' || pathname === '/demo/panduan' ? (
               <>
                 {scenario === 'Berhasil' && (
                   <div className="notice" role="status">
@@ -289,9 +289,9 @@ export default function Shell({ children }: { children: ReactNode }) {
             </select>
           </label>
           {[
-            ['/profil', 'Lihat profil'],
-            ['/pengaturan', 'Pengaturan'],
-            ['/login', 'Pilih akun demonstrasi'],
+            ['/demo/profil', 'Lihat profil'],
+            ['/demo/pengaturan', 'Pengaturan'],
+            ['/demo/login', 'Pilih akun demonstrasi'],
           ].map(([path, text]) => (
             <button
               className="btn"

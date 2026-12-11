@@ -189,15 +189,21 @@
   background: var(--sea);
 }
 .ll-map-hero {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--sea);
   padding-top: 16px;
 }
+.ll-map-hero > .ll-atlas,
+.ll-map-hero > .ll-opening {
+  grid-area: 1 / 1;
+}
 .ll-opening {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  top: 36px;
-  left: max(4vw, calc((100% - 1460px) / 2));
+  align-self: start;
+  margin-top: 20px;
+  margin-left: max(4vw, calc((100% - 1460px) / 2));
   width: clamp(340px, 32vw, 475px);
   pointer-events: none;
 }
@@ -238,6 +244,13 @@
   justify-content: space-between;
   padding: 8px 4vw;
   gap: 12px;
+}
+.ll-atlas-placeholder .ll-map-title {
+  min-height: 52px;
+}
+.ll-atlas-placeholder .ll-cities span {
+  font-size: 13px;
+  padding-block: 6px;
 }
 .ll-map-title > div {
   display: flex;
@@ -965,9 +978,12 @@
   .ll-atlas-hero .ll-map-title {
     margin-left: 0;
   }
+  .ll-map-hero > .ll-atlas,
+  .ll-map-hero > .ll-opening {
+    grid-area: auto;
+  }
   .ll-opening {
-    position: relative;
-    inset: auto;
+    margin: 0;
     width: auto;
     padding: 8px 4vw 14px;
     display: grid;

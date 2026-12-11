@@ -119,7 +119,7 @@ test('Pendaftaran, login warga, pengiriman dan pelacakan lewat antarmuka Supabas
 
 test('Pencarian publik membuka data di halaman kedua dan mempertahankan batas baca publik', async ({ page }) => {
   const rows = Array.from({ length: 26 }, (_, i) => ({
-    id: 'record-' + i,
+    id: '12345678-0000-4000-8000-' + String(i).padStart(12, '0'),
     title: i === 25 ? 'Lampu taman contoh' : 'Catatan ' + i,
     body: 'Catatan pengujian antarmuka.',
     region: i === 25 ? 'Bandung' : 'Medan',
@@ -145,10 +145,10 @@ test('Pencarian publik membuka data di halaman kedua dan mempertahankan batas ba
   await page.getByRole('button', { name: 'Buka pencarian cepat' }).click()
   await page.getByRole('searchbox', { name: 'Cari halaman' }).fill('lampu')
   await page.getByRole('button', { name: /Lampu taman contoh/ }).click()
-  await expect(page).toHaveURL(/publik\?id=record-25/)
+  await expect(page).toHaveURL(/aspirasi\?id=12345678-0000-4000-8000-000000000025/)
   await expect(page.getByRole('heading', { name: 'Lampu taman contoh' })).toBeVisible()
   await page.getByRole('button', { name: 'Lepas filter tautan' }).click()
-  await expect(page).toHaveURL(/terhubung\/publik$/)
+  await expect(page).toHaveURL(/aspirasi$/)
   await page.getByRole('searchbox', { name: 'Cari aspirasi' }).fill('lampu')
   await expect(page.getByRole('heading', { name: 'Lampu taman contoh' })).toBeVisible()
   expect([...scopes]).toEqual(['publik'])

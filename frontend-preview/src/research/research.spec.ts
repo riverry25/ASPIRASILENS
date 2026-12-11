@@ -17,7 +17,7 @@ test('Kontrak direktori dan jawaban memakai koleksi sintetis yang sama', () => {
   expect(checkClaim('Contoh baru tanpa rujukan')).toBeUndefined()
 })
 test('FactCheck menampilkan empat putusan, sumber, riwayat, dan abstensi URL', async ({ page }) => {
-  await page.goto('/factcheck')
+  await page.goto('/demo/factcheck')
   for (const c of factCases) {
     await page.getByRole('button', { name: c.title, exact: true }).click()
     await page.getByRole('button', { name: 'Periksa klaim', exact: true }).click()
@@ -34,7 +34,7 @@ test('FactCheck menampilkan empat putusan, sumber, riwayat, dan abstensi URL', a
   await expect(page.getByRole('button', { name: factCases[0].claim, exact: true })).toBeVisible()
 })
 test('Asisten menautkan sumber, membuka riwayat, dan dapat dihentikan', async ({ page }) => {
-  await page.goto('/assistant')
+  await page.goto('/demo/assistant')
   await page.getByRole('button', { name: prompts[3], exact: true }).click()
   await expect(page.getByRole('link', { name: 'Jalur Rimbun', exact: true })).toBeVisible()
   await expect(page.locator('.r-balloon').last()).toContainText('8 dari 12 ruas')
@@ -51,7 +51,7 @@ test('Asisten menautkan sumber, membuka riwayat, dan dapat dihentikan', async ({
   await expect(page.getByRole('log')).toContainText(prompts[3])
 })
 test('Filter dan detail program mempertahankan unit serta konteks', async ({ page }) => {
-  await page.goto('/program')
+  await page.goto('/demo/program')
   await page.getByLabel('Cari program').fill('Jalur')
   await page.getByRole('combobox', { name: 'Wilayah', exact: true }).selectOption('Medan')
   await expect(page.getByRole('heading', { name: 'Program belum ditemukan' })).toBeVisible()
@@ -65,7 +65,7 @@ test('Filter dan detail program mempertahankan unit serta konteks', async ({ pag
   await expect(page.locator('.r-program')).toHaveCount(programs.length)
 })
 test('Artikel dapat disimpan dan sumber dapat ditelusuri', async ({ page }) => {
-  await page.goto('/informasi')
+  await page.goto('/demo/informasi')
   await page.getByRole('button', { name: 'Simpan artikel: ' + articles[0].title, exact: true }).click()
   await page.getByRole('button', { name: 'Tersimpan (1)', exact: true }).click()
   await page.getByRole('link', { name: 'Baca artikel', exact: true }).click()
@@ -74,7 +74,7 @@ test('Artikel dapat disimpan dan sumber dapat ditelusuri', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Jalur Rimbun', exact: true })).toBeVisible()
 })
 test('Setiap tahap metodologi dan kebijakan dapat dibuka', async ({ page }) => {
-  await page.goto('/transparansi')
+  await page.goto('/demo/transparansi')
   for (const label of ['Aspirasi', 'Validasi', 'Anonimisasi', 'NLP', 'Analisis', 'Verifikasi', 'Dashboard']) {
     await page.locator('.r-pipeline').getByRole('button', { name: label, exact: true }).click()
     await expect(page.locator('.r-stage-info h3')).toHaveText(label)

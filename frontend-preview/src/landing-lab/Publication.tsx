@@ -1,3 +1,5 @@
+import type { AtlasRecord } from "./LivingAtlas";
+import type { Article } from "../connected/api";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
@@ -6,7 +8,6 @@ import {
   counts,
   demoDate,
   formatDate,
-  type Aspiration,
 } from "../community/data";
 export const photoSource =
   "https://commons.wikimedia.org/wiki/File:Jakarta_Car_Free_Day.jpg";
@@ -56,18 +57,17 @@ export function Photo({
     </figure>
   );
 }
-export function Figures({ rows }: { rows: Aspiration[] }) {
+export function Figures({ rows, live, programCount }: { rows?: AtlasRecord[]; live?: boolean; programCount?: number }) {
   return (
-    <section className="ll-figures" aria-label="Cakupan data simulasi">
+    <section className="ll-figures" aria-label={live ? "Cakupan data publik" : "Cakupan data simulasi"}>
       <p>
-        Isi atlas <span>Publikasi simulasi · {formatDate(demoDate)}</span>
+        Isi atlas <span>{live ? "Data publik terhubung" : "Publikasi simulasi · " + formatDate(demoDate)}</span>
       </p>
       <dl>
         {[
-          [rows.length, "aspirasi publik"],
-          [new Set(rows.map((r) => r.region)).size, "wilayah tercatat"],
-          [programs.length, "program contoh"],
-          [factCases.length, "kasus FactCheck"],
+          [rows?.length ?? "—", "aspirasi publik"],
+          [rows ? new Set(rows.map((r) => r.region)).size : "—", "wilayah tercatat"],
+          ...(live ? [[programCount ?? "—", "program diterbitkan"]] : [[programs.length, "program contoh"], [factCases.length, "kasus FactCheck"]]),
         ].map(([v, k]) => (
           <div key={k}>
             <dt>{k}</dt>
@@ -84,18 +84,21 @@ export function Pulse({
   pick,
   photo = false,
   archive = false,
+  live = false,
 }: {
-  rows: Aspiration[];
+  rows: AtlasRecord[];
   city: string;
   pick: (s: string) => void;
   photo?: boolean;
   archive?: boolean;
+  live?: boolean;
 }) {
   const [cat, filter] = useState("");
   const filtered = rows.filter(
     (r) => (!city || city === r.region) && (!cat || r.category === cat),
   );
   const first = filtered[0];
+  const base = live ? "/aspirasi" : "/demo/aspirasi";
   const query = new URLSearchParams();
   if (city) query.set("wilayah", city);
   if (cat) query.set("kategori", cat);
@@ -103,7 +106,7 @@ export function Pulse({
     <section id="pulse" className="ll-pulse">
       <div className="ll-sect-head">
         <div>
-          <div className="ll-kicker">Aspirasi publik · simulasi</div>
+          <div className="ll-kicker">Aspirasi publik{live ? "" : " · simulasi"}</div>
           <h2>
             Suara dari <em>{city || "daerah"}.</em>
           </h2>
@@ -146,7 +149,7 @@ export function Pulse({
         </div>
       </div>
       <p className="ll-count" aria-live="polite">
-        {filtered.length} dari {rows.length} laporan pada arsip simulasi
+        {filtered.length} dari {rows.length} laporan pada {live ? "arsip publik" : "arsip simulasi"}
       </p>
       {first ? (
         <div className={"ll-stories " + (photo ? "with-photo" : "")}>
@@ -156,13 +159,13 @@ export function Pulse({
               {first.region} · {first.category}
             </small>
             <h3>
-              <Link to={"/aspirasi?id=" + first.id}>{first.title}</Link>
+              <Link to={base + "?id=" + first.id}>{first.title}</Link>
             </h3>
             <blockquote>“{first.body}”</blockquote>
             <p>
               {first.status} · {formatDate(first.date)}
             </p>
-            <Link to={"/aspirasi?id=" + first.id}>
+            <Link to={base + "?id=" + first.id}>
               Baca rekaman <ArrowUpRight size={15} />
             </Link>
           </article>
@@ -175,7 +178,7 @@ export function Pulse({
                   <small>
                     {r.region} · {r.category}
                   </small>
-                  <Link to={"/aspirasi?id=" + r.id}>{r.title} ↗</Link>
+                  <Link to={base + "?id=" + r.id}>{r.title} ↗</Link>
                 </li>
               ))}
           </ul>
@@ -188,7 +191,7 @@ export function Pulse({
       )}
       {archive && filtered.length > 0 && (
         <div className="ll-archive-link">
-          <Link to={{ pathname: "/aspirasi", search: query.toString() }}>
+          <Link to={{ pathname: base, search: query.toString() }}>
             Buka daftar lengkap · {filtered.length} laporan{" "}
             <ArrowUpRight size={16} />
           </Link>
@@ -213,7 +216,7 @@ export function Evidence({ featured = false }: { featured?: boolean }) {
           {a.date} · {a.reference}
         </small>
       )}
-      <Link to={"/informasi?id=" + a.id}>Baca jurnal ↗</Link>
+      <Link to={"/demo/informasi?id=" + a.id}>Baca jurnal ↗</Link>
     </article>
   );
   return (
@@ -259,7 +262,7 @@ export function Evidence({ featured = false }: { featured?: boolean }) {
             ))}
             <p>{f.reason}</p>
           </details>
-          <Link to={"/factcheck?contoh=" + f.id}>Periksa kasus ↗</Link>
+          <Link to={"/demo/factcheck?contoh=" + f.id}>Periksa kasus ↗</Link>
         </article>
         <article className="ll-register">
           <small>Register program</small>
@@ -285,15 +288,15 @@ export function Evidence({ featured = false }: { featured?: boolean }) {
               {p.region} · {p.followUp}
             </p>
           )}
-          <Link to={"/program?id=" + p.id}>Buka indikator ↗</Link>
+          <Link to={"/demo/program?id=" + p.id}>Buka indikator ↗</Link>
         </article>
         {!featured && journal}
       </div>
     </section>
   );
 }
-export function Sources({ rows }: { rows: Aspiration[] }) {
-  const dates = rows.map((r) => r.date).sort();
+export function Sources({ rows, live }: { rows?: AtlasRecord[]; live?: boolean }) {
+  const dates = (rows ?? []).map((r) => r.date).sort();
   return (
     <section
       id="trust"
@@ -310,7 +313,7 @@ export function Sources({ rows }: { rows: Aspiration[] }) {
           bergantung pada siapa yang berpartisipasi. Wilayah dengan sedikit
           laporan tetap bisa memiliki kebutuhan besar.
         </p>
-        <Link to="/terhubung/transparansi">
+        <Link to="/transparansi">
           Baca metodologi ruang terhubung ↗
         </Link>
       </div>
@@ -318,7 +321,7 @@ export function Sources({ rows }: { rows: Aspiration[] }) {
         <div>
           <dt>Arsip yang dibaca</dt>
           <dd>
-            {rows.length} laporan simulasi berstatus publik.{" "}
+            {rows ? rows.length + (live ? " laporan disetujui untuk publikasi." : " laporan simulasi berstatus publik.") : "Jumlah laporan belum tersedia."}{" "}
             {dates.length > 0 && (
               <>
                 Tanggal laporan {formatDate(dates[0])} hingga{" "}
@@ -364,7 +367,7 @@ export function End({ edition = false }: { edition?: boolean }) {
           Platform partisipasi independen. Dari suara masyarakat menjadi
           informasi, bukti, dan perbaikan.
         </p>
-        <Link className="ll-cta" to="/terhubung/baru">
+        <Link className="ll-cta" to="/aspirasi/baru">
           Sampaikan aspirasi ↗
         </Link>
       </div>
@@ -392,12 +395,46 @@ export function End({ edition = false }: { edition?: boolean }) {
           </p>
         </details>
         <nav>
-          <Link to="/terhubung/transparansi">Transparansi</Link>
-          <Link to="/terhubung/kebutuhan">Analisis terhubung</Link>
-          <Link to="/dashboard">Dashboard demo</Link>
-          <Link to="/preview-guide">Panduan demo</Link>
+          <Link to="/transparansi">Transparansi</Link>
+          <Link to="/kebutuhan">Analisis terhubung</Link>
+          <Link to="/demo/dashboard">Dashboard demo</Link>
+          <Link to="/demo/panduan">Panduan demo</Link>
         </nav>
       </div>
     </footer>
+  );
+}
+
+export function PublishedEvidence({ articles, programs, error }: {
+  articles?: Article[]; programs?: Article[]; error: string;
+}) {
+  const article = articles?.[0];
+  const program = programs?.[0];
+  return (
+    <section id="evidence" className="ll-evidence">
+      <div className="ll-kicker">Informasi publik</div>
+      <h2>Membaca <em>bukti.</em></h2>
+      {error && <p role="alert">{error}</p>}
+      <div className="ll-evidence-grid ll-evidence-feature">
+        <article className="ll-journal">
+          <Photo lazy />
+          <h3>{article?.title ?? "Jurnal publik"}</h3>
+          {article ? <p>{article.body.slice(0, 220)}</p> : articles && <p>Belum ada artikel terbit.</p>}
+          {!articles && !error && <p role="status">Memuat artikel…</p>}
+          <Link to={article ? "/informasi?id=" + article.id : "/informasi"}>Buka informasi publik ↗</Link>
+        </article>
+        <article className="ll-verification">
+          <h3>Pemeriksaan klaim</h3>
+          <Link to="/demo/factcheck">Lihat simulasi FactCheck · Demo ↗</Link>
+        </article>
+        <article className="ll-register">
+          <h3>{program?.title ?? "Register program"}</h3>
+          {program?.target != null && program.realized != null && <p>{program.realized} / {program.target} {program.unit} · {program.period}. Dilaporkan administrator.</p>}
+          {!program && programs && <p>Belum ada program terbit.</p>}
+          {!programs && !error && <p role="status">Memuat program…</p>}
+          <Link to={program ? "/program?id=" + program.id : "/program"}>Buka program ↗</Link>
+        </article>
+      </div>
+    </section>
   );
 }

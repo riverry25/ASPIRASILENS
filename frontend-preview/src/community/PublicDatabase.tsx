@@ -8,8 +8,8 @@ interface PublicRow {
 }
 
 async function readPublicRows(signal: AbortSignal): Promise<PublicRow[]> {
-  const url = new URL('/rest/v1/aspirasi_uji', import.meta.env.VITE_SUPABASE_URL)
-  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  const url = new URL('/rest/v1/aspirasi_uji', import.meta.env.VITE_ASPIRASI_UJI_URL)
+  const key = import.meta.env.VITE_ASPIRASI_UJI_PUBLISHABLE_KEY
   if (!key?.startsWith('sb_publishable_') || url.protocol !== 'https:') throw Error('Konfigurasi tidak valid')
   url.search = new URLSearchParams({
     select: 'id,judul,wilayah,status_publikasi',

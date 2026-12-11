@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('lab shows the normalized token and preserves the original sample', async ({ page }) => {
-  await page.goto('/laboratorium')
+  await page.goto('/demo/laboratorium')
   await page.getByRole('button', { name: 'Coba sebagai Moderator' }).click()
   const original = 'Jalan blm tersedia utk pejalan kaki.'
   await page.getByLabel('Teks sintetis').fill(original)
@@ -14,7 +14,7 @@ test('lab shows the normalized token and preserves the original sample', async (
 })
 
 test('social listening topic distribution reflects current source and filters the actual comments', async ({ page }) => {
-  await page.goto('/social-listening')
+  await page.goto('/demo/social-listening')
   await page.getByRole('button', { name: 'Coba sebagai Administrator' }).click()
   await page.getByRole('button', { name: /Dialog ruang publik/ }).click()
   await page.getByText('Telusuri distribusi topik', { exact: true }).click()

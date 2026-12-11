@@ -233,7 +233,7 @@ export default function Admin() {
               <dt>Koneksi produksi</dt>
               <dd>Tidak dikonfigurasi</dd>
             </dl>
-            <Link className="btn" to="/pengaturan">
+            <Link className="btn" to="/demo/pengaturan">
               Pengaturan sistem
               <ArrowUpRight size={14} />
             </Link>

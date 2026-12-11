@@ -10,17 +10,17 @@ import './operations.css'
 export default function Operations() {
   const { pathname } = useLocation(),
     { role } = usePreview()
-  if (['/login', '/registrasi', '/lupa-sandi', '/reset-sandi'].includes(pathname)) return <Auth key={pathname} path={pathname as AuthPath} />
+  if (['/demo/login', '/demo/registrasi', '/demo/lupa-sandi', '/demo/reset-sandi'].includes(pathname)) return <Auth key={pathname} path={pathname as AuthPath} />
   switch (pathname) {
-    case '/laboratorium':
+    case '/demo/laboratorium':
       return <Laboratory />
-    case '/social-listening':
+    case '/demo/social-listening':
       return <Listening />
-    case '/admin':
+    case '/demo/admin':
       return <Admin />
-    case '/profil':
-    case '/pengaturan':
-      return <Account key={pathname + role} settings={pathname === '/pengaturan'} />
+    case '/demo/profil':
+    case '/demo/pengaturan':
+      return <Account key={pathname + role} settings={pathname === '/demo/pengaturan'} />
     default:
       return null
   }

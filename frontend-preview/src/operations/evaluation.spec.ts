@@ -18,7 +18,7 @@ test('synthetic matrix and metrics are reproducible, including an empty input', 
 })
 
 test('matrix cells reveal their fixture texts separately from model evaluation status', async ({ page }) => {
-  await page.goto('/laboratorium')
+  await page.goto('/demo/laboratorium')
   await page.getByRole('button', { name: 'Coba sebagai Moderator' }).click()
   await page.getByRole('button', { name: 'Model & evaluasi', exact: true }).click()
   await expect(page.getByText('DATA SINTETIS — BUKAN HASIL TRAINING.', { exact: true })).toBeVisible()

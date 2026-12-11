@@ -17,7 +17,7 @@ export function Guide() {
       desc: 'Pilih ruang data terhubung atau jelajahi simulasi.',
       roles: undefined,
     },
-    ...nav.filter((n) => n.path !== '/preview-guide'),
+    ...nav.filter((n) => n.path !== '/demo/panduan'),
     ...authRoutes.map(([path, title]) => ({
       path,
       title,
@@ -82,7 +82,7 @@ export function Guide() {
               width="480"
               height="320"
               alt=""
-              src={'/review-thumbs/' + (n.path.slice(1).replaceAll('/', '-') || 'beranda') + '.webp'}
+              src={'/review-thumbs/' + (n.path.replace(/^\/demo\//u, '').replaceAll('/', '-') || 'beranda') + '.webp'}
             />
             <span>
               <strong>{n.title}</strong>
@@ -150,7 +150,7 @@ export function Reviewer({ open, close }: { open: boolean; close: () => void }) 
             ))}
           </select>
         </label>
-        <Link onClick={done} to="/preview-guide" className="text-link">
+        <Link onClick={done} to="/demo/panduan" className="text-link">
           Buka panduan preview <ArrowUpRight size={16} />
         </Link>
         <div className="divider" />

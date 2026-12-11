@@ -30,17 +30,17 @@ test('tanggal, snapshot serta tautan wilayah mempertahankan ruang lingkup', () =
   expect(rows.filter((r) => inSnapshot(r, '')).length).toBe(3)
   expect(
     exploreUrl(
-      '/aspirasi',
+      '/demo/aspirasi',
       new URLSearchParams({ kanal: 'Forum simulasi' }),
       'Bandung',
       'Pendidikan',
       'Ditanggapi',
       '2026-12-09',
     ),
-  ).toBe('/aspirasi?kanal=Forum+simulasi&wilayah=Bandung&kategori=Pendidikan&status=Ditanggapi&hingga=2026-12-09')
+  ).toBe('/demo/aspirasi?kanal=Forum+simulasi&wilayah=Bandung&kategori=Pendidikan&status=Ditanggapi&hingga=2026-12-09')
 })
 test('WebGL memuat batas lokal dan mode peta regional', async ({ page }) => {
-  await page.goto('/dashboard')
+  await page.goto('/demo/dashboard')
   const deck = page.getByRole('region', { name: 'AspirasiLens Geo Intelligence Command Deck' })
   await expect(deck).toBeVisible()
   if (await deck.getByRole('button', { name: '3D Extrusion' }).isDisabled()) {
@@ -62,7 +62,7 @@ test('fallback tanpa WebGL tetap menyaring wilayah, waktu, KPI, dan drill-down',
       return Reflect.apply(original, this, [kind, ...args])
     } as typeof original
   })
-  await page.goto('/dashboard')
+  await page.goto('/demo/dashboard')
   const deck = page.locator('.cmd-deck')
   await expect(deck.getByText(/Peta 2D lokal aktif/)).toBeVisible()
   await expect(deck.getByRole('button', { name: '3D Extrusion' })).toBeDisabled()
@@ -85,7 +85,7 @@ test('fallback tanpa WebGL tetap menyaring wilayah, waktu, KPI, dan drill-down',
   await expect(deck.locator('.cmd-tab-body a').first()).toHaveAttribute('href', /id=ASP-/)
 })
 test('jejaring topik dapat dicari, diperbesar, dibuka, dan direset', async ({ page }) => {
-  await page.goto('/kebutuhan')
+  await page.goto('/demo/kebutuhan')
   await page.getByRole('link', { name: 'Jejaring', exact: true }).click()
   const graph = page.getByRole('region', { name: 'Eksplorasi jejaring topik' })
   await graph.getByRole('textbox', { name: 'Cari simpul jaringan' }).fill('trotoar')
@@ -104,7 +104,7 @@ test('jejaring topik dapat dicari, diperbesar, dibuka, dan direset', async ({ pa
 })
 
 test('mode analisis mempertahankan filter dan pilihan graf saat dinavigasi dengan keyboard', async ({ page }) => {
-  await page.goto('/kebutuhan?wilayah=Bandung')
+  await page.goto('/demo/kebutuhan?wilayah=Bandung')
   const nav = page.getByRole('navigation', { name: 'Tampilan analisis' })
   const network = nav.getByRole('link', { name: 'Jejaring' })
   await network.focus()
@@ -128,7 +128,7 @@ test('mode analisis mempertahankan filter dan pilihan graf saat dinavigasi denga
 })
 test('ponsel mulai dalam 2D dan menyediakan kontrol lapisan', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/dashboard')
+  await page.goto('/demo/dashboard')
   const deck = page.locator('.cmd-deck')
   await expect(deck.getByRole('button', { name: '2D Regional' })).toHaveAttribute('aria-pressed', 'true')
   await deck.getByRole('button', { name: 'Lapisan & filter' }).click()

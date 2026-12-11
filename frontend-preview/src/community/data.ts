@@ -184,9 +184,9 @@ export function seedAspirations(): Aspiration[] {
   })
 }
 export const publicItems = (items: Aspiration[]) => items.filter((a) => a.publication === 'Publik')
-export function counts(
-  items: Aspiration[],
-  key: 'category' | 'region' | 'sentiment' | 'status' | 'source',
+export function counts<Key extends 'category' | 'region' | 'sentiment' | 'status' | 'source'>(
+  items: ReadonlyArray<Record<Key, string>>,
+  key: Key,
 ) {
   const totals = new Map<string, number>()
   for (const item of items) totals.set(item[key], (totals.get(item[key]) ?? 0) + 1)

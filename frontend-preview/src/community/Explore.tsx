@@ -5,7 +5,6 @@ import { usePreview } from '../state'
 import { categories, counts, demoDate, publicItems, regions, statuses, types, type Aspiration } from './data'
 import { Detail, Empty, PanelTitle, Row, SearchField, SelectField } from './parts'
 import { ContextPanel } from './RecordContext'
-import PublicDatabase from './PublicDatabase'
 import type { Row as GeoRow } from '../connected/api'
 import '../connected/connected.css'
 
@@ -77,7 +76,7 @@ function PersonalSummary({
             {items.length - finished} dalam proses · {finished} selesai
           </p>
         </div>
-        <Link className="btn" to="/aspirasi/baru">
+        <Link className="btn" to="/demo/aspirasi/baru">
           <Plus size={16} />
           Sampaikan aspirasi
         </Link>
@@ -272,20 +271,6 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
   )
   return (
     <div className="cm cm-flow">
-      {!mine && (
-        <nav className="cm-source-tabs" aria-label="Sumber aspirasi">
-          <Link to="/aspirasi" aria-current={value('sumber') !== 'supabase' ? 'page' : undefined}>
-            Simulasi lokal
-          </Link>
-          <Link to="/aspirasi?sumber=supabase" aria-current={value('sumber') === 'supabase' ? 'page' : undefined}>
-            Data uji Supabase
-          </Link>
-        </nav>
-      )}
-      {!mine && value('sumber') === 'supabase' ? (
-        <PublicDatabase />
-      ) : (
-        <>
           {mine && (
             <PersonalSummary items={visible} selectedStage={value('status')} selectStage={(v) => edit('status', v)} />
           )}
@@ -337,7 +322,7 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
                   until={value('hingga')}
                   onUntil={moveSnapshot}
                   sourceLabel="Aspirasi publik · Simulasi lokal"
-                  exploreBasePath="/aspirasi"
+                  exploreBasePath="/demo/aspirasi"
                 />
               </Suspense>
             ) : (
@@ -381,8 +366,6 @@ export default function Explore({ mine = false }: { mine?: boolean }) {
             )}
           </section>
           {selected && <Detail item={selected} open={select} onClose={() => select()} similar={visible} />}
-        </>
-      )}
     </div>
   )
 }

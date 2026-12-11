@@ -3,7 +3,7 @@ import { factCases } from './catalog'
 import { prompts } from './assistant-service'
 
 test('Relasi bukti dapat disaring, dipilih, dan ditelusuri secara kronologis', async ({ page }) => {
-  await page.goto('/factcheck')
+  await page.goto('/demo/factcheck')
   await expect(page.getByText('Segmentasi contoh', { exact: true })).toBeVisible()
   const filter = page.getByRole('combobox', { name: 'Hubungan dengan klaim' })
   await filter.selectOption('Sebagian')
@@ -19,21 +19,21 @@ test('Relasi bukti dapat disaring, dipilih, dan ditelusuri secara kronologis', a
   await expect(page.getByRole('heading', { name: 'Didukung bukti' })).toHaveCount(0)
 })
 test('Konteks sintetis, grafik jawaban, dan pencarian percakapan', async ({ page }) => {
-  await page.goto('/assistant')
+  await page.goto('/demo/assistant')
   await page.getByRole('button', { name: prompts[1], exact: true }).click()
   await expect(page.locator('.r-answer-chart')).toContainText('Kategori terbanyak')
   await expect(page.locator('.r-answer-chart>div')).toHaveCount(3)
   const toggle = page.getByRole('button', { name: 'Konteks', exact: true })
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
   const panel = page.getByRole('complementary', { name: 'Konteks percakapan' })
-  await expect(panel.getByRole('link', { name: /Buka sumber/ })).toHaveAttribute('href', '/kebutuhan')
+  await expect(panel.getByRole('link', { name: /Buka sumber/ })).toHaveAttribute('href', '/demo/kebutuhan')
   await panel.getByRole('button', { name: 'Tutup panel konteks' }).click()
   await expect(panel).toHaveCount(0)
   await page.getByRole('textbox', { name: 'Cari percakapan' }).fill('tidak cocok')
   await expect(page.getByText('Percakapan belum ditemukan.')).toBeVisible()
 })
 test('Program bisa dibandingkan melalui urutan capaian dan wilayah', async ({ page }) => {
-  await page.goto('/program')
+  await page.goto('/demo/program')
   await page.getByRole('combobox', { name: 'Urutkan' }).selectOption('Capaian tertinggi')
   await expect(page.locator('.r-program').first()).toContainText('100%')
   await page.getByRole('button', { name: 'Medan', exact: true }).click()
@@ -42,12 +42,12 @@ test('Program bisa dibandingkan melalui urutan capaian dan wilayah', async ({ pa
   await expect(page.locator('.r-monitor')).toContainText('Persiapan')
 })
 test('Jurnal menandai progres membaca dan alur data menjelaskan tahap simulasi', async ({ page }) => {
-  await page.goto('/informasi?id=jalur-warga')
+  await page.goto('/demo/informasi?id=jalur-warga')
   const meter = page.getByRole('progressbar', { name: 'Progres membaca artikel' })
   await expect(meter).toHaveAttribute('value', '0')
   await page.locator('.r-notes').scrollIntoViewIfNeeded()
   await expect.poll(async () => Number(await meter.getAttribute('value'))).toBeGreaterThan(0)
-  await page.goto('/transparansi')
+  await page.goto('/demo/transparansi')
   await page.locator('.r-pipeline').getByRole('button', { name: 'Verifikasi' }).click()
   await expect(page.locator('.r-journey-detail')).toContainText('Jalur khusus FactCheck')
   await expect(page.locator('.r-journey-detail')).toContainText('Hanya klaim tertentu')

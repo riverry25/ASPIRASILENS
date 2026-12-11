@@ -10,7 +10,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { CalmEmptyState } from '../components/DataPrimitives'
-import { useAllPublic, useRead } from './LiveData'
+import { useAllPublic, useRead } from './useRead'
 import { DatedTrend } from './DatedTrend'
 import { inSnapshot } from './geoData'
 
@@ -208,8 +208,9 @@ export function LiveDashboard({ action }: { action?: ReactNode }) {
     <section className="v41-filter-group" aria-label="Filter dasbor">
       <h2>Cakupan data</h2>
       <p className="muted">
-        {trackedRegions} wilayah terpantau. Diperbarui {updatedTime}.
+        {trackedRegions} wilayah pada seluruh arsip publik. Diperbarui {updatedTime}.
       </p>
+      <p className="muted">Rasio penanganan dihitung dari jumlah laporan dalam cakupan filter. Batas tanggal memakai tanggal masuk (UTC); tahap adalah status saat ini.</p>
         <div className="dash-filters">
           <select aria-label="Filter wilayah" value={region} onChange={(e) => setParam('wilayah', e.target.value)}>
             <option value="">Semua wilayah</option>
@@ -255,7 +256,7 @@ export function LiveDashboard({ action }: { action?: ReactNode }) {
             title="Belum ada aspirasi publik yang disetujui"
             description="Ringkasan dan peta persebaran akan terisi otomatis begitu aspirasi warga lolos pemeriksaan privasi dan dipublikasikan."
             actions={
-              <Link className="btn primary" to="/terhubung/baru">
+              <Link className="btn primary" to="/aspirasi/baru">
                 Sampaikan aspirasi
               </Link>
             }

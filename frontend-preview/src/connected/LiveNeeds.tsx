@@ -5,7 +5,7 @@ import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } 
 import { CalmEmptyState, ChartFrame } from '../components/DataPrimitives'
 import { getCategoryColor, PRIMARY_DATA_COLOR, STAGE_ORDER } from '../styles/tokens'
 import { inSnapshot } from './geoData'
-import { useAllPublic } from './LiveData'
+import { useAllPublic } from './useRead'
 import { TopicNetwork } from './TopicNetwork'
 import { NeedsViews } from '../components/NeedsViews'
 

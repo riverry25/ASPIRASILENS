@@ -19,10 +19,10 @@ import { getCategoryColor } from '../styles/tokens'
 import { database, message, rpc, type Account } from './api'
 
 export function nextRouteForRole(role: string) {
-  if (role === 'Masyarakat') return '/terhubung/baru'
-  if (role === 'Moderator' || role === 'Administrator') return '/terhubung/moderasi'
-  if (role === 'Instansi') return '/terhubung/instansi'
-  return '/terhubung/dashboard'
+  if (role === 'Masyarakat') return '/aspirasi/baru'
+  if (role === 'Moderator' || role === 'Administrator') return '/moderasi'
+  if (role === 'Instansi') return '/instansi'
+  return '/dashboard'
 }
 
 const ROLE_GUIDE = [
@@ -155,12 +155,12 @@ export function Login({ onSignedIn }: { onSignedIn?: () => void }) {
   )
 }
 
-export function Profile({ account, refresh }: { account: Account; refresh: () => void }) {
+export function Profile({ account, refresh, destination }: { account: Account; refresh: () => void; destination?: string }) {
   const navigate = useNavigate()
   const [note, setNote] = useState(''),
     [busy, setBusy] = useState(false)
   const [aliasPreview, setAliasPreview] = useState(account.alias ?? '')
-  const nextStep = nextRouteForRole(account.role)
+  const nextStep = destination ?? nextRouteForRole(account.role)
 
   const initials = (aliasPreview || account.role || 'AL')
     .trim()
@@ -202,11 +202,11 @@ export function Profile({ account, refresh }: { account: Account; refresh: () =>
           </div>
         </div>
         <div className="row">
-          <Link className="btn primary" to="/terhubung/dashboard">
+          <Link className="btn primary" to="/dashboard">
             <LayoutDashboard size={15} /> Dashboard
           </Link>
           {account.role === 'Masyarakat' && (
-            <Link className="btn" to="/terhubung/baru">
+            <Link className="btn" to="/aspirasi/baru">
               <SquarePen size={15} /> Tulis aspirasi baru
             </Link>
           )}
@@ -331,7 +331,7 @@ export function Submission() {
           </button>
         </div>
         <div className="row" style={{ marginTop: 4 }}>
-          <Link className="btn primary" to="/terhubung/saya">
+          <Link className="btn primary" to="/aspirasi/saya">
             Lacak aspirasi saya <ArrowRight size={15} />
           </Link>
           <button

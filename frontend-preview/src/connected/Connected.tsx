@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate, useParams, useLocation } from 'react-router-dom'
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
   Bell,
   Building2,
@@ -13,21 +13,23 @@ import {
   LogIn,
   LogOut,
   Menu,
-  MessageSquare,
   MessageSquareText,
-  PanelLeftClose,
+  MessageSquare,
   ScanSearch,
+  PanelLeftClose,
   Search,
   ShieldCheck,
   SquarePen,
   TrendingUp,
   UserRound,
 } from 'lucide-react'
+import { canonicalPaths, type Scope } from '../routes'
 import { Brand, Overlay } from '../components/shared'
 import { DataModePill } from '../components/DataPrimitives'
 import { database, type Account } from './api'
 import { PublicSearch } from './publicSearch'
-import { LiveData, useRead } from './LiveData'
+import { LiveData } from './LiveData'
+import { useRead } from './useRead'
 import { LiveDashboard } from './LiveDashboard'
 import { LiveNeeds } from './LiveNeeds'
 import { Login, nextRouteForRole, Profile, Submission } from './LiveForms'
@@ -37,18 +39,14 @@ import './connected.css'
 import './v3-studio.css'
 
 const Transparency = lazy(() => import('../research/Transparency'))
-const Factcheck = lazy(() => import('../research/Factcheck'))
-const Assistant = lazy(() => import('../research/Assistant'))
-const Laboratory = lazy(() => import('../operations/Lab'))
 
 type NavItem = {
-  path: string
+  path: Scope
   title: string
   section: string
   subtitle: string
   icon: typeof LayoutDashboard
   roles?: string[]
-  demo?: boolean
 }
 
 const pages: NavItem[] = [
@@ -56,7 +54,7 @@ const pages: NavItem[] = [
     path: 'dashboard',
     title: 'Dashboard',
     section: 'Ringkasan',
-    subtitle: 'Ringkasan aspirasi terverifikasi dan perkembangan tindak lanjut instansi.',
+    subtitle: 'Ringkasan aspirasi yang disetujui dan perkembangan tindak lanjut instansi.',
     icon: LayoutDashboard,
   },
   {
@@ -108,7 +106,7 @@ const pages: NavItem[] = [
     path: 'artikel',
     title: 'Informasi Publik',
     section: 'Informasi Publik',
-    subtitle: 'Artikel, ringkasan kebijakan, dan informasi publik bersumber.',
+    subtitle: 'Artikel, ringkasan kebijakan, dan informasi yang diterbitkan pengelola.',
     icon: FileText,
   },
   {
@@ -141,45 +139,22 @@ const pages: NavItem[] = [
     subtitle: 'Kelola sesi masuk, pendaftaran warga, dan nama tampilan akun Anda.',
     icon: UserRound,
   },
-  {
-    path: 'factcheck',
-    title: 'AI FactCheck',
-    section: 'Mode Demo (AI)',
-    subtitle: 'Simulasi pemeriksaan klaim berbasis bukti (menunggu backend AI).',
-    icon: ScanSearch,
-    demo: true,
-  },
-  {
-    path: 'assistant',
-    title: 'AI Assistant',
-    section: 'Mode Demo (AI)',
-    subtitle: 'Simulasi asisten informasi publik (menunggu backend AI).',
-    icon: MessageSquare,
-    demo: true,
-  },
-  {
-    path: 'laboratorium',
-    title: 'AI Laboratory',
-    section: 'Mode Demo (AI)',
-    subtitle: 'Pratinjau pipeline NLP dan registri model (belum dilatih).',
-    icon: FlaskConical,
-    demo: true,
-  },
 ]
 
 function Workspace({
+  scope,
   uid,
   justSignedIn,
   onSignedIn,
   onRedirected,
 }: {
+  scope: Scope
   uid: string | null
   justSignedIn: boolean
   onSignedIn: () => void
   onRedirected: () => void
 }) {
   const navigate = useNavigate()
-  const scope = useParams()['*'] || 'dashboard'
   const dashboard = scope === 'dashboard'
   const analytical = dashboard || scope === 'kebutuhan'
   const [version, setVersion] = useState(0),
@@ -192,6 +167,10 @@ function Workspace({
   const { data: account, error: readError } = useRead<Account>('al_account', {}, version)
   const active = pages.find((p) => p.path === scope)
   const location = useLocation()
+  const returnTo = typeof location.state?.returnTo === "string" ? location.state.returnTo : undefined
+  const signInState = active?.roles ? { returnTo: location.pathname + location.search + location.hash } : undefined
+  const returnPage = returnTo && pages.find((page) => canonicalPaths[page.path] === returnTo.split(/[?#]/u)[0])
+  const destination = returnPage && returnPage.roles?.includes(account?.role ?? '') ? returnTo : undefined
   const visible = pages.filter((p) => !p.roles || p.roles.includes(account?.role ?? ''))
 
   useEffect(() => {
@@ -215,9 +194,9 @@ function Workspace({
     if (!uid || !justSignedIn || !account) return
     onRedirected()
     if (scope === 'akun' && account.alias) {
-      navigate(nextRouteForRole(account.role), { replace: true })
+      navigate(destination ?? nextRouteForRole(account.role), { replace: true })
     }
-  }, [uid, justSignedIn, account, scope, navigate, onRedirected])
+  }, [uid, justSignedIn, account, scope, destination, navigate, onRedirected])
 
   async function logout() {
     try {
@@ -235,13 +214,16 @@ function Workspace({
         {visible.map((p, i) => (
           <div key={p.path}>
             {visible[i - 1]?.section !== p.section && <small>{p.section}</small>}
-            <NavLink to={'/terhubung/' + p.path} end onClick={() => setMobileNav(false)} title={p.title} aria-label={p.title}>
+            <NavLink to={canonicalPaths[p.path]} end onClick={() => setMobileNav(false)} title={p.title} aria-label={p.title}>
               <p.icon size={18} />
               <span>{p.title}</span>
-              {p.demo && <span className="demo-tag">Demo</span>}
             </NavLink>
           </div>
         ))}
+        <small>Demo AI</small>
+        <Link to="/demo/factcheck" aria-label="AI FactCheck · Demo" title="AI FactCheck · Demo"><ScanSearch size={18} /><span>AI FactCheck · Demo</span></Link>
+        <Link to="/demo/assistant" aria-label="AI Assistant · Demo" title="AI Assistant · Demo"><MessageSquare size={18} /><span>AI Assistant · Demo</span></Link>
+        <Link to="/demo/laboratorium" aria-label="AI Laboratory · Demo" title="AI Laboratory · Demo"><FlaskConical size={18} /><span>AI Laboratory · Demo</span></Link>
       </nav>
     </>
   )
@@ -295,13 +277,13 @@ function Workspace({
             </button>
             <DataModePill mode="live" />
             {account?.role === 'Masyarakat' && (
-              <Link className="icon-btn" to="/terhubung/notifikasi" aria-label="Notifikasi">
+              <Link className="icon-btn" to="/notifikasi" aria-label="Notifikasi">
                 <Bell size={18} />
               </Link>
             )}
             {uid ? (
               <>
-                <Link className="user-pill" to="/terhubung/akun">
+                <Link className="user-pill" to="/akun">
                   <UserRound size={15} />
                   <span>
                     {account?.alias || account?.role || 'Akun'}
@@ -313,7 +295,7 @@ function Workspace({
                 </button>
               </>
             ) : (
-              <Link className="btn primary" to="/terhubung/akun">
+              <Link className="btn primary" to="/akun" state={signInState}>
                 <LogIn size={15} /> Masuk atau daftar
               </Link>
             )}
@@ -349,8 +331,8 @@ function Workspace({
                   {scope === 'baru' ? 'PARTISIPASI WARGA' : 'AKSES PERAN TERBATAS'}
                 </span>
                 <h2>
-                  {scope === 'baru'
-                    ? 'Masuk untuk menyampaikan aspirasi'
+                  {!uid
+                    ? scope === 'baru' ? 'Masuk untuk menyampaikan aspirasi' : 'Masuk untuk melanjutkan'
                     : 'Akses halaman ini memerlukan peran khusus'}
                 </h2>
                 <p className="muted">Halaman ini tidak tersedia untuk peran {account.role}.</p>
@@ -362,11 +344,11 @@ function Workspace({
                 )}
                 <div className="row" style={{ marginTop: 8 }}>
                   {!uid && (
-                    <Link className="btn primary" to="/terhubung/akun">
+                    <Link className="btn primary" to="/akun" state={signInState}>
                       <LogIn size={15} /> Masuk atau daftar
                     </Link>
                   )}
-                  <Link className="btn" to="/terhubung/publik">
+                  <Link className="btn" to="/aspirasi">
                     Jelajahi aspirasi publik
                   </Link>
                 </div>
@@ -392,27 +374,17 @@ function Workspace({
               )}
             </section>
           ) : scope === 'akun' ? (
-            <Profile account={account} refresh={() => setVersion((v) => v + 1)} />
+            <Profile destination={destination} account={account} refresh={() => setVersion((v) => v + 1)} />
           ) : scope === 'baru' ? (
             <Submission />
           ) : scope === 'dashboard' ? (
             <LiveDashboard action={account.role === 'Masyarakat' ? (
-              <Link className="btn primary" to="/terhubung/baru"><SquarePen size={16} /> Sampaikan Aspirasi</Link>
+              <Link className="btn primary" to="/aspirasi/baru"><SquarePen size={16} /> Sampaikan Aspirasi</Link>
             ) : undefined} />
           ) : scope === 'kebutuhan' ? (
             <LiveNeeds />
-          ) : scope === 'transparansi' || scope === 'factcheck' || scope === 'assistant' || scope === 'laboratorium' ? (
-            <Suspense fallback={<p role="status">Memuat modul…</p>}>
-              {scope === 'transparansi' ? (
-                <Transparency mode="live" />
-              ) : scope === 'factcheck' ? (
-                <Factcheck />
-              ) : scope === 'assistant' ? (
-                <Assistant />
-              ) : (
-                <Laboratory />
-              )}
-            </Suspense>
+          ) : scope === 'transparansi' ? (
+            <Suspense fallback={<p role="status">Memuat modul…</p>}><Transparency mode="live" /></Suspense>
           ) : (
             <LiveData key={scope + location.search} scope={scope} account={account} />
           )}
@@ -448,7 +420,7 @@ function Workspace({
                   className="cmd-item"
                   onClick={() => {
                     setCmdOpen(false)
-                    navigate('/terhubung/' + p.path)
+                    navigate(canonicalPaths[p.path])
                   }}
                 >
                   <p.icon size={17} />
@@ -466,7 +438,7 @@ function Workspace({
               query={cmdQuery}
               choose={(path) => {
                 setCmdOpen(false)
-                navigate('/terhubung/' + path)
+                navigate(path)
               }}
             />
           )}
@@ -476,7 +448,7 @@ function Workspace({
   )
 }
 
-export default function Connected() {
+export default function Connected({ scope }: { scope: Scope }) {
   const [session, setSession] = useState<string | null | undefined>(undefined),
     [justSignedIn, setJustSignedIn] = useState(false),
     [error, setError] = useState('')
@@ -499,6 +471,7 @@ export default function Connected() {
   ) : (
     <Workspace
       key={session ?? 'anon'}
+      scope={scope}
       uid={session}
       justSignedIn={justSignedIn}
       onSignedIn={() => setJustSignedIn(true)}

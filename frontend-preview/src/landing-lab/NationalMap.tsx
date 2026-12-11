@@ -13,7 +13,7 @@ import {
   buildGeoSources,
   GRATICULE_GEO,
 } from "../connected/geoSources";
-import type { Aspiration } from "../community/data";
+import type { AtlasRecord } from "./LivingAtlas";
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 setWorkerUrl(worker);
 const bounds: [[number, number], [number, number]] = [
@@ -29,7 +29,7 @@ const islands: [string, number, number][] = [
   ["Samudra Hindia", 98, -9],
 ];
 type Props = {
-  rows: Aspiration[];
+  rows: AtlasRecord[];
   city: string;
   pick: (s: string) => void;
   hero?: boolean;
@@ -46,7 +46,7 @@ export default function NationalMap({ rows, city, pick, hero = false }: Props) {
   const agg = useMemo(
     () =>
       aggregateCities(
-        rows.map((r) => ({ ...r, stage: r.status, history: [] })),
+        rows.map((r) => ({ ...r, stage: r.status, created_at: r.date, publication: "disetujui", history: [] })),
       ),
     [rows],
   );
@@ -273,7 +273,7 @@ export default function NationalMap({ rows, city, pick, hero = false }: Props) {
       el.type = "button";
       el.className = "ll-map-label";
       el.textContent = c.label + " · " + c.count;
-      el.title = c.count + " aspirasi publik simulasi";
+      el.title = c.count + " aspirasi publik";
       el.onclick = () => click.current(c.label);
       markers.push(
         new Marker({ element: el, anchor: "top", offset: [0, 6] })

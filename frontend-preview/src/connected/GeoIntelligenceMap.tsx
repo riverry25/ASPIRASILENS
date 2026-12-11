@@ -36,7 +36,7 @@ export default function GeoIntelligenceMap({
   until,
   onUntil,
   exploreParams,
-  exploreBasePath = '/terhubung/publik',
+  exploreBasePath = '/aspirasi',
   sourceLabel = 'Data Publik Langsung',
   timelineDetail,
   summary,

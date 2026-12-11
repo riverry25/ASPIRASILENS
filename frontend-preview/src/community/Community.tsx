@@ -9,19 +9,19 @@ const Analytics = lazy(() => import('./Analytics'))
 export default function Community() {
   const { pathname } = useLocation()
   switch (pathname) {
-    case '/dashboard':
-    case '/kebutuhan':
+    case '/demo/dashboard':
+    case '/demo/kebutuhan':
       return (
         <Suspense fallback={<p role="status">Memuat grafik simulasi…</p>}>
-          <Analytics key={pathname} needs={pathname === '/kebutuhan'} />
+          <Analytics key={pathname} needs={pathname === '/demo/kebutuhan'} />
         </Suspense>
       )
-    case '/aspirasi/baru':
+    case '/demo/aspirasi/baru':
       return <Submit />
-    case '/instansi':
-    case '/moderasi':
-      return <Workqueue key={pathname} moderation={pathname === '/moderasi'} />
+    case '/demo/instansi':
+    case '/demo/moderasi':
+      return <Workqueue key={pathname} moderation={pathname === '/demo/moderasi'} />
     default:
-      return <Explore key={pathname} mine={pathname === '/aspirasi/saya'} />
+      return <Explore key={pathname} mine={pathname === '/demo/aspirasi/saya'} />
   }
 }

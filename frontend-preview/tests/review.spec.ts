@@ -1,28 +1,28 @@
 import { test, expect, type Page } from '@playwright/test'
 const paths = [
-  '/',
-  '/dashboard',
-  '/aspirasi',
-  '/aspirasi/baru',
-  '/aspirasi/saya',
-  '/kebutuhan',
-  '/factcheck',
-  '/assistant',
-  '/program',
-  '/informasi',
-  '/transparansi',
-  '/instansi',
-  '/moderasi',
-  '/laboratorium',
-  '/social-listening',
-  '/admin',
-  '/profil',
-  '/pengaturan',
-  '/login',
-  '/registrasi',
-  '/lupa-sandi',
-  '/reset-sandi',
-  '/preview-guide',
+  '/review/atlas/a',
+  '/demo/dashboard',
+  '/demo/aspirasi',
+  '/demo/aspirasi/baru',
+  '/demo/aspirasi/saya',
+  '/demo/kebutuhan',
+  '/demo/factcheck',
+  '/demo/assistant',
+  '/demo/program',
+  '/demo/informasi',
+  '/demo/transparansi',
+  '/demo/instansi',
+  '/demo/moderasi',
+  '/demo/laboratorium',
+  '/demo/social-listening',
+  '/demo/admin',
+  '/demo/profil',
+  '/demo/pengaturan',
+  '/demo/login',
+  '/demo/registrasi',
+  '/demo/lupa-sandi',
+  '/demo/reset-sandi',
+  '/demo/panduan',
 ]
 async function enter(page: Page, path: string) {
   await page.goto(path)
@@ -60,7 +60,7 @@ for (const width of [1920, 1440, 1280, 768, 390, 320]) {
   })
 }
 test('Navigasi atlas, pencarian, kondisi gagal, reset, dan akses langsung', async ({ page }) => {
-  await enter(page, '/')
+  await enter(page, '/review/atlas/a')
   await expect(page).toHaveTitle('Atlas Nusantara · AspirasiLens')
   await page.getByRole('button', { name: 'Semarang', exact: true }).click()
   await expect(page.getByLabel('Wilayah', { exact: true })).toHaveValue('Semarang')
@@ -80,7 +80,7 @@ test('Navigasi atlas, pencarian, kondisi gagal, reset, dan akses langsung', asyn
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await page.getByRole('button', { name: 'Coba lagi' }).click()
   await expect(page.locator('main h1')).toHaveText('AI FactCheck')
-  await page.goto('/admin')
+  await page.goto('/demo/admin')
   await expect(page.getByRole('button', { name: 'Coba sebagai Administrator' })).toBeVisible()
   await page.getByRole('button', { name: 'Coba sebagai Administrator' }).click()
   await page.getByRole('button', { name: 'Kontrol preview', exact: true }).first().click()
@@ -90,7 +90,7 @@ test('Navigasi atlas, pencarian, kondisi gagal, reset, dan akses langsung', asyn
 })
 
 test('Panduan menampilkan thumbnail aktual dan membuka peran simulasi yang dipilih', async ({ page }) => {
-  await page.goto('/preview-guide')
+  await page.goto('/demo/panduan')
   await page.getByRole('searchbox', { name: 'Cari halaman atau peran' }).fill('Moderation')
   const card = page.getByRole('button', { name: /Moderation Center/ })
   await expect(card).toBeVisible()

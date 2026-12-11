@@ -64,7 +64,7 @@ export default function Submit() {
         <p>
           Nomor pelacakan simulasi <strong>{success}</strong>. Kiriman masuk ke antrean moderasi.
         </p>
-        <Link className="btn primary" to={'/aspirasi/saya?id=' + success}>
+        <Link className="btn primary" to={'/demo/aspirasi/saya?id=' + success}>
           Lacak aspirasi <ArrowRight size={16} />
         </Link>
       </section>

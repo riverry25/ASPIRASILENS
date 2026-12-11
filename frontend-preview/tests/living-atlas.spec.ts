@@ -36,7 +36,7 @@ test("Edisi A mempertahankan filter saat membuka arsip lengkap", async ({
   await page.getByLabel("Kategori", { exact: true }).selectOption(category);
   await page.getByRole("link", { name: /Buka daftar lengkap/ }).click();
   const url = new URL(page.url());
-  expect(url.pathname).toBe("/aspirasi");
+  expect(url.pathname).toBe("/demo/aspirasi");
   expect(url.searchParams.get("wilayah")).toBe("Bandung");
   expect(url.searchParams.get("kategori")).toBe(category);
 });
@@ -51,7 +51,7 @@ test("Edisi A menautkan putusan ke bukti dan mengungkap cakupan simulasi", async
   await expect(cases.locator(".ll-citation")).toHaveCount(2);
   await expect(cases.getByRole("link")).toHaveAttribute(
     "href",
-    "/factcheck?contoh=seluruh-ruas",
+    "/demo/factcheck?contoh=seluruh-ruas",
   );
   await expect(page.locator(".ll-journal img")).toHaveAttribute(
     "loading",

@@ -25,6 +25,7 @@ function textContrast(locator: Locator) {
 }
 
 test('ajakan beranda, filter dasbor, dan navigasi aktif memiliki kontras teks yang cukup', async ({ page }) => {
+  await page.route('https://aspirasilens-test.invalid/**', (route) => route.fulfill({ json: [] }))
   await page.goto('/')
   const primary = page.getByRole('link', { name: 'Sampaikan aspirasi', exact: true }).first()
   const secondary = page.getByRole('link', { name: 'Jelajahi atlas', exact: true })
@@ -32,20 +33,20 @@ test('ajakan beranda, filter dasbor, dan navigasi aktif memiliki kontras teks ya
   expect(await textContrast(primary)).toBeGreaterThanOrEqual(4.5)
   expect(await textContrast(secondary)).toBeGreaterThanOrEqual(4.5)
 
-  await page.goto('/dashboard')
+  await page.goto('/demo/dashboard')
   const active = page.getByRole('link', { name: 'Dashboard', exact: true })
   await expect(active).toBeVisible()
   expect(await textContrast(active)).toBeGreaterThanOrEqual(4.5)
   expect(await textContrast(page.getByLabel('Wilayah', { exact: true }))).toBeGreaterThanOrEqual(4.5)
 
-  await page.goto('/aspirasi?vista=Peta')
+  await page.goto('/demo/aspirasi?vista=Peta')
   const mapFilter = page.getByLabel('Wilayah', { exact: true })
   await expect(mapFilter).toBeVisible()
   expect(await textContrast(mapFilter)).toBeGreaterThanOrEqual(4.5)
 })
 
 test('rel navigasi dapat diringkas lewat keyboard serta tetap memberi nama pada tautan', async ({ page }) => {
-  await page.goto('/dashboard')
+  await page.goto('/demo/dashboard')
   const expand = page.getByRole('button', { name: 'Perluas sidebar' })
   await expand.focus()
   await expect(expand).toBeFocused()
@@ -61,7 +62,7 @@ test('rel navigasi dapat diringkas lewat keyboard serta tetap memberi nama pada 
 
 test('dasbor desktop memasang filter dan inspektor di sisi kanvas tanpa scroll halaman', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/dashboard')
+  await page.goto('/demo/dashboard')
   const area = page.getByRole('region', { name: 'AspirasiLens Geo Intelligence Command Deck' })
   const filter = area.getByRole('complementary', { name: 'Lapisan peta dan penyaring' })
   const map = area.locator('.cmd-map-frame')
@@ -81,7 +82,7 @@ test('dasbor desktop memasang filter dan inspektor di sisi kanvas tanpa scroll h
 
 test('laci perangkat kecil menutup dengan Escape dan mengembalikan fokus', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/dashboard')
+  await page.goto('/demo/dashboard')
   const filters = page.getByRole('button', { name: 'Lapisan & filter' })
   const inspector = page.getByRole('button', { name: 'Inspektor', exact: true })
   await expect(filters).toHaveAttribute('aria-expanded', 'false')

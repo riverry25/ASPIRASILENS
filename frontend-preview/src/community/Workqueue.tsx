@@ -271,7 +271,7 @@ export default function Workqueue({ moderation = false }: { moderation?: boolean
                 Periksa informasi kontak, duplikasi berulang, dan bukti yang disertakan. Catat alasan ketika menahan atau
                 menolak kiriman.
               </p>
-              <Link className="cm-text" to="/transparansi">
+              <Link className="cm-text" to="/demo/transparansi">
                 Kebijakan moderasi <ArrowRight size={14} />
               </Link>
             </>
@@ -279,7 +279,7 @@ export default function Workqueue({ moderation = false }: { moderation?: boolean
             programs
               .filter((p) => p.region === institutionRegion)
               .map((p) => (
-                <Link className="cm-line-link" key={p.id} to={'/program?id=' + p.id}>
+                <Link className="cm-line-link" key={p.id} to={'/demo/program?id=' + p.id}>
                   {p.title}
                   <ArrowRight size={15} />
                 </Link>

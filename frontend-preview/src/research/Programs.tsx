@@ -150,7 +150,7 @@ function ProgramDetail({ p, onBack }: { p: Program; onBack: () => void }) {
         {related.length ? (
           <div className="r-index">
             {related.map((a) => (
-              <Link key={a.id} to={'/aspirasi?id=' + a.id}>
+              <Link key={a.id} to={'/demo/aspirasi?id=' + a.id}>
                 <span>{a.title}</span>
                 <ArrowRight />
               </Link>

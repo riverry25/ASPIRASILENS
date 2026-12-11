@@ -158,7 +158,7 @@ export default function Landing() {
 
               <div className="hero-v3-meta">
                 <PreviewNotice />
-                <Link className="hero-demo-link" to="/dashboard">
+                <Link className="hero-demo-link" to="/demo/dashboard">
                   Buka Mode Demo (Simulasi) <ArrowUpRight size={14} />
                 </Link>
               </div>
@@ -184,7 +184,7 @@ export default function Landing() {
             <Network size={22} aria-hidden="true" />
             <h2>Topik yang muncul di banyak wilayah</h2>
             <p>Telusuri istilah dan kategori yang menghubungkan laporan dalam koleksi simulasi.</p>
-            <Link className="btn" to="/kebutuhan?tampilan=jejaring">
+            <Link className="btn" to="/demo/kebutuhan?tampilan=jejaring">
               Buka jejaring simulasi <ArrowUpRight size={16} />
             </Link>
           </div>
@@ -218,25 +218,25 @@ export default function Landing() {
                     label: 'Contoh aspirasi publik',
                     sub: 'Dataset simulasi moderasi',
                     n: data.length,
-                    path: '/aspirasi',
+                    path: '/demo/aspirasi',
                   },
                   {
                     label: 'Wilayah contoh',
                     sub: 'Titik kota pada atlas simulasi',
                     n: new Set(data.map((a) => a.region)).size,
-                    path: '/kebutuhan',
+                    path: '/demo/kebutuhan',
                   },
                   {
                     label: 'Program simulasi',
                     sub: 'Target & realisasi terukur',
                     n: programs.length,
-                    path: '/program',
+                    path: '/demo/program',
                   },
                   {
                     label: 'Contoh FactCheck',
                     sub: 'Verifikasi klaim & kutipan sumber',
                     n: factCases.length,
-                    path: '/factcheck',
+                    path: '/demo/factcheck',
                   },
                 ].map((s) => (
                   <Link to={s.path} key={s.label} className="telemetry-cell">
@@ -301,7 +301,7 @@ export default function Landing() {
               </div>
               <div className="bento-feed-list">
                 {feedRows.map((a) => (
-                  <Link key={a.id} className="bento-feed-item" to={'/aspirasi?id=' + a.id}>
+                  <Link key={a.id} className="bento-feed-item" to={'/demo/aspirasi?id=' + a.id}>
                     <div className="bento-feed-top">
                       <span className="bento-feed-cat">{a.category}</span>
                       <StatusBadge value={a.status} />
@@ -338,7 +338,7 @@ export default function Landing() {
                       <Link
                         className="bento-rank-row"
                         key={c.name}
-                        to={'/aspirasi?kategori=' + encodeURIComponent(c.name)}
+                        to={'/demo/aspirasi?kategori=' + encodeURIComponent(c.name)}
                       >
                         <div className="bento-rank-label">
                           <span>{c.name}</span>
@@ -444,21 +444,21 @@ export default function Landing() {
                 k: 'INFORMASI PUBLIK · SIMULASI',
                 t: articles[0].title,
                 summary: articles[0].summary,
-                to: '/informasi',
+                to: '/demo/informasi',
                 meta: `${articles[0].minutes} menit baca`,
               },
               {
                 k: 'AI FACTCHECK · MODE DEMO',
                 t: factCases[0].title,
                 summary: factCases[0].claim,
-                to: '/factcheck',
+                to: '/demo/factcheck',
                 meta: factCases[0].verdict,
               },
               {
                 k: 'PROGRAM PEMERINTAH · SIMULASI',
                 t: programs[0].title,
                 summary: programs[0].description,
-                to: '/program',
+                to: '/demo/program',
                 meta: `${programs[0].realized}/${programs[0].target} ${programs[0].unit}`,
               },
             ].map((e) => (
@@ -517,7 +517,7 @@ export default function Landing() {
           <div className="pub-footer-links">
             <Link to="/terhubung/dashboard">Dashboard Publik</Link>
             <Link to="/terhubung/transparansi">Metodologi & Privasi</Link>
-            <Link to="/preview-guide">Panduan Preview</Link>
+            <Link to="/demo/panduan">Panduan Preview</Link>
             <small>
               Data simulasi · {regions.length} wilayah contoh · {formatDate(demoDate)}
             </small>
@@ -529,7 +529,7 @@ export default function Landing() {
       <Overlay open={menu} title="Navigasi publik" onClose={() => setMenu(false)}>
         <div className="directory">
           {nav}
-          <Link to="/preview-guide" onClick={() => setMenu(false)}>
+          <Link to="/demo/panduan" onClick={() => setMenu(false)}>
             Panduan preview
           </Link>
         </div>

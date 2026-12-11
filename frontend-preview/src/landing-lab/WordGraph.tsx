@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import type { Aspiration } from "../community/data";
+import type { AtlasRecord } from "./LivingAtlas";
 const points = [
   [19, 29],
   [51, 17],
@@ -19,9 +19,11 @@ const stop = new Set(
 export default function WordGraph({
   rows,
   list = false,
+  live = false,
 }: {
-  rows: Aspiration[];
+  rows: AtlasRecord[];
   list?: boolean;
+  live?: boolean;
 }) {
   const graph = useMemo(() => {
     const sets = rows.map(
@@ -82,10 +84,10 @@ export default function WordGraph({
           Kata yang muncul <em>bersama.</em>
         </h2>
         <p>
-          {rows.length} judul publik simulasi. Ukuran titik mengikuti jumlah
+          {rows.length} judul publik{live ? "" : " simulasi"}. Ukuran titik mengikuti jumlah
           judul. Garis lebih tebal berarti dua kata lebih sering muncul bersama.
         </p>
-        <Link to="/kebutuhan?tampilan=jejaring">
+        <Link to={live ? "/kebutuhan?tampilan=jejaring" : "/demo/kebutuhan?tampilan=jejaring"}>
           Jelajahi jejaring lengkap ↗
         </Link>
       </div>
@@ -144,7 +146,7 @@ export default function WordGraph({
           </div>
           <div className="ll-word-detail" aria-live="polite">
             <b>{active.word}</b> · {active.n} judul{" "}
-            <Link to={"/aspirasi?id=" + active.examples[0].id}>
+            <Link to={(live ? "/aspirasi?id=" : "/demo/aspirasi?id=") + active.examples[0].id}>
               {active.examples[0].title} ↗
             </Link>
           </div>
