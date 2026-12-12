@@ -365,7 +365,7 @@ export function TopicNetwork({
             <svg
               className="stn-svg"
               viewBox={`0 0 ${graph.width} ${graph.height}`}
-              style={{ width: fit ? '100%' : `max(${scale * 100}%, ${scale * 640}px)` }}
+              style={{ width: fit ? '100%' : `${scale * 100}%` }}
               role="group"
               aria-label="Simpul dan relasi semantik"
             >

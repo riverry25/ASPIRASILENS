@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import SimulationReference from './SimulationReference'
 import { ArrowUpRight, BookOpen, ChartColumn, FileText, Layers3, PanelRightClose } from 'lucide-react'
 import { categoryCounts, publicItems, type Aspiration } from '../community/data'
 import { getCategoryColor } from '../styles/tokens'
@@ -7,7 +7,7 @@ import type { Reply } from './assistant-service'
 
 export type ReplyData = { label: string; rows: { label: string; value: number }[]; unit: string }
 export function replyData(reply: Reply, items: Aspiration[]): ReplyData | undefined {
-  if (reply.ref?.path === '/demo/kebutuhan' || reply.ref?.path === '/demo/dashboard') {
+  if (reply.ref?.scope === 'kebutuhan' || reply.ref?.scope === 'dashboard') {
     const counts = categoryCounts(publicItems(items)).filter((c) => c.value > 0)
     return {
       label: 'Kategori terbanyak saat jawaban dibuat',
@@ -15,7 +15,7 @@ export function replyData(reply: Reply, items: Aspiration[]): ReplyData | undefi
       unit: 'laporan',
     }
   }
-  const p = programs.find((p) => reply.ref?.path === '/demo/program?id=' + p.id)
+  const p = programs.find((p) => reply.ref?.exampleId === p.id)
   if (p)
     return {
       label: p.title + ' · ' + p.period,
@@ -57,19 +57,21 @@ export default function AssistantContext({
   reply,
   items,
   onClose,
+  embedded = false,
 }: {
   reply?: Reply
   items: Aspiration[]
   onClose: () => void
+  embedded?: boolean
 }) {
   const published = publicItems(items)
-  const program = programs.find((p) => reply?.ref?.path === '/demo/program?id=' + p.id)
+  const program = programs.find((p) => reply?.ref?.exampleId === p.id)
   const top = categoryCounts(published).find((c) => c.value > 0)?.name
   const related = published
     .filter((a) => (program ? a.region === program.region && a.category === program.category : a.category === top))
     .slice(0, 2)
   const article =
-    articles.find((a) => (program ? a.href === reply?.ref?.path : '/demo/informasi?id=' + a.id === reply?.ref?.path)) ??
+    articles.find((a) => a.id === reply?.ref?.exampleId || (program && a.href === "/demo/program?id=" + program.id)) ??
     articles.find((a) => a.id === 'peta-kebutuhan')
   return (
     <aside className="r-context" id="research-context" tabIndex={-1} aria-label="Konteks percakapan">
@@ -91,11 +93,11 @@ export default function AssistantContext({
       <section>
         <h4>Sumber jawaban</h4>
         {reply?.ref ? (
-          <Link to={reply.ref.path}>
+          <SimulationReference reference={reply.ref} embedded={embedded}>
             <BookOpen />
             Buka sumber · {reply.ref.title}
             <ArrowUpRight />
-          </Link>
+          </SimulationReference>
         ) : (
           <p>Rujukan tersedia setelah pertanyaan contoh dijawab.</p>
         )}
@@ -103,7 +105,7 @@ export default function AssistantContext({
       <section>
         <h4>{program ? 'Aspirasi terkait program' : 'Aspirasi pada kategori teratas'}</h4>
         {related.map((a) => (
-          <Link key={a.id} to={'/demo/aspirasi?id=' + a.id}>
+          <SimulationReference key={a.id} reference={{ title: a.title, scope: "publik", exampleId: a.id }} embedded={embedded}>
             <FileText />
             <span>
               {a.title}
@@ -111,7 +113,7 @@ export default function AssistantContext({
                 {a.region} · {a.category}
               </small>
             </span>
-          </Link>
+          </SimulationReference>
         ))}
         {!related.length && <p>Belum ada aspirasi yang sesuai.</p>}
       </section>
@@ -122,20 +124,20 @@ export default function AssistantContext({
             .filter((p) => p.category === top)
             .slice(0, 2)
             .map((p) => (
-              <Link key={p.id} to={'/demo/program?id=' + p.id}>
+              <SimulationReference key={p.id} reference={{ title: p.title, scope: "program", exampleId: p.id }} embedded={embedded}>
                 {p.title}
                 <ArrowUpRight />
-              </Link>
+              </SimulationReference>
             ))}
         </section>
       )}
       {article && (
         <section>
           <h4>Bacaan terkait</h4>
-          <Link to={'/demo/informasi?id=' + article.id}>
+          <SimulationReference reference={{ title: article.title, scope: "artikel", exampleId: article.id }} embedded={embedded}>
             {article.title}
             <ArrowUpRight />
-          </Link>
+          </SimulationReference>
         </section>
       )}
     </aside>

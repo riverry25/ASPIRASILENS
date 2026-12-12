@@ -1,5 +1,7 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+12 Desember 2026 - Preferensi sidebar frontend-preview berlaku lintas sesi dan peran. Data privat tetap dibatasi oleh identitas aktif. [Bukti pengujian sidebar](docs/audits/sidebar-screenshots/)
+
 11 Desember 2026 · **Atlas Nusantara menjadi beranda frontend-preview di `/`.** Rute `/review/atlas/a` membuka edisi yang sama. Halaman sebelumnya tersedia di `/review/atlas/sebelumnya` untuk perbandingan.
 
 11 Desember 2026 · **Pemilik memilih A, Atlas Nusantara.** Edisi lengkap tersedia di `/review/atlas/a` dan lulus 58 tes Playwright lokal. Integrasi ke `/` menunggu persetujuan. [Hasil dan tangkapan layar](frontend-preview/review/living-atlas/README.md)

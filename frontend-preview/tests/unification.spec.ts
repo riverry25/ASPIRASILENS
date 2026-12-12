@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
 
 const id = '12345678-0000-4000-8000-000000000001'
 const report = {
@@ -11,9 +10,8 @@ const report = {
 const active = { ...report, id: '12345678-0000-4000-8000-000000000002' }
 const complete = { ...report, stage: 'Diselesaikan', title: 'Perbaikan selesai dicatat' }
 const user = { id, aud: 'authenticated', email: 'instansi@example.invalid', app_metadata: {}, user_metadata: {} }
-const shots = '../docs/audits/unification-screenshots'
 
-test('kanonis, data publik, kegagalan dan isolasi demo dengan screenshot', async ({ page }) => {
+test('kanonis, data publik, kegagalan dan isolasi demo dengan screenshot', async ({ page }, info) => {
   let mode: 'ok' | 'error' | 'empty' = 'ok'
   let role = 'Pengunjung'
   let testReads = 0
@@ -37,14 +35,13 @@ test('kanonis, data publik, kegagalan dan isolasi demo dengan screenshot', async
       : []
     return route.fulfill({ json: data })
   })
-  mkdirSync(shots, { recursive: true })
   await page.goto('/')
   await expect(page.getByText('1 dari 1 laporan pada arsip publik')).toBeVisible()
-  await page.screenshot({ path: shots + '/01-beranda.png', fullPage: true })
+  await page.screenshot({ path: info.outputPath('01-beranda.png'), fullPage: true })
   await page.getByRole('link', { name: report.title, exact: true }).click()
   await expect(page).toHaveURL(new RegExp('/aspirasi[?]id=' + id))
   await expect(page.getByRole('heading', { name: report.title })).toBeVisible()
-  await page.screenshot({ path: shots + '/03-aspirasi.png' })
+  await page.screenshot({ path: info.outputPath('03-aspirasi.png') })
 
   await page.goto('/TERHUBUNG/DASHBOARD/?wilayah=Bandung#main-content')
   await expect(page).toHaveURL(/dashboard[?]wilayah=Bandung#main-content$/)
@@ -52,34 +49,37 @@ test('kanonis, data publik, kegagalan dan isolasi demo dengan screenshot', async
   const flat = page.getByRole('button', { name: '2D Regional' })
   await flat.click()
   await expect(page.getByText('Memuat garis pantai lokal…')).toHaveCount(0)
-  await page.screenshot({ path: shots + '/02-dashboard.png' })
+  await page.screenshot({ path: info.outputPath('02-dashboard.png') })
   await page.goto('/kebutuhan?wilayah=Bandung')
   await expect(page.getByRole('heading', { name: 'Analisis Kebutuhan', exact: true }).first()).toBeVisible()
   await expect(page.getByText('Infrastruktur', { exact: true }).filter({ visible: true }).first()).toBeVisible()
-  await page.screenshot({ path: shots + '/04-kebutuhan.png' })
+  await page.screenshot({ path: info.outputPath('04-kebutuhan.png') })
 
   await page.goto('/terhubung/tidak-ada')
   await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible()
   await page.goto('/instansi?wilayah=Bandung#main-content')
-  await page.getByRole('link', { name: 'Masuk atau daftar' }).click()
+  await page.locator('#main-content').getByRole('link', { name: 'Masuk atau daftar' }).click()
   await page.getByLabel('Email', { exact: true }).fill(user.email)
   await page.getByLabel('Kata sandi').fill('contoh-fixture-test')
   await page.getByRole('button', { name: 'Masuk', exact: true }).click()
   await expect(page).toHaveURL(/instansi[?]wilayah=Bandung#main-content$/)
   await expect(page.getByRole('heading', { name: /Tanggapan Instansi/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: active.title })).toBeVisible()
-  await page.screenshot({ path: shots + '/05-instansi.png' })
+  await page.screenshot({ path: info.outputPath('05-instansi.png') })
   await page.getByRole('button', { name: 'Selesai', exact: true }).click()
   await expect(page.getByRole('heading', { name: complete.title })).toBeVisible()
 
   const beforeDemo = rpcReads
   await page.goto('/aspirasi?id=ASP-1201#main-content')
-  await expect(page).toHaveURL(/demo[/]aspirasi[?]id=ASP-1201#main-content$/)
+  await expect(page).toHaveURL(/[/]aspirasi[?]id=ASP-1201#main-content$/)
   await expect(page.getByRole('heading', { name: 'Aspirasi Publik', exact: true }).first()).toBeVisible()
-  expect(rpcReads).toBe(beforeDemo)
+  expect(rpcReads).toBeGreaterThan(beforeDemo)
   expect(testReads).toBe(0)
   await page.goto('/aspirasi?sumber=supabase')
-  await expect(page).toHaveURL(/uji[/]aspirasi-uji[?]sumber=supabase$/)
+  await expect(page).toHaveURL(/[/]aspirasi[?]sumber=supabase$/)
+  expect(testReads).toBe(0)
+  await page.goto('/uji/aspirasi-uji')
+  await expect(page).toHaveURL(/uji[/]aspirasi-uji$/)
   await expect.poll(() => testReads).toBe(1)
 
   mode = 'error'

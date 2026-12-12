@@ -4,6 +4,8 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
+- Pilihan sidebar compact atau expanded kini tersimpan di browser dan berlaku di seluruh workspace utama. Tombol panel tersedia di kiri topbar desktop. Drawer tablet dan ponsel memiliki status terpisah.
+
 - Atlas Nusantara (konsep A) kini tampil langsung di beranda `frontend-preview/`. Masuk dan kirim aspirasi mengarah ke ruang terhubung. Arsip atlas diberi label simulasi.
 
 ### Changed · 11 Desember 2026 · Atlas Nusantara

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   ArrowUp,
   ArrowDown,
@@ -18,7 +17,10 @@ import {
   Waves,
   X,
 } from 'lucide-react'
-import { useMemory, usePreview } from '../state'
+import { storedValue } from '../state'
+import { seedAspirations, type Aspiration } from '../community/data'
+import type { SimulationProps } from './simulation'
+import SimulationReference from './SimulationReference'
 import AssistantContext, { AnswerChart, replyData, type ReplyData } from './AssistantContext'
 import './research-v2.css'
 import { answer, prompts, type Reply } from './assistant-service'
@@ -26,10 +28,10 @@ import { answer, prompts, type Reply } from './assistant-service'
 type Message = Reply & { id: string; speaker: 'warga' | 'asisten'; attachment?: boolean; chart?: ReplyData }
 type Conversation = { id: string; title: string; messages: Message[] }
 const first: Conversation = { id: 'percakapan-awal', title: 'Percakapan baru', messages: [] }
-export default function Assistant() {
-  const { items } = usePreview()
-  const [threads, setThreads] = useMemory<Conversation[]>('research.chat.threads', [first])
-  const [selected, setSelected] = useMemory('research.chat.selected', first.id)
+export default function Assistant({ store, items: previewItems, embedded = false }: SimulationProps & { items?: Aspiration[] }) {
+  const [items] = useState(() => previewItems ?? seedAspirations())
+  const [threads, setThreads] = storedValue<Conversation[]>(store, 'research.chat.threads', [first])
+  const [selected, setSelected] = storedValue(store, 'research.chat.selected', first.id)
   const current = threads.find((t) => t.id === selected) ?? threads[0]
   const [input, setInput] = useState('')
   const [threadQuery, setThreadQuery] = useState('')
@@ -92,7 +94,7 @@ export default function Assistant() {
     follow.current = true
     const text = question.trim(),
       id = crypto.randomUUID(),
-      reply = answer(text, items)
+      reply = answer(text, items, embedded)
     setThreads((prev) =>
       prev.map((t) => {
         if (t.id !== current.id) return t
@@ -237,10 +239,10 @@ export default function Assistant() {
               <p>{m.text || (stream?.message === m.id ? 'Sedang mengetik…' : 'Respons dihentikan.')}</p>
               {m.chart && <AnswerChart data={m.chart} />}
               {m.ref && (
-                <Link className="r-textlink" to={m.ref.path}>
+                <SimulationReference reference={m.ref} embedded={embedded} className="r-textlink">
                   <BookOpen />
                   {m.ref.title}
-                </Link>
+                </SimulationReference>
               )}
               {m.speaker === 'asisten' && m.text && (!stream || stream.message !== m.id) && (
                 <div className="r-actions">
@@ -332,7 +334,7 @@ export default function Assistant() {
         <div className="r-reference">
           <BookOpen />
           {lastRef ? (
-            <Link to={lastRef.path}>Sumber jawaban · {lastRef.title}</Link>
+            <SimulationReference reference={lastRef} embedded={embedded}>Sumber jawaban · {lastRef.title}</SimulationReference>
           ) : (
             <span>Sumber muncul bersama jawaban yang memiliki rujukan.</span>
           )}
@@ -341,6 +343,7 @@ export default function Assistant() {
       </div>
       {contextOpen && (
         <AssistantContext
+          embedded={embedded}
           items={items}
           reply={lastAnswer}
           onClose={() => {

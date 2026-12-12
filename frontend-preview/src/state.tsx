@@ -3,7 +3,8 @@ import { seedAspirations, type Aspiration } from './community/data'
 export const roles = ['Pengunjung', 'Masyarakat', 'Instansi', 'Moderator', 'Administrator'] as const
 export type Role = (typeof roles)[number]
 type Setter<T> = Dispatch<SetStateAction<T>>
-type Memory = Record<string, unknown>
+export type Memory = Record<string, unknown>
+export type MemoryStore = { memory: Memory; setMemory: Setter<Memory> }
 export type Scenario = 'Normal' | 'Memuat' | 'Kosong' | 'Gagal' | 'Berhasil'
 interface PreviewState {
   items: Aspiration[]
@@ -30,7 +31,9 @@ export function usePreview() {
   return value
 }
 export function useMemory<T>(key: string, initial: T): [T, Setter<T>] {
-  const { memory, setMemory } = usePreview()
+  return storedValue(usePreview(), key, initial)
+}
+export function storedValue<T>({ memory, setMemory }: MemoryStore, key: string, initial: T): [T, Setter<T>] {
   function update(action: SetStateAction<T>) {
     setMemory((old) => {
       const previous = Object.hasOwn(old, key) ? (old[key] as T) : initial

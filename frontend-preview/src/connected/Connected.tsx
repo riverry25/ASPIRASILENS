@@ -6,7 +6,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   FileText,
-  FlaskConical,
   Landmark,
   Layers,
   LayoutDashboard,
@@ -17,12 +16,14 @@ import {
   MessageSquare,
   ScanSearch,
   PanelLeftClose,
+  PanelLeftOpen,
   Search,
   ShieldCheck,
   SquarePen,
   TrendingUp,
   UserRound,
 } from 'lucide-react'
+import type { Memory } from '../state'
 import { canonicalPaths, type Scope } from '../routes'
 import { Brand, Overlay } from '../components/shared'
 import { DataModePill } from '../components/DataPrimitives'
@@ -38,6 +39,8 @@ import '../operations/operations.css'
 import './connected.css'
 import './v3-studio.css'
 
+const Assistant = lazy(() => import('../research/Assistant'))
+const Factcheck = lazy(() => import('../research/Factcheck'))
 const Transparency = lazy(() => import('../research/Transparency'))
 
 type NavItem = {
@@ -139,17 +142,37 @@ const pages: NavItem[] = [
     subtitle: 'Kelola sesi masuk, pendaftaran warga, dan nama tampilan akun Anda.',
     icon: UserRound,
   },
+  {
+    path: 'factcheck',
+    title: 'AI FactCheck · Demo',
+    section: 'Demonstrasi AI',
+    subtitle: 'Bandingkan klaim dengan dokumen contoh.',
+    icon: ScanSearch,
+  },
+  {
+    path: 'assistant',
+    title: 'AI Assistant · Demo',
+    section: 'Demonstrasi AI',
+    subtitle: 'Coba asisten dengan koleksi sintetis dan jawaban terprogram.',
+    icon: MessageSquare,
+  },
 ]
 
 function Workspace({
+  authRevision,
+  compact,
+  toggleSidebar,
   scope,
   uid,
   justSignedIn,
   onSignedIn,
   onRedirected,
 }: {
+  authRevision: number
+  compact: boolean
+  toggleSidebar: () => void
   scope: Scope
-  uid: string | null
+  uid: string | null | undefined
   justSignedIn: boolean
   onSignedIn: () => void
   onRedirected: () => void
@@ -158,13 +181,14 @@ function Workspace({
   const dashboard = scope === 'dashboard'
   const analytical = dashboard || scope === 'kebutuhan'
   const [version, setVersion] = useState(0),
-    [compactOverride, setCompactOverride] = useState<boolean>(),
     [mobileNav, setMobileNav] = useState(false),
     [cmdOpen, setCmdOpen] = useState(false),
     [cmdQuery, setCmdQuery] = useState(''),
     [error, setError] = useState('')
-  const compact = compactOverride ?? analytical
-  const { data: account, error: readError } = useRead<Account>('al_account', {}, version)
+  const [memory, setMemory] = useState<Memory>({})
+  const simulation = scope === "factcheck" || scope === "assistant"
+  const { data: profile, error: readError } = useRead<Account>(uid === undefined ? null : 'al_account', {}, version + authRevision)
+  const account = uid || !profile ? profile : { role: 'Pengunjung', region: null, alias: null }
   const active = pages.find((p) => p.path === scope)
   const location = useLocation()
   const returnTo = typeof location.state?.returnTo === "string" ? location.state.returnTo : undefined
@@ -207,9 +231,19 @@ function Workspace({
     }
   }
 
+  useEffect(() => {
+    if (!mobileNav) return
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeDrawer = () => { if (desktop.matches) setMobileNav(false) }
+    desktop.addEventListener('change', closeDrawer)
+    closeDrawer()
+    return () => desktop.removeEventListener('change', closeDrawer)
+  }, [mobileNav])
+
+  const toggleLabel = compact ? 'Buka sidebar' : 'Tutup sidebar'
   const sidebarContent = (
     <>
-      <div className="v4-nav-brand"><Brand /></div>
+
       <nav className="side-nav" aria-label="Navigasi data terhubung">
         {visible.map((p, i) => (
           <div key={p.path}>
@@ -220,10 +254,6 @@ function Workspace({
             </NavLink>
           </div>
         ))}
-        <small>Demo AI</small>
-        <Link to="/demo/factcheck" aria-label="AI FactCheck · Demo" title="AI FactCheck · Demo"><ScanSearch size={18} /><span>AI FactCheck · Demo</span></Link>
-        <Link to="/demo/assistant" aria-label="AI Assistant · Demo" title="AI Assistant · Demo"><MessageSquare size={18} /><span>AI Assistant · Demo</span></Link>
-        <Link to="/demo/laboratorium" aria-label="AI Laboratory · Demo" title="AI Laboratory · Demo"><FlaskConical size={18} /><span>AI Laboratory · Demo</span></Link>
       </nav>
     </>
   )
@@ -234,24 +264,25 @@ function Workspace({
       : (active?.title ?? 'Halaman tidak tersedia')
 
   return (
-    <div className={'shell v4-shell ' + (compact ? 'compact' : '')} data-workspace-theme={analytical ? 'analysis' : 'editorial'} data-full-workspace={dashboard || undefined}>
+    <>
       <a href="#main-content" className="skip">
         Lewati navigasi
       </a>
-      <aside className="sidebar">
+      <aside id="main-sidebar" className="sidebar">
+        <div className="v4-nav-brand">
+          {!compact && <Brand />}
+          <button type="button" className="icon-btn desktop-toggle"
+            aria-label={toggleLabel} title={toggleLabel}
+            aria-controls="main-sidebar" aria-expanded={!compact} onClick={toggleSidebar}>
+            {compact && <img className="sidebar-mark" src="/lens.svg" width="27" height="27" alt="" />}
+            {compact ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+          </button>
+        </div>
         {sidebarContent}
-        <button
-          className="v4-rail-toggle"
-          aria-label={compact ? 'Perluas sidebar' : 'Ringkas sidebar'}
-          aria-expanded={!compact}
-          onClick={() => setCompactOverride(!compact)}
-        >
-          <PanelLeftClose size={18} aria-hidden="true" />
-          <span>{compact ? 'Perluas' : 'Ringkas sidebar'}</span>
-        </button>
       </aside>
       <div className="shell-body">
         <header className="topbar">
+
           <button className="icon-btn mobile-toggle" aria-label="Buka navigasi" onClick={() => setMobileNav(true)}>
             <Menu size={20} />
           </button>
@@ -281,7 +312,7 @@ function Workspace({
                 <Bell size={18} />
               </Link>
             )}
-            {uid ? (
+            {uid === undefined ? <span role="status">Memuat sesi…</span> : uid ? (
               <>
                 <Link className="user-pill" to="/akun">
                   <UserRound size={15} />
@@ -320,7 +351,7 @@ function Workspace({
             </div>
           )}
 
-          {scope === 'akun' && !uid ? (
+          {scope === 'akun' && uid === null ? (
             <Login onSignedIn={onSignedIn} />
           ) : !account ? (
             !readError && <p role="status">Memeriksa akses…</p>
@@ -383,6 +414,14 @@ function Workspace({
             ) : undefined} />
           ) : scope === 'kebutuhan' ? (
             <LiveNeeds />
+          ) : simulation ? (
+            <section aria-label="Fitur demonstrasi">
+              <p className="notice">Fitur ini menggunakan data contoh. Hasilnya bukan verifikasi atau analisis aktual.</p>
+              <Suspense fallback={<p role="status">Memuat fitur demonstrasi…</p>}>
+                {scope === 'factcheck' ? <Factcheck key={location.search} store={{ memory, setMemory }} />
+                  : <Assistant embedded store={{ memory, setMemory }} />}
+              </Suspense>
+            </section>
           ) : scope === 'transparansi' ? (
             <Suspense fallback={<p role="status">Memuat modul…</p>}><Transparency mode="live" /></Suspense>
           ) : (
@@ -392,6 +431,7 @@ function Workspace({
       </div>
 
       <Overlay title="Navigasi AspirasiLens" open={mobileNav} drawer onClose={() => setMobileNav(false)}>
+        <div className="v4-nav-brand"><Brand /></div>
         {sidebarContent}
       </Overlay>
 
@@ -444,17 +484,35 @@ function Workspace({
           )}
         </div>
       </Overlay>
-    </div>
+    </>
   )
 }
 
+const sidebarKey = 'aspirasilens.layout.sidebar'
+
 export default function Connected({ scope }: { scope: Scope }) {
+  const dashboard = scope === 'dashboard'
+  const analytical = dashboard || scope === 'kebutuhan'
+  const [compact, setCompact] = useState(() => {
+    try { return localStorage.getItem(sidebarKey) !== 'expanded' }
+    catch { return true }
+  })
+  function toggleSidebar() {
+    setCompact(!compact)
+    try { localStorage.setItem(sidebarKey, compact ? 'expanded' : 'compact') }
+    catch { /* Keep the in-memory preference when browser storage is unavailable. */ }
+  }
   const [session, setSession] = useState<string | null | undefined>(undefined),
+    [authRevision, setAuthRevision] = useState(0),
     [justSignedIn, setJustSignedIn] = useState(false),
     [error, setError] = useState('')
   useEffect(() => {
     try {
-      const { data } = database().auth.onAuthStateChange((_event, current) => setSession(current?.user.id ?? null))
+      const { data } = database().auth.onAuthStateChange((event, current) => {
+        setSession(current?.user.id ?? null)
+        if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') setAuthRevision(v => v + 1)
+        if (!current) setJustSignedIn(false)
+      })
       return () => data.subscription.unsubscribe()
     } catch {
       setError('Konfigurasi Supabase belum tersedia.')
@@ -463,19 +521,22 @@ export default function Connected({ scope }: { scope: Scope }) {
   if (error)
     return (
       <main className="workspace notice">
-        {error} <Link to="/">Kembali ke preview</Link>
+        {error} <Link to="/">Kembali ke beranda</Link>
       </main>
     )
-  return session === undefined ? (
-    <main className="workspace">Memuat sesi…</main>
-  ) : (
-    <Workspace
-      key={session ?? 'anon'}
-      scope={scope}
-      uid={session}
-      justSignedIn={justSignedIn}
-      onSignedIn={() => setJustSignedIn(true)}
-      onRedirected={() => setJustSignedIn(false)}
-    />
+  return (
+    <div className={'shell v4-shell ' + (compact ? 'compact' : '')} data-app-shell="main" data-workspace-theme={analytical ? 'analysis' : 'editorial'} data-full-workspace={dashboard || undefined}>
+      <Workspace
+        key={session === undefined ? 'pending' : session ?? 'anon'}
+        scope={scope}
+        authRevision={authRevision}
+        compact={compact}
+        toggleSidebar={toggleSidebar}
+        uid={session}
+        justSignedIn={justSignedIn}
+        onSignedIn={() => setJustSignedIn(true)}
+        onRedirected={() => setJustSignedIn(false)}
+      />
+    </div>
   )
 }

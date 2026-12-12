@@ -191,7 +191,7 @@ export function RegionalPanel({
           <div>
             <p>{sourceLabel}. Jumlah menunjukkan laporan publik yang sesuai dengan filter aktif.</p>
             <p>Sentimen: {sentiments.size ? [...sentiments].map(([name, count]) => name + ' (' + count + ')').join(', ') : 'belum tersedia pada sumber ini'}.</p>
-            {linkedPrograms && (
+            {exploreBasePath.startsWith('/demo/') && linkedPrograms && (
               <p>Program terkait:{' '}
                 {linkedPrograms.filter((program) => (!selectedRegion || program.region === selectedRegion) &&
                   (!selectedCategory || program.category === selectedCategory)).map((program) => (

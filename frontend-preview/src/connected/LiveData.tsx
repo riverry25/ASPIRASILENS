@@ -204,7 +204,6 @@ function ProgramRegister({ rows }: { rows: Entry[] }) {
                 <div className="v41-register-empty">
                   <h2>Belum ada program yang dipublikasikan</h2>
                   <p>Periode, target, dan realisasi akan tersedia ketika pengelola memublikasikan program.</p>
-                  <Link className="btn" to="/demo/program">Lihat Contoh Demo <ArrowRight size={15} /></Link>
                   <Link className="text-link" to="/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
                 </div>
               </td>
@@ -440,7 +439,6 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
               <article>
                 <h2>Belum ada informasi publik yang diterbitkan</h2>
                 <p>Artikel kebijakan, ringkasan layanan, dan panduan warga akan tampil setelah diterbitkan.</p>
-                <Link className="btn" to="/demo/informasi">Lihat Contoh Demo <ArrowRight size={15} /></Link>
               </article>
               <Link className="text-link" to="/dashboard">Buka Dashboard <ArrowRight size={15} /></Link>
             </section>

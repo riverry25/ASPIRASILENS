@@ -348,7 +348,7 @@ export function Sources({ rows, live }: { rows?: AtlasRecord[]; live?: boolean }
     </section>
   );
 }
-export function End({ edition = false }: { edition?: boolean }) {
+export function End({ edition = false, live = false }: { edition?: boolean; live?: boolean }) {
   return (
     <footer id={edition ? "faq" : "trust"} className="ll-end">
       <div>
@@ -382,9 +382,8 @@ export function End({ edition = false }: { edition?: boolean }) {
         <details>
           <summary>Data apa yang saya lihat?</summary>
           <p>
-            Preview membaca rekaman publik simulasi. Akun dan pengiriman
-            aspirasi menggunakan ruang terhubung. Publikasi memerlukan tinjauan
-            moderator.
+            {live ? "Atlas menampilkan laporan yang telah disetujui untuk publikasi oleh moderator."
+              : "Preview membaca rekaman publik simulasi. Publikasi nyata memerlukan tinjauan moderator."}
           </p>
         </details>
         <details>
@@ -397,8 +396,10 @@ export function End({ edition = false }: { edition?: boolean }) {
         <nav>
           <Link to="/transparansi">Transparansi</Link>
           <Link to="/kebutuhan">Analisis terhubung</Link>
-          <Link to="/demo/dashboard">Dashboard demo</Link>
-          <Link to="/demo/panduan">Panduan demo</Link>
+          {live ? <Link to="/dashboard">Dashboard</Link> : <>
+            <Link to="/demo/dashboard">Dashboard demo</Link>
+            <Link to="/demo/panduan">Panduan demo</Link>
+          </>}
         </nav>
       </div>
     </footer>
@@ -425,7 +426,7 @@ export function PublishedEvidence({ articles, programs, error }: {
         </article>
         <article className="ll-verification">
           <h3>Pemeriksaan klaim</h3>
-          <Link to="/demo/factcheck">Lihat simulasi FactCheck · Demo ↗</Link>
+          <Link to="/factcheck">Lihat simulasi FactCheck · Demo ↗</Link>
         </article>
         <article className="ll-register">
           <h3>{program?.title ?? "Register program"}</h3>

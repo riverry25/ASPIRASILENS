@@ -1733,3 +1733,20 @@ button.exec-cell .kpi-val {
   border-color: #bbf7d0;
   color: var(--success);
 }
+
+#main-sidebar .v4-nav-brand { justify-content: space-between; gap: 4px; }
+[data-workspace-theme="analysis"] #main-sidebar .v4-nav-brand { min-height: 56px; }
+.compact #main-sidebar .v4-nav-brand { justify-content: center; padding-inline: 0; }
+
+#main-sidebar .desktop-toggle { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; flex: none; }
+#main-sidebar .desktop-toggle > * { grid-area: 1 / 1; }
+#main-sidebar .sidebar-mark + svg { opacity: 0; }
+#main-sidebar .desktop-toggle:is(:hover, :focus-visible) .sidebar-mark { opacity: 0; }
+#main-sidebar .desktop-toggle:is(:hover, :focus-visible) svg { opacity: 1; }
+@media (hover: none) {
+  #main-sidebar .desktop-toggle .sidebar-mark { opacity: 0; }
+  #main-sidebar .desktop-toggle svg { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #main-sidebar .desktop-toggle > * { transition: opacity 140ms ease; }
+}

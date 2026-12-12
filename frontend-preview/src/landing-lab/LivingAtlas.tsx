@@ -243,7 +243,7 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
   }, [kind]);
   const map = (
     <Suspense fallback={<AtlasFallback hero={kind === "a"}><p role="status">Memuat atlas…</p></AtlasFallback>}>
-      <MapView rows={rows} city={city} pick={pick} hero={kind === "a"} />
+      <MapView rows={rows} city={city} pick={pick} hero={kind === "a"} live={!!content} />
     </Suspense>
   );
   const graph = <DeferredGraph rows={rows} list={kind === "a"} live={!!content} />;
@@ -329,7 +329,6 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
                 <div className="ll-journey-content">
                   <h2>Perjalanan satu <em>aspirasi.</em></h2>
                   <p>Moderator meninjau kelayakan publikasi. Instansi mencatat tanggapan dan perkembangan penanganan sesuai wilayahnya.</p>
-                  <Link to="/demo/laboratorium">Lihat simulasi pengolahan teks · Demo ↗</Link>
                 </div>
               </section>
               <PublishedEvidence {...content} />
@@ -423,7 +422,7 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
           </>
         )}
       </main>
-      <End edition={kind === "a"} />
+      <End edition={kind === "a"} live={!!content} />
       {kind !== "a" && (
         <div className="ll-review-links">
           <Link to="/review/atlas">Bandingkan desain</Link>

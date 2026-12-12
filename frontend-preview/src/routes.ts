@@ -11,6 +11,8 @@ export const canonicalPaths = {
   moderasi: '/moderasi',
   instansi: '/instansi',
   akun: '/akun',
+  factcheck: '/factcheck',
+  assistant: '/assistant',
 } as const
 
 export type Scope = keyof typeof canonicalPaths

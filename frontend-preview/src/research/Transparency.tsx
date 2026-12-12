@@ -14,8 +14,7 @@ import {
   Shield,
   Workflow,
 } from 'lucide-react'
-import { publicItems } from '../community/data'
-import { usePreview } from '../state'
+import { type Aspiration, publicItems } from '../community/data'
 import JourneyDetail from './JourneyDetail'
 import './research-v2.css'
 
@@ -146,8 +145,7 @@ const policy = [
   ],
 ]
 
-export default function Transparency({ mode = 'demo' }: { mode?: 'live' | 'demo' }) {
-  const { items } = usePreview()
+export default function Transparency({ mode = 'demo', items = [] }: { mode?: 'live' | 'demo'; items?: Aspiration[] }) {
   const [idx, setIdx] = useState(0)
   const isLive = mode === 'live'
   const pipeline = isLive ? pipelineLive : pipelineDemo
@@ -167,7 +165,7 @@ export default function Transparency({ mode = 'demo' }: { mode?: 'live' | 'demo'
           <h2>Dari mana angka berasal?</h2>
           <p>
             {isLive
-              ? 'Seluruh angka pada Dashboard, Peta Wilayah, dan Aspirasi Publik di ruang ini dihitung langsung dari catatan warga yang telah lolos pemeriksaan privasi moderator. Modul AI FactCheck, Assistant, dan AI Laboratory tetap bertanda Demo.'
+              ? 'Seluruh angka pada Dashboard, Peta Wilayah, dan Aspirasi Publik di ruang ini dihitung langsung dari catatan warga yang telah lolos pemeriksaan privasi moderator. AI FactCheck dan AI Assistant memakai contoh di dalam fitur masing-masing.'
               : `${collection.length} aspirasi publik pada sesi ini dapat ditelusuri ke koleksi sintetis yang sama.`}
           </p>
           <Link className="r-textlink" to={isLive ? '/aspirasi' : '/demo/aspirasi'}>

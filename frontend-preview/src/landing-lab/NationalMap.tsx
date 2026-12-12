@@ -33,8 +33,9 @@ type Props = {
   city: string;
   pick: (s: string) => void;
   hero?: boolean;
+  live?: boolean;
 };
-export default function NationalMap({ rows, city, pick, hero = false }: Props) {
+export default function NationalMap({ rows, city, pick, hero = false, live = false }: Props) {
   const box = useRef<HTMLDivElement>(null),
     instance = useRef<GLMap | null>(null);
   const [mode, setMode] = useState(() =>
@@ -380,7 +381,7 @@ export default function NationalMap({ rows, city, pick, hero = false }: Props) {
           jumlah laporan · maksimum{" "}
           {Math.max(0, ...agg.cities.map((c) => c.count))}
         </span>
-        <span>Simulasi · Natural Earth · pusat kota</span>
+        <span>{live ? "Data publik" : "Simulasi"} · Natural Earth · pusat kota</span>
       </div>
       <div className="ll-cities" aria-label="Pilih wilayah">
         {["", ...regionNames].map((n) => (

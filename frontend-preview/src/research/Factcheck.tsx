@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Check, ChevronRight, FileSearch, History, Link2, ScanText, Scale } from 'lucide-react'
-import { useMemory } from '../state'
+import { storedValue } from '../state'
+import type { SimulationProps } from './simulation'
 import { checkClaim, factCases } from './catalog'
 import EvidenceExplorer, { ClaimReading } from './EvidenceExplorer'
 import './research-v2.css'
@@ -14,11 +15,11 @@ const stages = [
   'Menyusun hasil',
 ]
 type RecordItem = { id: string; text: string; caseId?: string; mode: 'text' | 'url' }
-export default function Factcheck() {
+export default function Factcheck({ store }: SimulationProps) {
   const [params] = useSearchParams()
   const example = factCases.find((c) => c.id === params.get('contoh'))
-  const [history, setHistory] = useMemory<RecordItem[]>('research.fact.history', [])
-  const [active, setActive] = useMemory<string>('research.fact.active', '')
+  const [history, setHistory] = storedValue<RecordItem[]>(store, 'research.fact.history', [])
+  const [active, setActive] = storedValue<string>(store, 'research.fact.active', '')
   const record = history.find((r) => r.id === active)
   const restored = example ? undefined : record
   const [mode, setMode] = useState<'text' | 'url'>(restored?.mode ?? 'text')

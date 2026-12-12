@@ -2,7 +2,21 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 export default defineConfig({
-  plugins: [react(), tailwind()],
+  plugins: [
+    react(),
+    tailwind(),
+    {
+      name: 'developer-prototype-alias',
+      configureServer(server) {
+        server.middlewares.use((request, _response, next) => {
+          if (request.url?.split('?')[0] === '/desain-warga.html') {
+            request.url = '/review' + request.url
+          }
+          next()
+        })
+      },
+    },
+  ],
   server: {
     host: 'localhost',
     port: 5173,
