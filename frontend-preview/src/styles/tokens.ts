@@ -44,8 +44,8 @@ export type StageVisual = {
 export const STAGE_COLORS: Record<string, string> = {
   Diterima: '#64748B',
   Dianalisis: '#64748B',
-  'Dalam peninjauan': '#A16207',
-  Diteruskan: '#A16207',
+  'Dalam peninjauan': '#784807',
+  Diteruskan: '#784807',
   Ditanggapi: '#1D4ED8',
   Ditindaklanjuti: '#0E7490',
   Diselesaikan: '#15803D',
@@ -64,7 +64,7 @@ export function getStageVisual(stage: string): StageVisual {
     return { fg: '#1D4ED8', bg: '#DBEAFE', border: '#BFDBFE', tone: 'responded' }
   }
   if (v === 'diteruskan' || v === 'menunggu' || v === 'dalam peninjauan' || v === 'revisi') {
-    return { fg: '#A16207', bg: '#FEF3C7', border: '#FDE68A', tone: 'forwarded' }
+    return { fg: '#784807', bg: '#FEF3C7', border: '#E8C56B', tone: 'forwarded' }
   }
   if (v === 'ditolak' || v === 'eskalasi' || v === 'gagal') {
     return { fg: '#B91C1C', bg: '#FEE2E2', border: '#FECACA', tone: 'rejected' }

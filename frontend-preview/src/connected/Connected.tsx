@@ -314,8 +314,8 @@ function Workspace({
             )}
             {uid === undefined ? <span role="status">Memuat sesi…</span> : uid ? (
               <>
-                <Link className="user-pill" to="/akun">
-                  <UserRound size={15} />
+                <Link className="user-pill" to="/akun" aria-label={`Akun ${account?.alias || account?.role || 'Anda'}`}>
+                  <UserRound size={15} aria-hidden="true" />
                   <span>
                     {account?.alias || account?.role || 'Akun'}
                     {account?.region ? ` · ${account.region}` : ''}
@@ -494,8 +494,8 @@ export default function Connected({ scope }: { scope: Scope }) {
   const dashboard = scope === 'dashboard'
   const analytical = dashboard || scope === 'kebutuhan'
   const [compact, setCompact] = useState(() => {
-    try { return localStorage.getItem(sidebarKey) !== 'expanded' }
-    catch { return true }
+    try { return localStorage.getItem(sidebarKey) === 'compact' }
+    catch { return false }
   })
   function toggleSidebar() {
     setCompact(!compact)

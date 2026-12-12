@@ -397,27 +397,6 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
         </div>
       </div>
 
-      {!catalog && !notifications && data && data.length > 0 && (
-        <section className="scope-strip" aria-label="Ringkasan cakupan daftar">
-          <div className="scope-kpi">
-            <small>Total Tercatat</small>
-            <strong>{filtered.length}</strong>
-          </div>
-          <div className="scope-kpi">
-            <small>Diterima / Diteruskan</small>
-            <strong>{filtered.filter((r) => ['Diterima', 'Diteruskan'].includes(r.stage)).length}</strong>
-          </div>
-          <div className="scope-kpi">
-            <small>Ditanggapi / Ditindaklanjuti</small>
-            <strong>{filtered.filter((r) => ['Ditanggapi', 'Ditindaklanjuti'].includes(r.stage)).length}</strong>
-          </div>
-          <div className="scope-kpi">
-            <small>Diselesaikan</small>
-            <strong>{filtered.filter((r) => r.stage === 'Diselesaikan').length}</strong>
-          </div>
-        </section>
-      )}
-
       {error ? (
         <section className="panel stack">
           <p role="alert">{error}</p>
@@ -714,6 +693,27 @@ export function LiveData({ scope, account }: { scope: string; account: Account }
             Berikutnya
           </button>
         </div>
+      )}
+
+      {!catalog && !notifications && data && data.length > 0 && (
+        <section className="scope-strip" aria-label="Ringkasan cakupan daftar">
+          <div className="scope-kpi">
+            <small>Total Tercatat</small>
+            <strong>{filtered.length}</strong>
+          </div>
+          <div className="scope-kpi">
+            <small>Diterima / Diteruskan</small>
+            <strong>{filtered.filter((r) => ['Diterima', 'Diteruskan'].includes(r.stage)).length}</strong>
+          </div>
+          <div className="scope-kpi">
+            <small>Ditanggapi / Ditindaklanjuti</small>
+            <strong>{filtered.filter((r) => ['Ditanggapi', 'Ditindaklanjuti'].includes(r.stage)).length}</strong>
+          </div>
+          <div className="scope-kpi">
+            <small>Diselesaikan</small>
+            <strong>{filtered.filter((r) => r.stage === 'Diselesaikan').length}</strong>
+          </div>
+        </section>
       )}
     </div>
   )

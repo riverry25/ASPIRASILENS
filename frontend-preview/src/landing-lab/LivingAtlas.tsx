@@ -13,6 +13,7 @@ import {
 } from "../community/data";
 import { Figures, Pulse, Photo, Evidence, PublishedEvidence, End, Sources } from "./Publication";
 import Journey from "./Journey";
+import Ref01Hero from "./Ref01Hero";
 import "./living.css";
 export type AtlasRecord = Pick<Aspiration, "id" | "title" | "body" | "region" | "category" | "date"> & { status: string };
 
@@ -287,16 +288,19 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
       <a className="ll-skip" href="#start">
         Lewati navigasi
       </a>
-      {kind !== "b" && <Header kind={kind} />}
+      {kind !== "b" && !(kind === "a" && content) && <Header kind={kind} />}
       <main id="start">
         {kind === "a" ? (
           <>
+            {content ? (
+              <Ref01Hero rows={rows} status={status} onPickCity={pick} />
+            ) : (
             <div className="ll-map-hero">
               <div className="ll-opening">
                 <div>
                   <div className="ll-kicker">
                     <span className="ll-dash" />
-                    Atlas partisipasi Indonesia{content ? "" : " · Simulasi"}
+                    Atlas partisipasi Indonesia · Simulasi
                   </div>
                   <h1>
                     Suara warga
@@ -319,6 +323,7 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
               </div>
               {status ? <AtlasFallback hero>{status}</AtlasFallback> : map}
             </div>
+            )}
             <Figures rows={status ? undefined : rows} live={!!content} programCount={content?.programs?.length} />
             {!status && <>
               {pulse}

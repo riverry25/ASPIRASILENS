@@ -43,8 +43,8 @@ export default function Listening() {
           <Radio />
         </div>
         <div>
-          <h2>Public Signal Intelligence</h2>
-          <p>Telusuri topik percakapan dan sumbernya dalam aliran komentar sintetis.</p>
+          <h2>Pemantauan Percakapan Publik</h2>
+          <p>Telusuri topik percakapan dan sumbernya dalam aliran komentar simulasi.</p>
         </div>
       </div>
       <div className="op-metrics">

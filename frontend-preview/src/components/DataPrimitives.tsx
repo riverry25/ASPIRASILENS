@@ -32,6 +32,8 @@ export function StatusBadge({ value }: { value: string }) {
               ? XCircle
               : CircleDot
 
+  const label = value ? value.charAt(0).toUpperCase() + value.slice(1) : value
+
   return (
     <span
       className="v3-status-badge"
@@ -43,7 +45,7 @@ export function StatusBadge({ value }: { value: string }) {
       }}
     >
       <Icon size={12} aria-hidden="true" />
-      <span>{value}</span>
+      <span>{label}</span>
     </span>
   )
 }

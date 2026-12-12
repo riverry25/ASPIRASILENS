@@ -117,6 +117,17 @@
 }
 
 @media (max-width: 420px) {
+  .topbar {
+    gap: 4px;
+    padding: 8px 8px;
+  }
+  .topbar .v41-toolbar-title {
+    font-size: 16px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .topbar .live-pill {
     display: none;
   }
@@ -130,6 +141,21 @@
   }
   .topbar .top-actions {
     gap: 4px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .topbar .btn {
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .topbar .user-pill {
+    padding: 6px 8px;
+    min-width: 36px;
+    justify-content: center;
+  }
+  .topbar .user-pill span {
+    max-width: 68px;
   }
   .topbar .preview-pill {
     padding-inline: 6px;
@@ -140,7 +166,18 @@
     display: none;
   }
   .topbar > .icon-btn,
-  .topbar .top-actions > .icon-btn {
-    width: 38px;
+  .topbar .top-actions > .icon-btn,
+  .topbar .cmd-trigger {
+    width: 36px;
+    min-width: 36px;
+  }
+}
+
+@media (max-width: 365px) {
+  .topbar .user-pill span {
+    display: none;
+  }
+  .topbar .btn svg {
+    display: none;
   }
 }

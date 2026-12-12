@@ -328,11 +328,12 @@
 .v41-publication article { display: grid; justify-items: start; gap: 12px; padding: 24px 0; }
 .v41-publication article + article { border-top: 1px solid var(--theme-border); }
 .v41-publication article time { color: var(--theme-secondary); font-variant-numeric: tabular-nums; }
-.v41-publication article h2 { max-width: 28ch; font-size: clamp(26px, 4vw, 48px); font-weight: 580; line-height: 1.08; letter-spacing: -.04em; }
+.v41-publication article h2 { max-width: 28ch; font-size: clamp(24px, 3.2vw, 36px); font-weight: 580; line-height: 1.15; letter-spacing: -.035em; }
+.v41-publication-empty article h2 { font-size: clamp(20px, 2.2vw, 24px); letter-spacing: -.02em; }
 .v41-publication article p { max-width: 68ch; white-space: pre-wrap; color: var(--theme-secondary); }
 .v41-publication-empty { min-height: 315px; }
-.v41-account-context { padding: 20px 0 20px clamp(12px, 3vw, 36px); border-inline-start: 1px solid var(--theme-border); }
-.v41-account-context h2 { margin: 0 0 12px; font-size: clamp(22px, 3vw, 36px); font-weight: 550; letter-spacing: -.04em; }
+.v41-account-context { padding: 18px 0 18px clamp(12px, 3vw, 32px); border-inline-start: 1px solid var(--theme-border); }
+.v41-account-context :is(h2, h3) { margin: 0 0 10px; font-size: 16px; font-weight: 620; letter-spacing: -.01em; color: var(--theme-secondary); }
 .v41-account-context .auth-guide-calm { max-width: none; margin: 0; }
 .v41-landing .l-wrap { width: min(100% - 64px, 1520px); }
 .v41-landing .hero-v3-copy h1 { font-weight: 550; max-width: 13.5ch; font-size: clamp(52px, 8vw, 126px); letter-spacing: -.075em; }

@@ -34,7 +34,7 @@
   /* Exact V3 Semantic Status Tokens (Foreground / Background) */
   --st-received: #475569;
   --st-received-bg: #f1f5f9;
-  --st-forwarded: #a16207;
+  --st-forwarded: #784807;
   --st-forwarded-bg: #fef3c7;
   --st-responded: #1d4ed8;
   --st-responded-bg: #dbeafe;
@@ -48,7 +48,7 @@
   /* Compatibility Semantic Aliases */
   --success: #15803d;
   --success-bg: #dcfce7;
-  --warning: #a16207;
+  --warning: #784807;
   --warning-bg: #fef3c7;
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
@@ -158,7 +158,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 textarea,
 select {
   width: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--theme-control-border, #768390);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);

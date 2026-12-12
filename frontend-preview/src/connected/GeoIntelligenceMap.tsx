@@ -73,7 +73,7 @@ export default function GeoIntelligenceMap({
   const [localUntil, setLocalUntil] = useState('')
   const cutoff = until ?? localUntil
   const [indicator, setIndicator] = useState('Aspirasi')
-  const [toolsOverride, setToolsOverride] = useState<boolean>()
+  const [toolsOverride, setToolsOverride] = useState<boolean | undefined>(false)
   const [inspectorOverride, setInspectorOverride] = useState<boolean>()
   const [wideView, setWideView] = useState(() => window.matchMedia('(min-width: 1200px)').matches)
   const showTools = toolsOverride ?? wideView
@@ -196,7 +196,7 @@ export default function GeoIntelligenceMap({
             className={mode === 'extrusion' && webglOk ? 'active' : ''}
             onClick={() => setMode('extrusion')}
           >
-            <Box size={13} /> 3D Extrusion
+            <Box size={13} /> Peta 3D
           </button>
           <button
             type="button"
