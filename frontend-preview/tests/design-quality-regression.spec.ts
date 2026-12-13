@@ -96,7 +96,7 @@ async function mockRpc(
   })
 }
 
-test('AL-01, AL-02, AL-16: Analisis Kebutuhan menangani seri 3 kategori secara jujur dan memenuhi kontras tema gelap', async ({ page }) => {
+test('AL-01, AL-02, AL-16: Analisis Kebutuhan menangani seri 3 kategori secara jujur dan memenuhi kontras tema terang', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await mockRpc(page, { rows: THREE_WAY_TIE_ROWS })
   await page.goto('/kebutuhan')
@@ -108,7 +108,7 @@ test('AL-01, AL-02, AL-16: Analisis Kebutuhan menangani seri 3 kategori secara j
   await expect(lead).toContainText('n = 3')
   await expect(lead).toContainText('bukan survei representatif')
 
-  // AL-01: Result count contrast on dark canvas >= 4.5:1
+  // AL-01: Result count contrast on light canvas >= 4.5:1
   const countColors = await page.evaluate(() => {
     const el = document.querySelector('.v4-needs-count')
     const strong = document.querySelector('.v4-needs-count strong')
@@ -122,7 +122,7 @@ test('AL-01, AL-02, AL-16: Analisis Kebutuhan menangani seri 3 kategori secara j
   expect(contrastRatio(countColors.strongFg, countColors.bg)).toBeGreaterThanOrEqual(7)
   expect(contrastRatio(countColors.textFg, countColors.bg)).toBeGreaterThanOrEqual(4.5)
 
-  // AL-16: BarChart Y-axis tick text contrast on dark card >= 4.5:1
+  // AL-16: BarChart Y-axis tick text contrast on light card >= 4.5:1
   await expect(page.locator('.recharts-cartesian-axis-tick-value').first()).toBeVisible()
   const chartTick = await page.evaluate(() => {
     const tick = document.querySelector('.recharts-cartesian-axis-tick-value')
@@ -133,6 +133,31 @@ test('AL-01, AL-02, AL-16: Analisis Kebutuhan menangani seri 3 kategori secara j
     }
   })
   expect(contrastRatio(chartTick.fg, chartTick.bg)).toBeGreaterThanOrEqual(4.5)
+})
+
+test('Analisis Kebutuhan memakai tema terang dan peta Dashboard dengan filter lintas tab', async ({ page }) => {
+  await mockRpc(page, { rows: THREE_WAY_TIE_ROWS })
+  await page.goto('/kebutuhan?kategori=Infrastruktur')
+  const tabs = page.getByRole('navigation', { name: 'Tampilan analisis' })
+  await expect(page.locator('[data-app-shell="main"]')).toHaveAttribute('data-workspace-theme', 'editorial')
+  await expect(page.locator('.needs-summary-calm')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await tabs.getByText('Peta').click()
+  await expect(page.locator('.ld-window canvas')).toBeVisible()
+  await expect(page.locator('.ld-total')).toContainText('1 aspirasi publik')
+  await page.getByRole('button', { name: 'Satelit 2D' }).click()
+  await page.getByRole('button', { name: 'Relief 3D' }).click()
+  await page.getByRole('button', { name: 'Daftar wilayah' }).click()
+  await page.locator('.ld-list button').filter({ hasText: 'Bandung' }).click()
+  await tabs.getByText('Jejaring').click()
+  await expect(page.locator('.stn-studio')).toHaveCSS('color-scheme', 'light')
+  await expect(page.locator('.stn-inspector')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await tabs.getByText('Peta').click()
+  await page.getByRole('button', { name: 'Peta 3D' }).click()
+  await expect(page.locator('.ld-window canvas')).toHaveCount(1)
+  await expect(page.locator('.ld-heading h2')).toHaveText('Bandung')
+  await expect(page.locator('.ld-heading')).toContainText('Infrastruktur')
+  await page.getByRole('button', { name: 'Reset filter' }).click()
+  await expect(page.locator('.ld-total')).toContainText('3 aspirasi publik')
 })
 
 test('AL-04, AL-05, AL-07, AL-11: Sidebar awal diperluas, laporan di atas KPI, progressive disclosure peta, dan kontras Diteruskan >= 4.5:1', async ({ page }) => {

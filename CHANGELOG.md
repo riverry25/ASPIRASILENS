@@ -4,6 +4,8 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
+- Changed — Analisis Kebutuhan memakai tema terang di Ringkasan, Peta dan Jejaring. Tab Peta menggunakan LightDashboard dengan filter halaman yang sama.
+
 ### Added & Changed · 13 Desember 2026 · AI FactCheck Hybrid Live v2 (F-09)
 
 - **Migrasi SQL Aditif (`frontend-preview/supabase/002_factcheck.sql`):** Menambahkan 3 tabel privat ber-RLS (`al_core.factcheck_runs`, `al_core.factcheck_evidences`, `al_core.model_registry`), indeks FTS `simple`, dan 5 fungsi RPC (`al_factcheck_search_corpus`, `al_factcheck_save`, `al_factcheck_list`, `al_factcheck_detail`, `al_factcheck_review`). Menunggu eksekusi pemilik di SQL Editor Supabase.

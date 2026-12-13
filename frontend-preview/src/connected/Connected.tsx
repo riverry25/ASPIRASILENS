@@ -495,7 +495,6 @@ const sidebarKey = 'aspirasilens.layout.sidebar'
 
 export default function Connected({ scope }: { scope: Scope }) {
   const dashboard = scope === 'dashboard'
-  const analytical = scope === 'kebutuhan'
   const [compact, setCompact] = useState(() => {
     try { return localStorage.getItem(sidebarKey) === 'compact' }
     catch { return false }
@@ -528,7 +527,7 @@ export default function Connected({ scope }: { scope: Scope }) {
       </main>
     )
   return (
-    <div className={'shell v4-shell ' + (compact ? 'compact' : '')} data-app-shell="main" data-workspace-theme={analytical ? 'analysis' : 'editorial'} data-full-workspace={dashboard || undefined}>
+    <div className={'shell v4-shell ' + (compact ? 'compact' : '')} data-app-shell="main" data-workspace-theme="editorial" data-full-workspace={dashboard || undefined}>
       <Workspace
         key={session === undefined ? 'pending' : session ?? 'anon'}
         scope={scope}

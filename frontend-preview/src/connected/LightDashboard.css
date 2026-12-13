@@ -22,39 +22,17 @@
 .ld-camera, .ld-credit { position:absolute; background:#fffffff2; border-radius:8px; }
 .ld-credit { bottom:0; width:100%; padding:6px 10px; font-size:11px; line-height:1.35; }
 .ld-credit a { text-decoration:underline; color:inherit; }
-.ld-camera { display:flex; left:50%; transform:translateX(-50%); bottom:76px; padding:4px; }
+.ld-camera { display:flex; left:50%; transform:translateX(-50%); bottom:calc(100% + 10px); padding:4px; }
 .ld-camera button, .ld-tools .ld-follow { padding:10px; font-weight:600; border-radius:6px; font-size:13px; white-space:nowrap; }
 .ld-camera button:disabled { opacity:.5; cursor:default; }
 .ld-camera button:hover:not(:disabled), .ld-tools .ld-follow[aria-pressed=false] { background:#e2efec; }
-.ld-window .maplibregl-ctrl-bottom-left { bottom:64px; }
+.ld-window .maplibregl-ctrl-bottom-left { bottom:124px; }
 .ld-window .maplibregl-ctrl-group button { background-color:white; }
-.ld-map [role=status] { position:absolute; top:48%; width:100%; text-align:center; }
+.ld-map > [role=status] { position:absolute; top:48%; width:100%; text-align:center; }
 .ld-dashboard .ld-pin { background:white; box-shadow:0 2px 9px #17384d50; font-weight:600; padding:5px 6px 5px 10px; font-size:12px; border-radius:20px; }
 .ld-dashboard .ld-pin[aria-pressed=true] { background:#096354; }
 .ld-pin b { background:#086453; color:white; border-radius:20px; padding:3px 6px; }
 .ld-pin:hover { outline:2px solid #086453; }
-.ld-list { position: relative; overflow: hidden; background: #b0d5ea; }
-.ld-heading { position:relative; z-index:1; pointer-events:none; padding: 26px 30px; color:#122e40; }
-.ld-heading h2 { font-size: clamp(26px,2.2vw,38px); margin-bottom: 5px; }
-.ld-window { position:absolute; inset:0; }
-.ld-map .ld-heading { width:fit-content; margin:14px; background:#fffffff2; border-radius:10px; padding:12px 16px; font-size:13px; }
-.ld-map .ld-heading h2 { font-size:20px; }
-.ld-camera, .ld-credit { position:absolute; background:#fffffff2; border-radius:8px; }
-.ld-credit { bottom:0; width:100%; padding:6px 10px; font-size:11px; line-height:1.35; }
-.ld-credit a { text-decoration:underline; color:inherit; }
-.ld-camera { display:flex; left:50%; transform:translateX(-50%); bottom:76px; padding:4px; }
-.ld-camera button, .ld-tools .ld-follow { padding:10px; font-weight:600; border-radius:6px; font-size:13px; white-space:nowrap; }
-.ld-camera button:disabled { opacity:.5; cursor:default; }
-.ld-camera button:hover:not(:disabled), .ld-tools .ld-follow[aria-pressed=false] { background:#e2efec; }
-.ld-window .maplibregl-ctrl-bottom-left { bottom:64px; }
-.ld-window .maplibregl-ctrl-group button { background-color:white; }
-.ld-map [role=status] { position:absolute; top:48%; width:100%; text-align:center; }
-.ld-dashboard .ld-pin { background:white; box-shadow:0 2px 9px #17384d50; font-weight:600; padding:5px 6px 5px 10px; font-size:12px; border-radius:20px; }
-.ld-dashboard .ld-pin[aria-pressed=true] { background:#096354; }
-.ld-pin b { background:#086453; color:white; border-radius:20px; padding:3px 6px; }
-.ld-pin:hover { outline:2px solid #086453; }
-.ld-base { position:absolute; bottom:18px; inset-inline:20px; justify-content:space-between; }
-
 .ld-list { background:white; overflow:auto; padding:0 24px; }
 .ld-list .ld-heading { padding-inline:0; }
 .ld-list button { width:100%; padding:18px; border-top:1px solid #dde5e1; justify-content:space-between; }
@@ -74,6 +52,9 @@
 .ld-story span:last-of-type { color:#086453; }
 .ld-story:hover strong { text-decoration:underline; }
 .ld-more { padding:13px; border-radius:9px; text-decoration:none; margin:14px 0; justify-content:center; font-weight:600; }
+@media(max-width:340px){
+  .v4-shell:has(.ld-dashboard) .topbar .btn.primary[href="/akun"] { padding-inline:5px; }
+}
 @media(max-width:1023px){
   .workspace.atlas-workspace:has(.ld-dashboard) { padding:0; margin:0; width:100%; }
   .ld-dashboard { display:block; }
@@ -84,8 +65,8 @@
   .ld-map { height:clamp(480px,65dvh,680px); }
   .ld-heading { padding:18px; }
   .ld-camera button { font-size:11px; padding:8px 5px; }
-  .ld-camera { bottom:95px; }
-  .ld-window .maplibregl-ctrl-bottom-left { bottom:128px; }
+
+  .ld-window .maplibregl-ctrl-bottom-left { bottom:156px; }
   .ld-tools .ld-follow { font-size:12px; }
   .ld-tools div button { font-size:12px; padding:7px; }
 }
@@ -95,3 +76,5 @@
 .ld-trend label { display:grid; gap:4px; margin-block:12px; }
 .ld-trend :is(select,input) { width:100%; min-width:0; border:1px solid #96aba6; padding:8px; border-radius:6px; }
 .ld-trend button { text-decoration:underline; margin-top:10px; }
+
+.ld-credit .ld-refocus { display:inline-flex; padding:3px 7px; text-decoration:underline; font-weight:650; color:#086453; }

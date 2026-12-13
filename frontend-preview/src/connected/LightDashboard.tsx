@@ -16,8 +16,9 @@ const groups = [
 ]
 
 export default function LightDashboard({
-  data, region: selected, category, until, stage, choose, filter, reset, setStage, setUntil, refresh, action, nationalTotal,
+  data, region: selected, category, until, stage, choose, filter, reset, setStage, setUntil, refresh, action, nationalTotal, embedded = false,
 }: {
+  embedded?: boolean
   data: Row[]
   region: string
   category: string
@@ -44,14 +45,16 @@ export default function LightDashboard({
   const query = exploreUrl('/aspirasi', undefined, original(region), category, stage, until)
   return <div className="ld-dashboard">
     <div className="ld-tools">
-      <label><MapPin size={16}/><select aria-label="Wilayah" value={region} onChange={e => choose(original(e.target.value))}>
-        <option value="">Seluruh Indonesia</option>{cities.map(c => <option key={c}>{c}</option>)}
-      </select></label>
-      <label><Layers size={16}/><select aria-label="Kategori" value={category} onChange={e => filter(e.target.value)}>
-        <option value="">Semua kategori</option>{options(all.map(r => r.category)).map(c => <option key={c}>{c}</option>)}
-      </select></label>
-      <button className="ld-follow" aria-pressed={follow} onClick={() => setFollow(!follow)}>Sudah direspons</button>
-      {(stage || until) && <button onClick={() => { setFollow(false); reset() }}>{[stage, until && 'Hingga ' + until].filter(Boolean).join(' · ')} · Reset</button>}
+      {embedded ? <strong>Persebaran kebutuhan</strong> : <>
+        <label><MapPin size={16}/><select aria-label="Wilayah" value={region} onChange={e => choose(original(e.target.value))}>
+          <option value="">Seluruh Indonesia</option>{cities.map(c => <option key={c}>{c}</option>)}
+        </select></label>
+        <label><Layers size={16}/><select aria-label="Kategori" value={category} onChange={e => filter(e.target.value)}>
+          <option value="">Semua kategori</option>{options(all.map(r => r.category)).map(c => <option key={c}>{c}</option>)}
+        </select></label>
+        <button className="ld-follow" aria-pressed={follow} onClick={() => setFollow(!follow)}>Sudah direspons</button>
+        {(stage || until) && <button onClick={() => { setFollow(false); reset() }}>{[stage, until && 'Hingga ' + until].filter(Boolean).join(' · ')} · Reset</button>}
+      </>}
       <div>
         <button aria-pressed={!list} onClick={() => showList(false)}><Mountain size={16}/> Peta 3D</button>
         <button aria-pressed={list} onClick={() => showList(true)}><List size={16}/> Daftar wilayah</button>
@@ -75,17 +78,17 @@ export default function LightDashboard({
       {nationalTotal > data.length && <p>Data nasional mencakup {data.length} dari {nationalTotal} laporan.</p>}
       <details className="ld-trend">
         <summary>Tren dan filter lanjutan</summary>
-        <label>Tahap penanganan
+        {!embedded && <label>Tahap penanganan
           <select value={stage} onChange={e => setStage(e.target.value)}>
             <option value="">Semua tahap</option>
             {options(data.map(row => row.stage)).map(value => <option key={value}>{value}</option>)}
           </select>
-        </label>
+        </label>}
         <label>Hingga tanggal
           <input type="date" value={until} onChange={e => setUntil(e.target.value)} />
         </label>
         <DatedTrend rows={rows} sourceLabel="Data Publik Langsung" />
-        <button onClick={refresh}>Muat ulang</button>
+        {!embedded && <button onClick={refresh}>Muat ulang</button>}
       </details>
       {action}
       <h3>Laporan terbaru</h3>

@@ -67,7 +67,7 @@
 [data-workspace-theme="analysis"],
 body:has([data-workspace-theme="analysis"]) .overlay,
 .v41-geo,
-.needs-views .stn-studio {
+.cm .needs-views .stn-studio {
   color-scheme: dark;
   --theme-canvas: #0c121b;
   --theme-surface: #171f2b;

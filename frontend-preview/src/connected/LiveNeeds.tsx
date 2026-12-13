@@ -9,8 +9,9 @@ import { useAllPublic } from './useRead'
 import { summarizeCategoryRank } from './needsSummary'
 import { TopicNetwork } from './TopicNetwork'
 import { NeedsViews } from '../components/NeedsViews'
+import './LiveNeeds.css'
 
-const GeoIntelligenceMap = lazy(() => import('./GeoIntelligenceMap'))
+const LightDashboard = lazy(() => import('./LightDashboard'))
 
 export function LiveNeeds() {
   const [version, setVersion] = useState(0)
@@ -109,6 +110,14 @@ export function LiveNeeds() {
     )
   }
 
+  function resetFilters() {
+    setParams((old) => {
+      const next = new URLSearchParams(old)
+      for (const key of ['wilayah', 'kategori', 'tahap', 'hingga']) next.delete(key)
+      return next
+    }, { replace: true })
+  }
+
   const filters = [
     { label: 'Wilayah', all: 'Semua wilayah', value: selectedRegion, change: setSelectedRegion, values: data.map((row) => row.region) },
     { label: 'Kategori', all: 'Semua kategori', value: selectedCategory, change: setSelectedCategory, values: data.map((row) => row.category) },
@@ -116,7 +125,7 @@ export function LiveNeeds() {
   ]
 
   return (
-    <div className="stack needs-page">
+    <div className="stack needs-page live-needs">
       <div className="v4-needs-filters" aria-label="Filter analisis kebutuhan" role="group">
         {filters.map(({ label, all, value, change, values }) => (
           <label key={label} className="field">
@@ -135,16 +144,7 @@ export function LiveNeeds() {
         </div>
         <div className="row">
           {(selectedRegion || selectedCategory || stage || until) && (
-            <button
-              className="btn"
-              onClick={() => {
-                setParams((old) => {
-                  const next = new URLSearchParams(old)
-                  for (const key of ['wilayah', 'kategori', 'tahap', 'hingga']) next.delete(key)
-                  return next
-                }, { replace: true })
-              }}
-            >
+            <button className="btn" onClick={resetFilters}>
               <RotateCcw size={14} /> Reset filter
             </button>
           )}
@@ -227,7 +227,7 @@ export function LiveNeeds() {
                             type="category"
                             dataKey="name"
                             width={130}
-                            tick={{ fontSize: 12.5, fill: '#E8EDF3', fontWeight: 540 }}
+                            tick={{ fontSize: 12.5, fill: 'var(--theme-foreground)', fontWeight: 540 }}
                             axisLine={false}
                             tickLine={false}
                           />
@@ -235,17 +235,17 @@ export function LiveNeeds() {
                             formatter={(val) => [`${val} laporan`, 'Jumlah']}
                             contentStyle={{
                               borderRadius: 8,
-                              backgroundColor: '#232D3B',
-                              borderColor: '#63758A',
-                              color: '#E8EDF3',
+                              backgroundColor: 'var(--theme-tooltip)',
+                              borderColor: 'var(--theme-border)',
+                              color: 'var(--theme-foreground)',
                               fontSize: 13,
                             }}
-                            itemStyle={{ color: '#E8EDF3' }}
-                            labelStyle={{ color: '#A8B7C8', fontWeight: 600 }}
+                            itemStyle={{ color: 'var(--theme-foreground)' }}
+                            labelStyle={{ color: 'var(--theme-secondary)', fontWeight: 600 }}
                           />
                           <Bar
                             dataKey="jumlah"
-                            fill="#7599D2"
+                            fill="#237e75"
                             isAnimationActive={false}
                             radius={[0, 6, 6, 0]}
                             maxBarSize={24}
@@ -258,7 +258,7 @@ export function LiveNeeds() {
                             <LabelList
                               dataKey="label"
                               position="right"
-                              style={{ fontSize: 12, fill: '#E8EDF3', fontWeight: 650 }}
+                              style={{ fontSize: 12, fill: 'var(--theme-foreground)', fontWeight: 650 }}
                             />
                           </Bar>
                         </BarChart>
@@ -301,7 +301,7 @@ export function LiveNeeds() {
                               </td>
                               {heatmap.regions.map(([rk]) => {
                                 const val = heatmap.matrix.get(`${cat}|${rk}`) ?? 0
-                                const alpha = val ? 0.14 + (val / heatmap.max) * 0.42 : 0
+                                const alpha = val ? 0.1 + (val / heatmap.max) * 0.32 : 0
                                 return (
                                   <td
                                     key={rk}
@@ -309,7 +309,7 @@ export function LiveNeeds() {
                                       fontVariantNumeric: 'tabular-nums',
                                       fontWeight: val ? 650 : 400,
                                       background: val ? `rgba(8, 127, 140, ${alpha.toFixed(2)})` : 'transparent',
-                                      color: val && alpha > 0.36 ? '#ffffff' : 'inherit',
+                                      color: 'var(--theme-foreground)',
                                     }}
                                   >
                                     <button
@@ -348,26 +348,21 @@ export function LiveNeeds() {
             />
           }
           map={
-            <Suspense
-              fallback={
-                <section className="geo-shell">
-                  <div className="geo-loading" role="status">
-                    Memuat peta persebaran kebutuhan…
-                  </div>
-                </section>
-              }
-            >
-              <GeoIntelligenceMap
-                items={data}
-                selectedRegion={selectedRegion}
-                onSelectRegion={setSelectedRegion}
-                selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
-                selectedStage={stage}
-                onSelectStage={setStage}
+            <Suspense fallback={<p role="status" className="needs-map-loading">Memuat peta persebaran kebutuhan…</p>}>
+              <LightDashboard
+                embedded
+                data={data}
+                nationalTotal={data.length}
+                region={selectedRegion}
+                choose={setSelectedRegion}
+                category={selectedCategory}
+                filter={setSelectedCategory}
+                stage={stage}
+                setStage={setStage}
                 until={until}
-                onUntil={setUntil}
-                sourceLabel="Data Publik Langsung"
+                setUntil={setUntil}
+                reset={resetFilters}
+                refresh={refresh}
               />
             </Suspense>
           }
