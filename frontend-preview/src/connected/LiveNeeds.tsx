@@ -3,9 +3,10 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { Inbox, RefreshCw, RotateCcw } from 'lucide-react'
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CalmEmptyState, ChartFrame } from '../components/DataPrimitives'
-import { getCategoryColor, PRIMARY_DATA_COLOR, STAGE_ORDER } from '../styles/tokens'
+import { getCategoryColor, STAGE_ORDER } from '../styles/tokens'
 import { inSnapshot } from './geoData'
 import { useAllPublic } from './useRead'
+import { summarizeCategoryRank } from './needsSummary'
 import { TopicNetwork } from './TopicNetwork'
 import { NeedsViews } from '../components/NeedsViews'
 
@@ -61,6 +62,7 @@ export function LiveNeeds() {
       .sort((a, b) => b.jumlah - a.jumlah || a.name.localeCompare(b.name, 'id-ID'))
   }, [filtered])
 
+  const leadSummary = useMemo(() => summarizeCategoryRank(filtered), [filtered])
   const heatmap = useMemo(() => {
     if (!data)
       return { regions: [] as Array<[string, string]>, categories: [] as string[], matrix: new Map<string, number>(), max: 1 }
@@ -164,12 +166,10 @@ export function LiveNeeds() {
             <>
               <section className="needs-summary-calm" aria-label="Sorotan analisis kebutuhan">
                 <div>
-                  <span className="eyebrow-tag">KEBUTUHAN PALING SERING DILAPORKAN</span>
-                  <h2>{categoryRank[0]?.name ?? 'Analisis Kebutuhan Publik'}</h2>
+                  <span className="eyebrow-tag">{leadSummary.kicker}</span>
+                  <h2>{leadSummary.headline}</h2>
                   <p className="muted" style={{ fontSize: 14, maxWidth: '62ch', marginTop: 4 }}>
-                    {categoryRank[0]
-                      ? `${categoryRank[0].jumlah} dari ${filtered.length} aspirasi (${categoryRank[0].pct}%) berada pada kategori ${categoryRank[0].name}. Frekuensi mencerminkan laporan yang masuk dan bukan survei representatif seluruh populasi.`
-                      : 'Gunakan mode Jejaring dan Peta untuk menelusuri keterkaitan kebutuhan layanan.'}
+                    {leadSummary.detail}
                   </p>
                 </div>
                 <div className="needs-summary-stats">
@@ -227,17 +227,26 @@ export function LiveNeeds() {
                             type="category"
                             dataKey="name"
                             width={130}
-                            tick={{ fontSize: 12.5, fill: '#17212D', fontWeight: 540 }}
+                            tick={{ fontSize: 12.5, fill: '#E8EDF3', fontWeight: 540 }}
                             axisLine={false}
                             tickLine={false}
                           />
                           <Tooltip
                             formatter={(val) => [`${val} laporan`, 'Jumlah']}
-                            contentStyle={{ borderRadius: 8, borderColor: '#DCE3E9', fontSize: 13 }}
+                            contentStyle={{
+                              borderRadius: 8,
+                              backgroundColor: '#232D3B',
+                              borderColor: '#63758A',
+                              color: '#E8EDF3',
+                              fontSize: 13,
+                            }}
+                            itemStyle={{ color: '#E8EDF3' }}
+                            labelStyle={{ color: '#A8B7C8', fontWeight: 600 }}
                           />
                           <Bar
                             dataKey="jumlah"
-                            fill={PRIMARY_DATA_COLOR}
+                            fill="#7599D2"
+                            isAnimationActive={false}
                             radius={[0, 6, 6, 0]}
                             maxBarSize={24}
                             cursor="pointer"
@@ -249,7 +258,7 @@ export function LiveNeeds() {
                             <LabelList
                               dataKey="label"
                               position="right"
-                              style={{ fontSize: 12, fill: '#142B3B', fontWeight: 650 }}
+                              style={{ fontSize: 12, fill: '#E8EDF3', fontWeight: 650 }}
                             />
                           </Bar>
                         </BarChart>

@@ -49,8 +49,8 @@ export default function Laboratory() {
         </div>
         <div>
           <small>Simulasi lokal</small>
-          <h2>AspirasiLens AI Intelligence Lab</h2>
-          <p>Uji preprocessing bahasa Indonesia dan telusuri keluaran setiap tahap pada fixture lokal.</p>
+          <h2>Laboratorium NLP &amp; Eksperimen</h2>
+          <p>Uji prapemrosesan bahasa Indonesia dan telusuri keluaran setiap tahap pada data contoh lokal.</p>
         </div>
       </div>
       <Tabs values={tabs} value={tab} onChange={setTab} />

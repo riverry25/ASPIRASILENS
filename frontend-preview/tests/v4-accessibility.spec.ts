@@ -40,6 +40,7 @@ test('ajakan beranda, filter dasbor, dan navigasi aktif memiliki kontras teks ya
   expect(await textContrast(page.getByLabel('Wilayah', { exact: true }))).toBeGreaterThanOrEqual(4.5)
 
   await page.goto('/demo/aspirasi?vista=Peta')
+  await page.getByRole('button', { name: 'Lapisan & filter' }).click()
   const mapFilter = page.getByLabel('Wilayah', { exact: true })
   await expect(mapFilter).toBeVisible()
   expect(await textContrast(mapFilter)).toBeGreaterThanOrEqual(4.5)
@@ -68,6 +69,7 @@ test('dasbor desktop memasang filter dan inspektor di sisi kanvas tanpa scroll h
   const map = area.locator('.cmd-map-frame')
   const inspector = area.locator('.cmd-right-panel')
   await expect(map).toBeVisible()
+  await page.getByRole('button', { name: 'Lapisan & filter' }).click()
   await expect(filter).toBeVisible()
   await expect(inspector).toBeVisible()
   const [left, canvas, right] = await Promise.all([filter.boundingBox(), map.boundingBox(), inspector.boundingBox()])

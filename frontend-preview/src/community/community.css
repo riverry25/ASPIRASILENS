@@ -405,9 +405,11 @@
   color: var(--cm-land);
   flex-shrink: 0;
 }
-.cm-dark-feature .cm-overline,
+.cm-dark-feature .cm-overline {
+  color: var(--cm-teal);
+}
 .cm-dark-feature p {
-  color: color-mix(in srgb, var(--cm-surface) 78%, var(--cm-land));
+  color: var(--cm-muted);
 }
 .cm-dark-feature h2 {
   font-size: clamp(1.4rem, 3vw, 2rem);

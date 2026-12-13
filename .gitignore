@@ -1,0 +1,12 @@
+# Local heavy audit & experimental visual artifacts (kept locally, excluded from Git)
+docs/design-audit/
+docs/design-quality/
+frontend-preview/public/ref-01/
+frontend-preview/public/ref-02-1/
+frontend-preview/public/ref-02-3/
+frontend-preview/public/preview-selaras/
+
+# Keep only the 2 production NASA SRTM DEM rasters used by the main / atlas
+frontend-preview/public/ref-02-2/*
+!frontend-preview/public/ref-02-2/indonesia-dem-lod0.png
+!frontend-preview/public/ref-02-2/indonesia-dem-lod1.png

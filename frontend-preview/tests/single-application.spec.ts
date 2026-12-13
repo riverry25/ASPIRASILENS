@@ -74,7 +74,7 @@ test('alur publik, simulasi, katalog, pencarian, history, dan alias tetap kanoni
   const allMenu = await nav(page).getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
   expect(allMenu).toEqual(Object.entries(canonicalPaths).filter(([scope]) =>
     !['baru', 'saya', 'notifikasi', 'moderasi', 'instansi'].includes(scope)).map(([, url]) => url))
-  await page.getByRole('button', { name: 'Buka sidebar' }).click()
+  await expect(page.getByRole('button', { name: 'Tutup sidebar' })).toBeVisible()
   await page.getByRole('button', { name: '2D Regional' }).click()
   await expect(page.getByText('Memuat garis pantai lokal…')).toHaveCount(0)
   await page.screenshot({ path: shots + '/dashboard.png' })
@@ -215,7 +215,7 @@ for (const compact of [true, false]) {
   test('layout di Portal Instansi tetap ' + mode, async ({ page }) => {
     await mock(page, 'Instansi')
     await page.goto('/dashboard')
-    if (!compact) await page.getByRole('button', { name: 'Buka sidebar' }).click()
+    if (compact) await page.getByRole('button', { name: 'Tutup sidebar' }).click()
     await menu(page, 'Akun', '/akun')
     const rail = page.locator('aside.sidebar')
     const width = (await rail.boundingBox())!.width
@@ -374,7 +374,7 @@ test('profil Chrome mengingat lebar saat dibuka kembali dan saat otorisasi tertu
   const profile = info.outputPath('chrome-profile')
   const options = { ...info.project.use.launchOptions, baseURL, reducedMotion: 'reduce' as const,
     viewport: { width: 1440, height: 960 } }
-  for (const compact of [false, true]) {
+  for (const compact of [true, false]) {
     const first = await chromium.launchPersistentContext(profile, options)
     try {
       const page = await first.newPage()

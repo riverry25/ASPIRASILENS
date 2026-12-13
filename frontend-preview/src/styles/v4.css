@@ -374,7 +374,7 @@
 .v4-journal .r-news-list > div { display: block; }
 .v4-journal .r-news-list > h2 { margin-bottom: 4px; }
 .v4-journal .r-newshead { background: transparent; border-radius: 0; padding-inline: 0; border-bottom: 2px solid var(--v4-ink); }
-.v4-live-catalog .filter-bar { justify-content: start; background: transparent; border-width: 1px 0; border-radius: 0; }
+.v4-live-catalog .filter-bar { justify-content: start; background: transparent; border: 0; border-bottom: 1px solid var(--theme-border); border-radius: 0; padding-inline: 0; }
 .v4-live-catalog .filter-bar > div:empty { display: none; }
 .v4-live-catalog .program-register,
 .v4-live-catalog .editorial-catalog { display: grid; grid-template-columns: minmax(0, 1fr); }

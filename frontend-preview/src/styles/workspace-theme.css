@@ -5,6 +5,7 @@
   --theme-foreground: #20262d;
   --theme-secondary: #53616e;
   --theme-border: #cbd0d4;
+  --theme-control-border: #768390;
   --theme-interactive: #235665;
   --theme-interactive-hover: #18424e;
   --theme-on-interactive: #fff;
@@ -40,6 +41,12 @@
   --v4-night-border: #354150;
   --v4-cyan: #79c6d0;
   --v4-peach: #e8b794;
+  --v4-paper: var(--theme-canvas);
+  --v4-ink: var(--theme-foreground);
+  --v4-secondary: var(--theme-secondary);
+  --v4-border: var(--theme-border);
+  --v4-action: var(--theme-interactive);
+  --v4-focus: var(--theme-focus);
   --canvas: var(--theme-canvas);
   --surface: var(--theme-surface);
   --surface-2: var(--theme-elevated);
@@ -68,6 +75,7 @@ body:has([data-workspace-theme="analysis"]) .overlay,
   --theme-foreground: #e8edf3;
   --theme-secondary: #a8b7c8;
   --theme-border: #354150;
+  --theme-control-border: #63758a;
   --theme-interactive: #79c6d0;
   --theme-interactive-hover: #a2dbe0;
   --theme-on-interactive: #0c121b;
@@ -87,6 +95,12 @@ body:has([data-workspace-theme="analysis"]) .overlay,
   --chart-violet: #9384c6;
   --chart-mint: #a6d1c0;
   --chart-peach: #e8b794;
+  --v4-paper: var(--theme-canvas);
+  --v4-ink: var(--theme-foreground);
+  --v4-secondary: var(--theme-secondary);
+  --v4-border: var(--theme-border);
+  --v4-action: var(--theme-interactive);
+  --v4-focus: var(--theme-focus);
   --canvas: var(--theme-canvas);
   --surface: var(--theme-surface);
   --surface-2: var(--theme-elevated);
@@ -151,7 +165,7 @@ body:has([data-workspace-theme="analysis"]) .overlay {
 }
 :is([data-workspace-theme="analysis"], .v41-geo, body:has([data-workspace-theme="analysis"]) .overlay) :is(input:not([type="checkbox"], [type="range"]), textarea, select) {
   background: var(--theme-field);
-  border-color: var(--theme-border);
+  border-color: var(--theme-control-border);
   color: var(--theme-foreground);
 }
 :is([data-workspace-theme="analysis"], .v41-geo) :is(input, select) { accent-color: var(--theme-interactive); }

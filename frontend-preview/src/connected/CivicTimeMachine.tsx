@@ -39,10 +39,10 @@ export function CivicTimeMachine({
   if (!isPlayable && !until) return null
 
   return (
-    <section className="cmd-time-strip" aria-label="Civic Time Machine">
+    <section className="cmd-time-strip" aria-label="Linimasa Aspirasi">
       <div className="geo-time-controls">
         <div className="geo-time-heading">
-          <b>Civic Time Machine</b>
+          <b>Linimasa Aspirasi</b>
           {dates.length > 0 && (
             <small>
               {dates[0]} – {dates[dates.length - 1]}

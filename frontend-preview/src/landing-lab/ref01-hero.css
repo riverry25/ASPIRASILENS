@@ -1,0 +1,510 @@
+/* Locked REF-02.3 NASA SRTM Topographic Atlas Hero (Production Integration) */
+.ll .ref01-stage,
+.ref01-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 640px;
+  max-height: 1080px;
+  overflow: hidden;
+  color: #13222d;
+  background: #b0d5ea;
+  font-family: 'Plus Jakarta Sans', 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  user-select: none;
+}
+
+.ref01-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ref01-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ref01-canvas:active { cursor: grabbing; }
+
+.ref02-marker-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ref02-marker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(19, 34, 45, 0.9);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 28, 38, 0.28);
+}
+.ref02-marker b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #0b5d51;
+  color: #fff;
+  font-size: 10px;
+}
+
+.ref01-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 14;
+  display: grid;
+  grid-template-columns: 1fr minmax(180px, 340px) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  pointer-events: none;
+}
+.ref01-top-left,
+.ref01-top-center,
+.ref01-top-right {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ref01-top-center { justify-content: center; }
+.ref01-top-right { justify-content: flex-end; }
+
+.ref01-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: #13222d;
+}
+.ref01-brand-stack {
+  display: grid;
+  line-height: 0.95;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.ll .ref01-search,
+.ref01-search {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1.5px solid rgba(19, 34, 45, 0.34);
+  padding: 4px 2px 5px;
+  color: #13222d;
+}
+.ref01-search input {
+  width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+  min-height: 26px !important;
+  padding: 0 !important;
+  color: #13222d !important;
+  font-size: 12px;
+}
+.ref01-search input::placeholder { color: rgba(19, 34, 45, 0.62); }
+
+.ll .ref01-stage .ref02-btn-primary,
+.ll .ref01-stage .ref02-btn-ghost,
+.ref02-btn-primary,
+.ref02-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.ll .ref01-stage .ref02-btn-primary,
+.ref02-btn-primary {
+  background: #0b5d51;
+  color: #ffffff;
+  border: 1.5px solid #0b5d51;
+}
+.ll .ref01-stage .ref02-btn-primary:hover,
+.ref02-btn-primary:hover { background: #08483f; border-color: #08483f; color: #ffffff; }
+.ll .ref01-stage .ref02-btn-ghost,
+.ref02-btn-ghost {
+  background: rgba(255, 255, 255, 0.88);
+  color: #13222d;
+  border: 1px solid rgba(19, 34, 45, 0.24);
+}
+.ll .ref01-stage .ref02-btn-ghost:hover,
+.ref02-btn-ghost:hover { background: #ffffff; border-color: #13222d; color: #13222d; }
+
+/* Presentation Mode Hero — Balanced 2-Line Typography */
+.ref02-presentation-hero {
+  position: absolute;
+  left: 50%;
+  top: 66px;
+  transform: translateX(-50%);
+  z-index: 9;
+  width: min(92vw, 600px);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+.ref02-presentation-hero.is-dismissed {
+  opacity: 0;
+  transform: translate(-50%, -14px);
+  pointer-events: none;
+}
+.ll .ref01-stage .ref02-presentation-hero h1,
+.ref02-presentation-hero h1 {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: clamp(28px, 3.6vw, 48px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: #13222d;
+}
+.ll .ref02-presentation-hero p,
+.ref02-presentation-hero p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(12.5px, 1.05vw, 14px);
+  line-height: 1.48;
+  color: #213746;
+  font-weight: 500;
+}
+.ref02-hero-actions {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.ref01-latest {
+  pointer-events: auto;
+  font-size: 12px;
+  color: #1c3343;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(19, 34, 45, 0.12);
+}
+.ref01-latest a {
+  color: #0b5d51;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+
+/* Geographic Inspector (Exploration Mode) */
+.ref02-geo-inspector {
+  position: absolute;
+  left: 24px;
+  top: 72px;
+  z-index: 12;
+  width: min(318px, calc(100vw - 48px));
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(19, 34, 45, 0.14);
+  border-top: 3px solid #0b5d51;
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(15, 28, 38, 0.14);
+}
+.ref02-insp-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #0b5d51;
+}
+.ll .ref01-stage .ref02-geo-inspector h2,
+.ref02-geo-inspector h2 {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #13222d;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(19, 34, 45, 0.1);
+}
+.ref02-insp-section {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(19, 34, 45, 0.08);
+}
+.ref02-insp-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #526370;
+}
+.ref02-insp-section p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.46;
+  color: #213746;
+}
+.ref02-region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ll .ref01-stage .ref02-region-chips button,
+.ref02-region-chips button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(19, 34, 45, 0.2);
+  background: #ffffff;
+  color: #13222d;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ll .ref01-stage .ref02-region-chips button[aria-pressed="true"],
+.ref02-region-chips button[aria-pressed="true"] {
+  background: #13222d;
+  color: #ffffff;
+  border-color: #13222d;
+}
+.ref02-btn-return {
+  width: 100%;
+  border-radius: 9px;
+}
+
+/* Integrated Bottom Cartographic Dock */
+.ref02-dock-stack {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 14px;
+  z-index: 12;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.ref02-layer-legend {
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(19, 34, 45, 0.16);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 11.5px;
+  color: #1c3343;
+  box-shadow: 0 4px 14px rgba(15, 28, 38, 0.1);
+}
+.ref02-layer-legend strong { color: #0b5d51; }
+
+.ref02-dock-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.ref02-carto-dock {
+  grid-column: 2;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(19, 34, 45, 0.16);
+  box-shadow: 0 8px 24px rgba(15, 28, 38, 0.12);
+}
+.ref02-dock-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #edf2f5;
+  padding: 3px;
+  border-radius: 10px;
+}
+.ll .ref01-stage .ref02-seg-btn,
+.ref02-seg-btn {
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #1c3343;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ll .ref01-stage .ref02-seg-btn:hover,
+.ref02-seg-btn:hover { background: rgba(19, 34, 45, 0.08); }
+.ll .ref01-stage .ref02-seg-btn[aria-pressed="true"],
+.ref02-seg-btn[aria-pressed="true"] {
+  background: #13222d;
+  color: #ffffff;
+}
+.ll .ref01-stage .ref02-layer-btn[aria-pressed="true"],
+.ref02-layer-btn[aria-pressed="true"] {
+  background: #0b5d51;
+  color: #ffffff;
+}
+.ref02-compass {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1c3343;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.ref02-dock-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(19, 34, 45, 0.18);
+}
+.ref02-dock-meta {
+  grid-column: 3;
+  justify-self: end;
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(19, 34, 45, 0.14);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 10.5px;
+  color: #213746;
+  max-width: 280px;
+  line-height: 1.3;
+}
+
+/* Navigation Drawer */
+.ref01-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 90vw);
+  z-index: 30;
+  background: rgba(19, 34, 45, 0.97);
+  color: #f6f3ee;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 22px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.ref01-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 12px;
+}
+.ref01-drawer nav { display: grid; gap: 5px; }
+.ref01-drawer nav a {
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #f6f3ee;
+  font-size: 14px;
+  font-weight: 560;
+}
+.ref01-drawer nav a:hover { background: rgba(255, 255, 255, 0.12); }
+
+.ref01-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 90px 24px 120px;
+}
+.ref01-fallback img {
+  width: min(88vw, 960px);
+  height: auto;
+  opacity: 0.9;
+}
+
+.ref01-status-bar {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(19, 34, 45, 0.88);
+  color: #fff;
+  font-size: 12px;
+}
+
+@media (max-width: 960px) {
+  .ref02-dock-row { grid-template-columns: 1fr; }
+  .ref02-carto-dock { grid-column: 1; justify-content: center; }
+  .ref02-dock-meta { display: none; }
+}
+
+@media (max-width: 720px) {
+  .ref01-top { grid-template-columns: auto 1fr auto; padding: 12px 14px; gap: 8px; }
+  .ll .ref01-stage .ref02-top-cta,
+  .ref02-top-cta { display: none; }
+  .ref02-presentation-hero { top: 64px; gap: 8px; }
+  .ll .ref02-presentation-hero h1,
+  .ref02-presentation-hero h1 { font-size: clamp(24px, 7vw, 34px); }
+  .ref02-geo-inspector {
+    left: 12px;
+    top: 60px;
+    width: calc(100vw - 24px);
+    max-height: 35vh;
+    overflow-y: auto;
+    padding: 11px 13px;
+    gap: 6px;
+  }
+  .ref02-geo-inspector h2 { font-size: 14.5px; padding-bottom: 5px; }
+  .ref02-insp-section p { font-size: 11px; line-height: 1.4; }
+  .ref02-dock-stack { left: 10px; right: 10px; bottom: 10px; }
+  .ref02-carto-dock { width: 100%; justify-content: center; gap: 5px; padding: 6px; }
+  .ref02-dock-group { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  .ref02-dock-divider { display: none; }
+  .ll .ref01-stage .ref02-seg-btn,
+  .ref02-seg-btn { padding: 4px 8px; font-size: 11px; min-height: 30px; }
+}

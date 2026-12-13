@@ -131,7 +131,7 @@ export function Login({ onSignedIn }: { onSignedIn?: () => void }) {
       </form>
 
       <aside className="v41-account-context">
-        <h2>Akses ruang kerja</h2>
+        <h3>Akses ruang kerja</h3>
         <details className="auth-guide-calm">
           <summary>Keamanan dan hak akses akun</summary>
           <p className="muted" style={{ fontSize: 13.5 }}>

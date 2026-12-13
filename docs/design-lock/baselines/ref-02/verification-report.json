@@ -1,0 +1,155 @@
+{
+  "verifiedAt": "2026-12-12T20:24:59.068Z",
+  "targetUrl": "http://127.0.0.1:5173/ref-02-3/atlas.html",
+  "demAssets": {
+    "lod0": {
+      "file": "indonesia-dem-lod0.png",
+      "bytes": 235362,
+      "width": 1024,
+      "height": 400,
+      "sha256": "f807a208f26dde457d591c6f0b971292ccd6d5b788139fa124c08f6ee6263834"
+    },
+    "lod1": {
+      "file": "indonesia-dem-lod1.png",
+      "bytes": 858946,
+      "width": 2048,
+      "height": 800,
+      "sha256": "93cc466ff25d330ac8b859ce4c661cb2e411dddfd4fd183098a14c65d4800441"
+    }
+  },
+  "checks": {
+    "nationalLod0": {
+      "stats": {
+        "buildMs": 627,
+        "avgFrameMs": 116.9,
+        "estFps": 9,
+        "triangles": 121600,
+        "meshSegments": "380×160",
+        "activeLod": "LOD0",
+        "textureRes": "1024×400",
+        "boundTextureWidth": 1024,
+        "boundTextureHeight": 400,
+        "texelU": 0.0009766,
+        "texelV": 0.0025,
+        "lod0Ready": true,
+        "lod1Ready": true,
+        "lodSwitchCount": 0,
+        "cameraDist": 5.34,
+        "activeLayer": "topography",
+        "matchedReports": 0
+      },
+      "lodText": "NASA SRTM · Natural Earth · LOD0 · Nasional (1024×400 SRTM)",
+      "overflow": 0
+    },
+    "regionalKalimantanLod1": {
+      "stats": {
+        "buildMs": 627,
+        "avgFrameMs": 120.2,
+        "estFps": 8,
+        "triangles": 121600,
+        "meshSegments": "380×160",
+        "activeLod": "LOD1",
+        "textureRes": "2048×800",
+        "boundTextureWidth": 2048,
+        "boundTextureHeight": 800,
+        "texelU": 0.0004883,
+        "texelV": 0.00125,
+        "lod0Ready": true,
+        "lod1Ready": true,
+        "lodSwitchCount": 1,
+        "cameraDist": 2.37,
+        "activeLayer": "topography",
+        "matchedReports": 0
+      },
+      "lodText": "NASA SRTM · Natural Earth · LOD1 · Regional (2048×800 SRTM)",
+      "title": "Kalimantan (Wilayah RI)",
+      "admin": "Tampilan dibatasi pada wilayah administratif Indonesia; bagian utara pulau Borneo merupakan wilayah Malaysia dan Brunei Darussalam.",
+      "reports": "Belum ada laporan contoh yang cocok pada dataset aktif (n = 6). Ketiadaan laporan pada sampel tidak berarti tidak ada kebutuhan layanan publik."
+    },
+    "regionalPapua": {
+      "title": "Papua (Wilayah RI)",
+      "admin": "Tampilan dibatasi pada wilayah administratif Indonesia; belahan timur pulau merupakan negara Papua Nugini.",
+      "reports": "1 dari 6 laporan contoh cocok (Jayapura · Kesehatan)."
+    },
+    "returnToNationalLod0": {
+      "stats": {
+        "buildMs": 627,
+        "avgFrameMs": 134.3,
+        "estFps": 7,
+        "triangles": 121600,
+        "meshSegments": "380×160",
+        "activeLod": "LOD0",
+        "textureRes": "1024×400",
+        "boundTextureWidth": 1024,
+        "boundTextureHeight": 400,
+        "texelU": 0.0009766,
+        "texelV": 0.0025,
+        "lod0Ready": true,
+        "lod1Ready": true,
+        "lodSwitchCount": 2,
+        "cameraDist": 4.83,
+        "activeLayer": "topography",
+        "matchedReports": 0
+      },
+      "inspectorHidden": true
+    },
+    "dataLayers": {
+      "topography": {
+        "count": 0,
+        "inBounds": true,
+        "legend": "(hidden)"
+      },
+      "aspirasi": {
+        "count": 6,
+        "inBounds": true,
+        "legend": "Aspirasi · 6 dari 6 laporan contoh cocok — Seluruh laporan contoh terpublikasi pada sampel aktif (elevasi SRTM tidak diubah)."
+      },
+      "infrastruktur": {
+        "count": 3,
+        "inBounds": true,
+        "legend": "Infrastruktur · 3 dari 6 laporan contoh cocok — Menyaring laporan contoh kategori Infrastruktur."
+      },
+      "kesehatan": {
+        "count": 3,
+        "inBounds": true,
+        "legend": "Kesehatan · 3 dari 6 laporan contoh cocok — Menyaring laporan contoh kategori Kesehatan & Transportasi publik."
+      },
+      "tindaklanjut": {
+        "count": 4,
+        "inBounds": true,
+        "legend": "Tindak Lanjut · 4 dari 6 laporan contoh cocok — Menyaring laporan berstatus Ditanggapi, Ditindaklanjuti, atau Diselesaikan."
+      }
+    },
+    "fallback2d": {
+      "fallbackVisible": true,
+      "canvasHidden": true,
+      "pressed": "true"
+    },
+    "wide1920Overflow": 0,
+    "mobile390": {
+      "presentationOverflow": 0,
+      "explorationOverflow": 0,
+      "stats": {
+        "buildMs": 165,
+        "avgFrameMs": 67.4,
+        "estFps": 15,
+        "triangles": 42240,
+        "meshSegments": "220×96",
+        "activeLod": "LOD0",
+        "textureRes": "1024×400",
+        "boundTextureWidth": 1024,
+        "boundTextureHeight": 400,
+        "texelU": 0.0009766,
+        "texelV": 0.0025,
+        "lod0Ready": true,
+        "lod1Ready": true,
+        "lodSwitchCount": 0,
+        "cameraDist": 5.34,
+        "activeLayer": "topography",
+        "matchedReports": 0
+      }
+    },
+    "mobile360Overflow": 0
+  },
+  "consoleErrors": []
+}
