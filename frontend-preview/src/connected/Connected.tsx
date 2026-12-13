@@ -333,7 +333,7 @@ function Workspace({
           </div>
         </header>
 
-        <main id="main-content" className={scope === 'dashboard' ? 'workspace atlas-workspace v4-analysis' : 'workspace'} data-view={scope}>
+        <main id="main-content" className={scope === 'dashboard' ? 'workspace atlas-workspace' : 'workspace'} data-view={scope}>
           {!dashboard && <div className="live-page-head">
             <div>
               <h1>{pageHeading}</h1>
@@ -495,7 +495,7 @@ const sidebarKey = 'aspirasilens.layout.sidebar'
 
 export default function Connected({ scope }: { scope: Scope }) {
   const dashboard = scope === 'dashboard'
-  const analytical = dashboard || scope === 'kebutuhan'
+  const analytical = scope === 'kebutuhan'
   const [compact, setCompact] = useState(() => {
     try { return localStorage.getItem(sidebarKey) === 'compact' }
     catch { return false }

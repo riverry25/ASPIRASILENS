@@ -131,8 +131,9 @@ test('alur publik, simulasi, katalog, pencarian, history, dan alias tetap kanoni
   expect(allMenu).toEqual(Object.entries(canonicalPaths).filter(([scope]) =>
     !['baru', 'saya', 'notifikasi', 'moderasi', 'instansi'].includes(scope)).map(([, url]) => url))
   await expect(page.getByRole('button', { name: 'Tutup sidebar' })).toBeVisible()
-  await page.getByRole('button', { name: '2D Regional' }).click()
-  await expect(page.getByText('Memuat garis pantai lokal…')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Analisis', exact: true })).toHaveCount(0)
+  await expect(page.locator('.cmd-deck')).toHaveCount(0)
+  await expect(page.locator('.ld-window')).toBeVisible()
   await page.screenshot({ path: shots + '/dashboard.png' })
   for (const [name, target] of [
     ['Aspirasi Publik', '/aspirasi'], ['Analisis Kebutuhan', '/kebutuhan'], [demoTitle.factcheck, '/factcheck'],
@@ -491,9 +492,9 @@ test('kanvas, grafik, tabel dan inspektor mengikuti lebar konten', async ({ page
   }
   for (const mode of ['compact', 'expanded']) {
     if (mode === 'expanded') await toggle.click()
-    await within('.cmd-map-frame')
+    await within('.ld-window')
     await expect.poll(() => page.locator('.maplibregl-canvas').evaluate(canvas =>
-      Math.abs(canvas.getBoundingClientRect().width - canvas.closest('.geo-canvas')!.clientWidth))).toBeLessThanOrEqual(1)
+      Math.abs(canvas.getBoundingClientRect().width - canvas.closest('.ld-window')!.clientWidth))).toBeLessThanOrEqual(1)
   }
   await menu(page, 'Analisis Kebutuhan', '/kebutuhan')
   for (const selector of ['.recharts-responsive-container', '.heatmap-table']) {

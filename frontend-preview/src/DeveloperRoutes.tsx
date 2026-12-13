@@ -1,6 +1,7 @@
 import { lazy, type ReactNode } from 'react'
 import { PreviewProvider } from './state'
 
+const Connected = lazy(() => import('./connected/Connected'))
 const Shell = lazy(() => import('./Shell'))
 const Guide = lazy(() => import('./Reviewer').then((module) => ({ default: module.Guide })))
 const Community = lazy(() => import('./community/Community'))
@@ -17,6 +18,7 @@ const groups = [
 const authDemo = ['login', 'registrasi', 'lupa-sandi', 'reset-sandi']
 
 export default function DeveloperRoutes({ path, notFound }: { path: string; notFound: ReactNode }) {
+  if (path === '/review/dashboard') return <Connected scope="dashboard" />
   if (path === '/uji/aspirasi-uji') return <main className="workspace"><PublicDatabase /></main>
   if (path === '/review/atlas/sebelumnya') return <PreviewProvider key="review-previous"><PreviousLanding /></PreviewProvider>
   if (path === '/review/atlas' || path.startsWith('/review/atlas/')) {

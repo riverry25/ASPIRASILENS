@@ -145,9 +145,9 @@ test('AL-04, AL-05, AL-07, AL-11: Sidebar awal diperluas, laporan di atas KPI, p
   expect(sidebarWidth).toBeGreaterThanOrEqual(200)
   await expect(page.getByRole('button', { name: 'Tutup sidebar' })).toBeVisible()
 
-  // AL-07: Left tools rail starts collapsed on desktop (progressive disclosure)
-  await expect(page.getByRole('button', { name: 'Lapisan & filter' })).toHaveAttribute('aria-expanded', 'false')
-
+  await expect(page.getByRole('button', { name: 'Analisis', exact: true })).toHaveCount(0)
+  await expect(page.locator('.cmd-deck')).toHaveCount(0)
+  await expect(page.locator('.ld-trend')).toHaveJSProperty('open', false)
   // AL-05 & AL-11 on /aspirasi
   await page.goto('/aspirasi')
   await expect(page.locator('.v41-live-inbox')).toBeVisible()
@@ -176,7 +176,7 @@ test('AL-06, AL-08, AL-12, AL-14: Laporan awal di beranda, hierarki judul kosong
 
   // AL-06: Landing page surfaces an actual report early
   await page.goto('/')
-  await expect(page.getByRole('complementary', { name: 'Contoh laporan publik terbaru' })).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Laporan publik terbaru' }).getByRole('link')).toBeVisible()
 
   // AL-08: Empty state heading smaller than page h1
   await page.goto('/informasi')
