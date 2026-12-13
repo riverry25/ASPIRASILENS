@@ -1,7 +1,7 @@
 import { useAllPublic, useRead } from "../connected/useRead";
 import type { Article, EventRow } from "../connected/api";
 import { rowDate } from "../connected/geoData";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Activity, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight, Menu, X, Compass } from "lucide-react";
 import { usePreview } from "../state";
@@ -11,7 +11,7 @@ import {
   demoDate,
   type Aspiration,
 } from "../community/data";
-import { Figures, Pulse, Photo, Evidence, PublishedEvidence, End, Sources } from "./Publication";
+import { ReportPage, Figures, Pulse, Photo, Evidence, PublishedEvidence, End, Sources } from "./Publication";
 import Journey from "./Journey";
 import Ref01Hero from "./Ref01Hero";
 import "./living.css";
@@ -448,8 +448,8 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
     </div>
   );
 }
-export default function LivingAtlas({ home = false, concept }: { home?: boolean; concept?: string }) {
-  if (home) return <LiveEdition />;
+export default function LivingAtlas({ home = false, concept, reportId }: { reportId?: string; home?: boolean; concept?: string }) {
+  if (home) return <LiveEdition reportId={reportId} />;
   return concept && paths.includes(concept as Key) ? (
     <ReviewEdition key={concept} kind={concept as Key} />
   ) : (
@@ -467,11 +467,11 @@ function DemoJourney() {
   return <Journey rows={publicItems(items)} />;
 }
 
-function LiveEdition() {
+function LiveEdition({ reportId }: { reportId?: string }) {
   const [version, retry] = useState(0);
   const reports = useAllPublic(version);
-  const articles = useRead<Article[]>("al_content", { p_kind: "artikel" }, version, true);
-  const programs = useRead<Article[]>("al_content", { p_kind: "program" }, version, true);
+  const articles = useRead<Article[]>(reportId ? null : "al_content", { p_kind: "artikel" }, version, true);
+  const programs = useRead<Article[]>(reportId ? null : "al_content", { p_kind: "program" }, version, true);
   const rows = useMemo(() => (reports.data ?? []).map((row) => ({
     id: row.id, title: row.title, body: row.body, region: row.region,
     category: row.category, date: rowDate(row), status: row.stage, createdAt: row.created_at,
@@ -485,8 +485,12 @@ function LiveEdition() {
     : !reports.data ? <p role="status">Memuat aspirasi publik…</p>
     : undefined;
   return <>
-    <Edition kind="a" rows={rows} status={status}
-      content={{ articles: articles.data, programs: programs.data, error: articles.error || programs.error || "" }} />
-    {error && <button className="btn" onClick={() => retry((value) => value + 1)}>Muat ulang</button>}
+    {reportId && <ReportPage brand={<Brand />} report={rows.find(row => row.id === reportId)}
+      status={status} retry={reports.error ? () => retry(value => value + 1) : undefined} />}
+    <Activity mode={reportId ? "hidden" : "visible"}>
+      <Edition kind="a" rows={rows} status={status}
+        content={{ articles: articles.data, programs: programs.data, error: articles.error || programs.error || "" }} />
+      {error && <button className="btn" onClick={() => retry((value) => value + 1)}>Muat ulang</button>}
+    </Activity>
   </>;
 }

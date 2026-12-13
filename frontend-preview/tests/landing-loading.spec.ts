@@ -123,7 +123,7 @@ for (const width of [390, 1440]) {
   test('kontrol peta dan laporan publik di beranda ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     const reports = Array.from({ length: 10 }, (_, index) => ({
-      ...report, id: 'kode-' + index, region: index ? 'Bandung' : 'Jakarta', stage: 'Ditanggapi',
+      ...report, title: 'Jalan rusak', id: 'kode-' + index, region: index ? 'Bandung' : 'Jakarta', stage: 'Ditanggapi',
       history: [
         { kind: 'disetujui', note: 'Catatan internal', date: report.created_at },
         { kind: 'Ditanggapi', note: 'Survei dijadwalkan.', date: report.created_at },
@@ -142,14 +142,20 @@ for (const width of [390, 1440]) {
     await expect(cards).toHaveCount(9)
     await page.getByText('Tampilkan lebih banyak', { exact: true }).click()
     await expect(cards).toHaveCount(10)
-    await cards.last().getByRole('button').click()
-    const detail = page.getByRole('dialog')
+    await cards.last().getByRole('link', { name: 'Jalan rusak' }).click()
+    await expect(page).toHaveURL(/laporan\/kode-9$/)
+    const detail = page.getByRole('main')
     await expect(detail).toContainText('kode-9')
     await expect(detail).toContainText('17.00 WIB')
     await expect(detail).toContainText('Survei dijadwalkan.')
-    await expect(page.locator('#pulse')).not.toContainText('Catatan internal')
-    await page.keyboard.press('Escape')
-    await expect(detail).toBeHidden()
+    await expect(detail).not.toContainText('Catatan internal')
+    await expect(detail.locator('img')).toHaveJSProperty('complete', true)
+    expect(await detail.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    await page.reload()
+    await expect(detail.getByRole('heading', { name: 'Jalan rusak' })).toBeVisible()
+    await page.getByText('Kembali ke laporan').click()
+    await expect(page.locator('#pulse')).toBeInViewport()
     await page.locator('#pulse select[aria-label="Wilayah"]').selectOption('Jakarta')
     await expect(cards).toHaveCount(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

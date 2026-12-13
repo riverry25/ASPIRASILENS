@@ -280,7 +280,7 @@ export default function Ref01Hero({
         {rows[0] && (
           <aside className="ref01-latest" aria-label="Laporan publik terbaru">
             Terbaru ({rows[0].region}):{' '}
-            <Link to={`/aspirasi?id=${encodeURIComponent(rows[0].id)}`}>{rows[0].title} ↗</Link>
+            <Link to={`/laporan/${encodeURIComponent(rows[0].id)}`}>{rows[0].title} ↗</Link>
           </aside>
         )}
       </div>

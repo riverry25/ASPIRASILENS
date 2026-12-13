@@ -1,8 +1,8 @@
 import type { AtlasRecord } from "./LivingAtlas";
 import type { Article } from "../connected/api";
-import { useRef, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, X, MessageCircle } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, MessageCircle } from "lucide-react";
 import { articles, factCases, programs } from "../research/catalog";
 import {
   counts,
@@ -87,25 +87,89 @@ function reportTime(value?: string) {
   return stamp.format(new Date(value)) + " WIB";
 }
 
+function ReportImage({ report, eager = false }: { report: AtlasRecord; eager?: boolean }) {
+  if (!/\b(jalan|aspal|lubang)\b/i.test(report.title + " " + report.body)) {
+    return <Photo bus={report.category === "Infrastruktur"} lazy={!eager} />;
+  }
+  return (
+    <figure className="ll-photo">
+      <img src="/living-atlas/jalan.webp" alt="Ilustrasi jalan berlubang"
+        loading={eager ? "eager" : "lazy"} />
+      <figcaption>Ilustrasi AI · Bukan foto dari pelapor</figcaption>
+    </figure>
+  );
+}
+
+export function ReportPage({ brand, report, status, retry }: {
+  brand: ReactNode;
+  report?: AtlasRecord;
+  status?: ReactNode;
+  retry?: () => void;
+}) {
+  useEffect(() => {
+    document.title = (report?.title || "Detail laporan") + " · AspirasiLens";
+    window.scrollTo(0, 0);
+    document.getElementById("report-heading")?.focus({ preventScroll: true });
+  }, [report]);
+  return (
+    <div className="ll ll-report-page">
+      <header>{brand}<Link className="ll-cta" to="/aspirasi/baru">Sampaikan aspirasi <ArrowUpRight size={16} /></Link></header>
+      <main>
+        <Link className="ll-report-back" to="/#pulse"><ArrowLeft size={18} /> Kembali ke laporan</Link>
+        {status || (!report && <h1>Laporan tidak ditemukan di arsip publik.</h1>)}
+        {retry && <button onClick={retry}>Muat ulang</button>}
+        {report && <article>
+          <ReportImage report={report} eager />
+          <section>
+            <small>{report.category} · {report.region}</small>
+            <h1 id="report-heading" tabIndex={-1}>{report.title}</h1>
+            <p>{report.body}</p>
+          </section>
+          <aside>
+            <h2>Detail laporan</h2>
+            <dl>
+              <dt>Status</dt><dd><strong>{report.status}</strong></dd>
+              <dt>Waktu laporan</dt><dd>{reportTime(report.createdAt)}</dd>
+              <dt>Wilayah</dt><dd>{report.region}</dd>
+              <dt>Kategori</dt><dd>{report.category}</dd>
+              <dt>Kode laporan</dt><dd>{report.id}</dd>
+            </dl>
+            <Link to={"/aspirasi?id=" + encodeURIComponent(report.id)}>Buka di Aspirasi Publik ↗</Link>
+          </aside>
+          <section className="ll-history">
+            <h2>Riwayat laporan</h2>
+            <ol>
+              {[...(report.responses ?? [])].reverse().map((event, i) => (
+                <li key={i}>
+                  <strong>Instansi · {event.kind}</strong>
+                  <time dateTime={event.date}>{reportTime(event.date)}</time>
+                  <p>{event.note}</p>
+                </li>
+              ))}
+              <li><strong>Disetujui untuk publikasi</strong></li>
+              <li><strong>Sistem · Laporan masuk</strong><time dateTime={report.createdAt}>{reportTime(report.createdAt)}</time></li>
+            </ol>
+            {!report.responses?.length && <p>Belum ada tanggapan instansi yang dipublikasikan.</p>}
+          </section>
+        </article>}
+      </main>
+    </div>
+  );
+}
+
 function ReportGrid({ rows }: { rows: AtlasRecord[] }) {
   const [limit, setLimit] = useState(9);
-  const [selected, select] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
-  const report = rows.find(row => row.id === selected);
+  useEffect(() => {
+    if (window.location.hash === "#pulse") document.getElementById("pulse")?.scrollIntoView();
+  }, []);
   return (
     <>
       <div className="ll-report-grid">
         {rows.slice(0, limit).map(row => (
           <article key={row.id}>
+            <ReportImage report={row} />
             <small>{row.region} · {row.category}</small>
-            <h3>
-              <button onClick={() => {
-                select(row.id);
-                dialog.current?.showModal();
-              }}>
-                {row.title}
-              </button>
-            </h3>
+            <h3><Link to={"/laporan/" + encodeURIComponent(row.id)}>{row.title}</Link></h3>
             <time dateTime={row.createdAt}>{reportTime(row.createdAt)}</time>
             <p>{row.body}</p>
             {row.responses?.length ? (
@@ -124,31 +188,6 @@ function ReportGrid({ rows }: { rows: AtlasRecord[] }) {
       {limit < rows.length && (
         <button className="ll-cta" onClick={() => setLimit(limit + 9)}>Tampilkan lebih banyak</button>
       )}
-      <dialog className="ll-report-detail" aria-labelledby="report-heading" ref={dialog}
-        onClose={() => select("")}>
-        <form method="dialog"><button aria-label="Tutup laporan"><X size={20} /></button></form>
-        {report && <>
-          <small>{report.region} · {report.category}</small>
-          <h2 id="report-heading">{report.title}</h2>
-          <strong>{report.status}</strong>
-          <p>Kode laporan · {report.id}</p>
-          <p>{report.body}</p>
-          <h3>Riwayat laporan</h3>
-          <ol>
-            <li><strong>Laporan masuk</strong><time>{reportTime(report.createdAt)}</time></li>
-            <li><strong>Disetujui untuk publikasi</strong></li>
-            {report.responses?.map((event, i) => (
-              <li key={i}>
-                <strong>Instansi · {event.kind}</strong>
-                <time>{reportTime(event.date)}</time>
-                <p>{event.note}</p>
-              </li>
-            ))}
-          </ol>
-          {!report.responses?.length && <p>Belum ada tanggapan instansi yang dipublikasikan.</p>}
-          <Link onClick={() => dialog.current?.close()} to={"/aspirasi?id=" + encodeURIComponent(report.id)}>Buka di Aspirasi Publik ↗</Link>
-        </>}
-      </dialog>
     </>
   );
 }

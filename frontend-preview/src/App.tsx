@@ -32,10 +32,11 @@ export default function App() {
   }
   if (!developerEnabled && /^\/(demo|uji|review)(\/|$)/u.test(path)) return <NotFound />
 
+  const reportId = /^\/laporan\/([a-z0-9-]+)$/u.exec(path)?.[1]
   const scope = scopes.find((entry) => entry[1] === path)?.[0]
   return (
     <Suspense fallback={<p className="boot" role="status">Memuat ruang publik…</p>}>
-      {path === '/' ? <LivingAtlas home />
+      {path === '/' || reportId ? <LivingAtlas home reportId={reportId} />
         : scope ? <Connected scope={scope} />
         : DeveloperRoutes ? <DeveloperRoutes path={path} notFound={<NotFound />} />
         : <NotFound />}

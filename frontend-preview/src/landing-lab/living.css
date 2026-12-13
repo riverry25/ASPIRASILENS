@@ -1434,8 +1434,8 @@
 }
 .ll-report-grid article:hover { border-color: var(--accent); }
 .ll-report-grid h3 { font-size: clamp(27px, 2.3vw, 36px); }
-.ll-report-grid h3 button { text-align: left; padding: 0; letter-spacing: inherit; }
-.ll-report-grid h3 button::after { content: ""; position: absolute; inset: 0; }
+.ll-report-grid h3 a { text-align: left; padding: 0; letter-spacing: inherit; }
+.ll-report-grid h3 a::after { content: ""; position: absolute; inset: 0; }
 .ll-report-grid p, .ll-report-grid blockquote {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1457,29 +1457,61 @@
 }
 .ll-report-grid footer { width: 100%; margin-top: auto; flex-wrap: wrap; }
 .ll-report-grid footer strong { margin-right: auto; color: var(--accent); }
-.ll-report-grid time, .ll-report-detail time {
+.ll-report-grid time, .ll-report-page time {
   display: block;
   font-size: 13px;
   color: var(--muted);
 }
-.ll-report-grid small, .ll-report-detail small { text-transform: uppercase; letter-spacing: .08em; }
-.ll-report-detail {
-  margin: auto;
-  width: min(650px, 94vw);
-  max-height: 88dvh;
-  overscroll-behavior: contain;
-  border: 1px solid var(--rule);
-  padding: clamp(20px, 4vw, 44px);
-  color: var(--ink);
-  background: var(--paper);
-  overflow-wrap: anywhere;
+.ll-report-grid small, .ll-report-page small { text-transform: uppercase; letter-spacing: .08em; }
+.ll-report-grid .ll-photo { width: 100%; }
+.ll-report-grid .ll-photo a { position: relative; z-index: 1; }
+.ll-report-grid .ll-photo img, .ll-report-page .ll-photo img { aspect-ratio: 16/9; }
+.ll-report-page { padding: 0 5vw 72px; overflow-wrap: anywhere; }
+.ll-report-page > header, .ll-report-page main { max-width: 1240px; margin: auto; }
+.ll-report-page > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--rule);
 }
-.ll-report-detail::backdrop { background: rgb(15 35 35 / 55%); }
-.ll-report-detail form { float: right; }
-.ll-report-detail form button { width: 44px; height: 44px; }
-.ll-report-detail h2 { font-size: clamp(30px, 4vw, 44px); margin-block: 14px; }
-.ll-report-detail p { margin-block: 12px; white-space: pre-wrap; }
-.ll-report-detail h3 { margin-top: 30px; font-size: 28px; }
-.ll-report-detail ol { border-left: 1px solid var(--rule); padding-left: 22px; margin-left: 6px; }
-.ll-report-detail li { list-style: disc; padding-bottom: 12px; }
-.ll-report-detail li::marker, .ll-report-detail a { color: var(--accent); }
+.ll-report-back { display: inline-flex; gap: 10px; margin-block: 26px; align-items: center; font-size: 14px; }
+.ll-report-page article {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(275px, 1fr);
+  grid-template-areas: "image info" "story info" "timeline info";
+  gap: 28px 5vw;
+}
+.ll-report-page figure { grid-area: image; }
+.ll-report-page section { grid-area: story; }
+.ll-report-page h1 { font-size: clamp(38px, 4.6vw, 68px); margin-block: 10px 20px; }
+.ll-report-page #report-heading:focus { outline: none; }
+.ll-report-page h2 { font-size: clamp(30px, 3vw, 40px); }
+.ll-report-page p { white-space: pre-wrap; line-height: 1.75; }
+.ll-report-page aside { grid-area: info; align-self: start; }
+.ll-report-page aside, .ll-report-page .ll-history { border-top: 2px solid var(--ink); padding-top: 22px; }
+.ll-report-page dl { margin-block: 22px; }
+.ll-report-page dt { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); }
+.ll-report-page dd { margin: 4px 0 14px; }
+.ll-report-page aside strong, .ll-report-page aside a { color: var(--accent); }
+.ll-report-page .ll-history { grid-area: timeline; }
+.ll-history ol { margin: 28px 0 0 6px; padding: 0; }
+.ll-history li { position: relative; list-style: none; padding: 0 0 28px 24px; }
+.ll-history li:not(:last-child) { border-left: 1px solid var(--rule); }
+.ll-history li::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.ll-history p { margin-top: 10px; }
+@media (max-width: 760px) {
+  .ll-report-page article { grid-template-columns: 100%; grid-template-areas: "image" "story" "info" "timeline"; }
+  .ll-report-page > header { flex-wrap: wrap; font-size: 13px; }
+  .ll-report-page .ll-cta { padding: 10px; font-size: 12px; }
+}
