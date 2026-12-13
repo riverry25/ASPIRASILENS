@@ -5,26 +5,34 @@ import {
   ChevronRight,
   Cpu,
   FileSearch,
+  Filter,
+  Globe,
   History,
   Link2,
+  MessageSquareWarning,
   RefreshCw,
   ScanText,
   Scale,
+  ShieldAlert,
   ShieldCheck,
+  ThumbsUp,
   Youtube,
 } from 'lucide-react'
 import type { Account } from './api'
 import {
   fetchModelInfo,
+  fetchYoutubePreview,
   getFactcheckDetail,
+  isYoutubeUrl,
   listFactcheckHistory,
   submitFactcheckReview,
   verifyClaimLive,
   type FactCheckDetail,
   type FactCheckHistoryItem,
-  type FactCheckMode,
   type FactCheckVerifyResponse,
+  type HoaxAssessment,
   type ModelInfoResponse,
+  type YoutubePreview,
 } from './factcheckApi'
 import LiveEvidenceExplorer from './LiveEvidenceExplorer'
 import '../research/research-v2.css'
@@ -32,7 +40,7 @@ import '../research/research-v2.css'
 const claimTypeLabel: Record<string, string> = {
   factual_claim: 'Klaim faktual (dapat diuji)',
   opinion: 'Opini / penilaian subjektif',
-  ambiguous: 'Pertanyaan / pernyataan ambigu',
+  ambiguous: 'Pertanyaan / pernyataan untuk diverifikasi',
 }
 
 const reviewStatusLabel: Record<string, string> = {
@@ -44,13 +52,39 @@ const reviewStatusLabel: Record<string, string> = {
 
 const verdictOptions = ['Didukung', 'Bertentangan', 'Bukti Sebagian', 'Belum Cukup Bukti', 'Bukan Klaim Faktual']
 
+function verdictToneStyle(verdict: string): { borderColor: string; background: string; badgeBg: string; badgeColor: string } {
+  if (verdict === 'Didukung') {
+    return { borderColor: '#0F766E', background: '#F0FDFA', badgeBg: '#CCFBF1', badgeColor: '#115E59' }
+  }
+  if (verdict === 'Bertentangan') {
+    return { borderColor: '#B91C1C', background: '#FEF2F2', badgeBg: '#FEE2E2', badgeColor: '#991B1B' }
+  }
+  if (verdict === 'Bukti Sebagian') {
+    return { borderColor: '#B45309', background: '#FFFBEB', badgeBg: '#FEF3C7', badgeColor: '#92400E' }
+  }
+  return { borderColor: '#475569', background: '#F8FAFC', badgeBg: '#E2E8F0', badgeColor: '#1E293B' }
+}
+
+function hoaxBadgeStyle(level: string): { background: string; color: string; border: string } {
+  if (level === 'Tinggi') return { background: '#FEE2E2', color: '#991B1B', border: '1px solid #FCA5A5' }
+  if (level === 'Sedang') return { background: '#FEF3C7', color: '#92400E', border: '1px solid #FCD34D' }
+  if (level === 'Rendah') return { background: '#CCFBF1', color: '#115E59', border: '1px solid #5EEAD4' }
+  return { background: '#E2E8F0', color: '#334155', border: '1px solid #CBD5E1' }
+}
+
 export default function LiveFactcheck({ account }: { account: Account }) {
   const canReview = account.role === 'Moderator' || account.role === 'Administrator'
 
-  const [mode, setMode] = useState<FactCheckMode>('text')
-  const [inputValue, setInputValue] = useState('')
+  const [claimText, setClaimText] = useState('')
+  const [sourceUrl, setSourceUrl] = useState('')
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
+
+  // State pratinjau & filter NLP komentar YouTube
+  const [ytPreview, setYtPreview] = useState<YoutubePreview | null>(null)
+  const [ytLoading, setYtLoading] = useState(false)
+  const [ytError, setYtError] = useState('')
+  const [onlyComplaints, setOnlyComplaints] = useState(true)
 
   const [modelInfo, setModelInfo] = useState<ModelInfoResponse | null>(null)
   const [backendOffline, setBackendOffline] = useState(false)
@@ -67,6 +101,8 @@ export default function LiveFactcheck({ account }: { account: Account }) {
   const [reviewVerdict, setReviewVerdict] = useState('Belum Cukup Bukti')
   const [reviewStatusMsg, setReviewStatusMsg] = useState('')
   const [reviewBusy, setReviewBusy] = useState(false)
+
+  const ytUrlDetected = isYoutubeUrl(sourceUrl)
 
   const loadBackendStatus = useCallback(async () => {
     try {
@@ -86,7 +122,7 @@ export default function LiveFactcheck({ account }: { account: Account }) {
       setHistory(res.items)
       setMigrationPending(res.migrationPending)
     } catch {
-      // Jangan jatuhkan halaman jika daftar riwayat sementara gagal dimuat
+      // Halaman tetap stabil bila riwayat belum bisa dibaca
     } finally {
       setHistoryLoading(false)
     }
@@ -100,29 +136,62 @@ export default function LiveFactcheck({ account }: { account: Account }) {
     void loadHistory()
   }, [loadHistory])
 
-  async function runVerification() {
-    const cleaned = inputValue.trim()
-    if (cleaned.length < 8) {
-      setError('Masukkan minimal 8 karakter untuk memulai pemeriksaan.')
+  async function handleLoadYoutube(filterComplaints = onlyComplaints) {
+    const cleanedUrl = sourceUrl.trim()
+    if (!isYoutubeUrl(cleanedUrl)) {
+      setYtError('Masukkan tautan video YouTube yang valid (youtube.com/watch?v=... atau youtu.be/...).')
       return
     }
-    if (mode === 'url' || mode === 'youtube') {
+    setYtError('')
+    setYtLoading(true)
+    try {
+      const preview = await fetchYoutubePreview(cleanedUrl, filterComplaints)
+      setYtPreview(preview)
+      setBackendOffline(false)
+    } catch (err) {
+      setYtError(err instanceof Error ? err.message : 'Gagal memuat informasi video YouTube.')
+    } finally {
+      setYtLoading(false)
+    }
+  }
+
+  async function runVerification(overrideClaim?: string) {
+    const activeClaim = (overrideClaim ?? claimText).trim()
+    const activeUrl = sourceUrl.trim()
+
+    if (!activeClaim && !activeUrl) {
+      setError('Masukkan pertanyaan/klaim atau tempel tautan YouTube/berita (minimal 8 karakter).')
+      return
+    }
+    if (activeClaim && activeClaim.length < 8 && !activeUrl) {
+      setError('Masukkan pernyataan atau pertanyaan minimal 8 karakter.')
+      return
+    }
+    if (activeUrl) {
       try {
-        const parsed = new URL(cleaned)
+        const parsed = new URL(activeUrl)
         if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error()
       } catch {
-        setError('Gunakan format URL lengkap yang diawali http:// atau https://.')
+        setError('Gunakan format tautan lengkap yang diawali http:// atau https://.')
         return
       }
     }
 
+    if (overrideClaim) setClaimText(overrideClaim)
     setError('')
     setReviewStatusMsg('')
     setSelectedDetail(null)
     setRunning(true)
     try {
-      const res = await verifyClaimLive(mode, cleaned)
+      const res = await verifyClaimLive({
+        claimText: activeClaim || undefined,
+        sourceUrl: activeUrl || undefined,
+        selectedComment: overrideClaim || undefined,
+      })
       setLiveResult(res)
+      if (res.youtube_context && !ytPreview) {
+        setYtPreview(res.youtube_context)
+      }
       setBackendOffline(false)
       if (res.persisted) {
         void loadHistory()
@@ -179,59 +248,59 @@ export default function LiveFactcheck({ account }: { account: Account }) {
     ? {
         id: selectedDetail.id,
         persisted: true,
-        inputMode: selectedDetail.input_mode,
         text: selectedDetail.input_text,
         sourceUrl: selectedDetail.source_url,
-        claimType: selectedDetail.claim_type,
         verdict: selectedDetail.verdict,
+        directAnswer: selectedDetail.verdict_reason,
         reason: selectedDetail.verdict_reason,
         limitations: selectedDetail.limitations,
+        hoaxAssessment: selectedDetail.nlp_signals?.hoax_assessment as HoaxAssessment | undefined,
         nlp: selectedDetail.nlp_signals,
         evidences: selectedDetail.evidences,
         reviewStatus: selectedDetail.review_status,
         reviewNote: selectedDetail.review_note,
         stages: null,
         persistenceNote: null,
-        verifierMode: null,
       }
     : liveResult
       ? {
           id: liveResult.id,
           persisted: liveResult.persisted,
-          inputMode: liveResult.input_mode,
           text: liveResult.redacted_input,
           sourceUrl: liveResult.source_url,
-          claimType: liveResult.claim_type,
           verdict: liveResult.verdict,
+          directAnswer: liveResult.direct_answer,
           reason: liveResult.verdict_reason,
           limitations: liveResult.limitations,
+          hoaxAssessment: liveResult.hoax_assessment,
           nlp: liveResult.nlp_signals,
           evidences: liveResult.evidences,
           reviewStatus: liveResult.needs_human_review ? 'menunggu_tinjauan' : 'otomatis',
           reviewNote: null,
           stages: liveResult.stages,
           persistenceNote: liveResult.persistence_note,
-          verifierMode: liveResult.verifier_mode,
         }
       : null
+
+  const tone = activeView ? verdictToneStyle(activeView.verdict) : null
 
   return (
     <div className="research research-stack v4-factcheck">
       <section className="panel r-panel" aria-label="Status mesin verifikasi">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
             <div className="r-kicker">
-              <Cpu size={16} /> Mesin Verifikasi Hybrid · NLP + Bukti Nyata
+              <Cpu size={16} /> Pendeteksi Hoaks & Cek Fakta Hybrid · Bukti Terbuka + NLP Indonesia
             </div>
             {modelInfo ? (
               <p className="muted" style={{ margin: 0 }}>
-                Model aktif: <strong>{modelInfo.models.claim_type.method}</strong> (<code>{modelInfo.model_version}</code> ·
-                Holdout Macro F1 klaim {Math.round(modelInfo.models.claim_type.metrics.holdout.macro_f1 * 100)}%, pola misinformasi{' '}
-                {Math.round(modelInfo.models.hoax_risk.metrics.holdout.macro_f1 * 100)}%) · Korpus Supabase:{' '}
-                <strong>{modelInfo.connectors.supabase_corpus ? 'Terhubung' : 'Belum dikonfigurasi'}</strong>
-                {modelInfo.connectors.google_factcheck_api ? ' · Google Fact Check: Aktif' : ''}
-                {modelInfo.connectors.youtube_api ? ' · YouTube API: Aktif' : ''}
-                {modelInfo.connectors.gemini_verifier ? ' · Grounded LLM: Aktif' : ' · Verifier: Deterministik Lokal'}
+                <Globe size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
+                Sumber aktif: <strong>Wikipedia ID</strong> · <strong>Berita Media Indonesia</strong>
+                {modelInfo.connectors.supabase_corpus ? ' · Korpus Supabase' : ''}
+                {modelInfo.connectors.google_factcheck_api ? ' · Google Fact Check' : ''}
+                {modelInfo.connectors.youtube_api ? ' · YouTube Komentar API' : ' · YouTube oEmbed'}
+                {modelInfo.connectors.gemini_verifier ? ' · Gemini Search Grounding' : ''}
+                {' · '}Model NLP: <strong>{modelInfo.models.claim_type.method}</strong> (<code>{modelInfo.model_version}</code>)
               </p>
             ) : backendOffline ? (
               <p role="status" className="muted" style={{ margin: 0 }}>
@@ -246,7 +315,14 @@ export default function LiveFactcheck({ account }: { account: Account }) {
               </p>
             )}
           </div>
-          <button type="button" className="btn" onClick={() => { void loadBackendStatus(); void loadHistory() }}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              void loadBackendStatus()
+              void loadHistory()
+            }}
+          >
             <RefreshCw size={15} /> Segarkan status
           </button>
         </div>
@@ -255,37 +331,13 @@ export default function LiveFactcheck({ account }: { account: Account }) {
       <div className="v4-fact-workbench">
         <section className="panel r-panel v4-claim-input">
           <div className="r-kicker">
-            <ScanText size={17} /> Meja pemeriksaan nyata
+            <ScanText size={17} /> Meja pemeriksaan
           </div>
-          <h2>Periksa klaim, tautan, atau video YouTube</h2>
+          <h2>Periksa klaim, tautan berita, atau video YouTube</h2>
           <p className="muted">
-            Sistem menyamarkan PII, menganalisis jenis klaim dengan model NLP terlatih, lalu mencocokkannya dengan data program,
-            artikel publik, tanggapan instansi, dan rujukan cek fakta.
+            Anda bisa mengetik pertanyaan/klaim saja, menempel tautan YouTube/berita saja, atau <strong>mengisi keduanya sekaligus</strong>.
+            Tidak perlu data manual di database—bukti dicari otomatis dari sumber terbuka.
           </p>
-
-          <div className="r-switch" aria-label="Jenis masukan verifikasi">
-            {(
-              [
-                ['text', 'Teks klaim', ScanText],
-                ['url', 'Alamat URL', Link2],
-                ['youtube', 'Video YouTube', Youtube],
-              ] as const
-            ).map(([m, label, Icon]) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={m === mode}
-                disabled={running}
-                onClick={() => {
-                  setMode(m)
-                  setError('')
-                }}
-              >
-                <Icon size={16} />
-                {label}
-              </button>
-            ))}
-          </div>
 
           <form
             onSubmit={(e) => {
@@ -294,47 +346,74 @@ export default function LiveFactcheck({ account }: { account: Account }) {
             }}
           >
             <label className="field">
-              {mode === 'text'
-                ? 'Pernyataan atau klaim yang ingin diperiksa'
-                : mode === 'url'
-                  ? 'URL artikel atau dokumen web publik'
-                  : 'URL video YouTube yang klaimnya ingin diperiksa'}
-              {mode === 'text' ? (
-                <textarea
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Contoh: Program perbaikan jalur pejalan kaki sudah menyelesaikan seluruh target semester ini."
-                  maxLength={1500}
-                  rows={4}
-                  disabled={running}
-                />
-              ) : (
-                <input
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder={mode === 'youtube' ? 'https://www.youtube.com/watch?v=...' : 'https://sumber-publik.go.id/artikel'}
-                  maxLength={1000}
-                  disabled={running}
-                />
-              )}
+              Pertanyaan atau klaim yang ingin diperiksa
+              <textarea
+                value={claimText}
+                onChange={(e) => setClaimText(e.target.value)}
+                placeholder="Contoh: Apakah Amran menjadi Wakil Presiden Indonesia? atau klik salah satu komentar keluhan warga dari video YouTube di bawah."
+                maxLength={1500}
+                rows={3}
+                disabled={running}
+              />
             </label>
 
-            {mode === 'url' && (
-              <p className="muted">
-                Hanya alamat publik HTTP(S) yang diambil secara aman; alamat jaringan lokal/privat otomatis diblokir (anti-SSRF).
-              </p>
+            <label className="field">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                {ytUrlDetected ? <Youtube size={15} /> : <Link2 size={15} />}
+                Tautan video YouTube atau artikel berita (opsional)
+              </span>
+              <input
+                value={sourceUrl}
+                onChange={(e) => {
+                  setSourceUrl(e.target.value)
+                  setYtError('')
+                }}
+                placeholder="https://www.youtube.com/watch?v=... atau https://media.id/artikel"
+                maxLength={1000}
+                disabled={running || ytLoading}
+              />
+            </label>
+
+            {ytUrlDetected && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={ytLoading || running}
+                  onClick={() => void handleLoadYoutube(onlyComplaints)}
+                >
+                  <Filter size={15} />
+                  {ytLoading ? 'Menyaring komentar warga…' : 'Muat video & saring keluhan warga'}
+                </button>
+                <small className="muted">NLP menyaring khusus keluhan warga (membuang sapaan/spam).</small>
+              </div>
             )}
-            {mode === 'youtube' && (
-              <p className="muted">
-                Judul & deskripsi video dibaca melalui YouTube Data API v3 sebagai teks klaim yang diuji, bukan sebagai sumber kebenaran.
-              </p>
-            )}
+
+            {ytError && <p role="alert">{ytError}</p>}
             {error && <p role="alert">{error}</p>}
 
-            <button className="btn primary" type="submit" disabled={running}>
-              <FileSearch size={17} />
-              {running ? 'Memeriksa bukti…' : 'Periksa klaim'}
-            </button>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn primary" type="submit" disabled={running}>
+                <FileSearch size={17} />
+                {running ? 'Memeriksa bukti…' : 'Periksa klaim'}
+              </button>
+              {(claimText || sourceUrl || ytPreview) && (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={running}
+                  onClick={() => {
+                    setClaimText('')
+                    setSourceUrl('')
+                    setYtPreview(null)
+                    setError('')
+                    setYtError('')
+                  }}
+                >
+                  Bersihkan
+                </button>
+              )}
+            </div>
           </form>
 
           {activeView?.nlp && (
@@ -344,12 +423,12 @@ export default function LiveFactcheck({ account }: { account: Account }) {
                 Analisis NLP terlatih
               </div>
               <p style={{ margin: '6px 0' }}>
-                <strong>Jenis:</strong> {claimTypeLabel[activeView.nlp.claim_type] ?? activeView.nlp.claim_type} (
+                <strong>Jenis pernyataan:</strong> {claimTypeLabel[activeView.nlp.claim_type] ?? activeView.nlp.claim_type} (
                 {Math.round(activeView.nlp.claim_confidence * 100)}%)
               </p>
               <p style={{ margin: '6px 0' }}>
-                <strong>Pola bahasa sensasional / misinformasi:</strong>{' '}
-                {activeView.nlp.hoax_risk_label === 'misinfo_pattern' ? 'Terindikasi pola clickbait/berantai' : 'Gaya bahasa netral'} (
+                <strong>Pola bahasa sensasional / clickbait:</strong>{' '}
+                {activeView.nlp.hoax_risk_label === 'misinfo_pattern' ? 'Terindikasi pola pesan berantai' : 'Gaya bahasa netral'} (
                 {Math.round(activeView.nlp.hoax_risk_score * 100)}%)
               </p>
               {activeView.nlp.segments && activeView.nlp.segments.length > 0 && (
@@ -364,48 +443,185 @@ export default function LiveFactcheck({ account }: { account: Account }) {
               )}
               <small>
                 Model: {activeView.nlp.method} ({activeView.nlp.model_version}) ·{' '}
-                {activeView.nlp.model_note || 'Skor pola bahasa bukan pengganti bukti faktual.'}
+                {activeView.nlp.model_note || 'Skor gaya bahasa bukan pengganti bukti faktual.'}
               </small>
             </section>
           )}
         </section>
 
-        <aside className="panel r-panel v4-claim-index" aria-label="Sumber verifikasi aktif">
-          <h3>Cakupan sumber aktif</h3>
-          <ul className="muted" style={{ paddingLeft: 18, margin: '8px 0 0', display: 'grid', gap: 6 }}>
-            <li>
-              <strong>Korpus internal Supabase:</strong> Register Program, Jurnal Informasi Publik, dan Aspirasi Publik disetujui.
-            </li>
-            <li>
-              <strong>Model NLP lokal:</strong> {modelInfo ? `${modelInfo.models.claim_type.method} (${modelInfo.model_version})` : 'Menunggu layanan backend lokal'}.
-            </li>
-            <li>
-              <strong>Sumber eksternal opsional:</strong> Google Fact Check Tools API & YouTube Data API v3 (bila kunci env diaktifkan).
-            </li>
-          </ul>
+        <aside className="panel r-panel v4-claim-index" aria-label="Komentar keluhan warga YouTube dan cakupan sumber">
+          {ytPreview ? (
+            <div style={{ display: 'grid', gap: 10 }}>
+              <div className="r-kicker">
+                <Youtube size={16} /> Saringan NLP Komentar YouTube
+              </div>
+              <div>
+                <strong style={{ display: 'block', lineHeight: 1.35 }}>{ytPreview.title}</strong>
+                <small className="muted">
+                  {ytPreview.channel}
+                  {ytPreview.used_api_key
+                    ? ` · NLP menyaring ${ytPreview.filtered_complaint_count} keluhan warga dari ${ytPreview.total_scanned_comments} komentar`
+                    : ' · Pratinjau oEmbed publik'}
+                </small>
+              </div>
+
+              {ytPreview.used_api_key && (
+                <div className="r-switch" aria-label="Filter komentar YouTube">
+                  <button
+                    type="button"
+                    aria-pressed={onlyComplaints}
+                    disabled={ytLoading}
+                    onClick={() => {
+                      setOnlyComplaints(true)
+                      void handleLoadYoutube(true)
+                    }}
+                  >
+                    Keluhan warga saja
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!onlyComplaints}
+                    disabled={ytLoading}
+                    onClick={() => {
+                      setOnlyComplaints(false)
+                      void handleLoadYoutube(false)
+                    }}
+                  >
+                    Semua komentar
+                  </button>
+                </div>
+              )}
+
+              {ytPreview.comments_note && <p className="muted" style={{ margin: 0 }}>{ytPreview.comments_note}</p>}
+
+              {ytPreview.comments.length > 0 && (
+                <div style={{ display: 'grid', gap: 8, maxHeight: 360, overflowY: 'auto', paddingRight: 2 }}>
+                  {ytPreview.comments.map((c) => (
+                    <article
+                      key={c.comment_id}
+                      style={{
+                        border: '1px solid var(--border, #dbe3ea)',
+                        borderRadius: 8,
+                        padding: 10,
+                        background: 'var(--surface, #fff)',
+                        display: 'grid',
+                        gap: 6,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <small style={{ fontWeight: 600 }}>
+                          <MessageSquareWarning size={13} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
+                          {c.author_masked}
+                          {c.topic_hint ? ` · ${c.topic_hint}` : ''}
+                        </small>
+                        <small className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          {c.is_complaint ? `Keluhan ${Math.round(c.complaint_score * 100)}%` : 'Non-keluhan'}
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                            <ThumbsUp size={11} /> {c.like_count}
+                          </span>
+                        </small>
+                      </div>
+                      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.45 }}>{c.text}</p>
+                      <div>
+                        <button
+                          type="button"
+                          className="btn"
+                          style={{ fontSize: 12.5, padding: '5px 10px' }}
+                          disabled={running}
+                          onClick={() => void runVerification(c.text)}
+                        >
+                          <FileSearch size={13} /> Cek fakta komentar ini
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <h3>Cara kerja & sumber bukti</h3>
+              <ul className="muted" style={{ paddingLeft: 18, margin: '8px 0 0', display: 'grid', gap: 6 }}>
+                <li>
+                  <strong>Bukti terbuka otomatis:</strong> Wikipedia Indonesia dan berita media massa Indonesia (Google News RSS)
+                  bekerja langsung tanpa perlu isi data manual.
+                </li>
+                <li>
+                  <strong>Saring komentar YouTube:</strong> Tempel tautan video YouTube lalu klik{' '}
+                  <em>Muat video & saring keluhan warga</em> agar model NLP hanya menampilkan laporan/keluhan warga.
+                </li>
+                <li>
+                  <strong>Korpus lokal Supabase:</strong> Program Pemerintah, Jurnal Informasi, dan Aspirasi Publik disetujui ikut
+                  dicocokkan sebagai bukti daerah.
+                </li>
+              </ul>
+            </>
+          )}
         </aside>
 
         <section className="panel r-panel r-casefile" aria-live="polite">
           <div className="r-kicker">
-            <Scale size={17} /> Berkas bukti & putusan
+            <Scale size={17} /> Hasil verifikasi & bukti nyata
           </div>
 
           {running ? (
             <>
-              <h2>Pemeriksaan sedang berjalan</h2>
+              <h2>Sedang memeriksa bukti nyata…</h2>
               <p className="muted">
-                Menjalankan penyaringan PII, inferensi model NLP lokal, pencarian korpus bukti Supabase, dan verifikasi kutipan…
+                Menjalankan redaksi PII, model NLP bahasa Indonesia, pencarian Wikipedia Indonesia, berita media terkini, dan korpus
+                Supabase…
               </p>
             </>
-          ) : activeView ? (
+          ) : activeView && tone ? (
             <>
-              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                <h2 style={{ margin: 0 }}>{activeView.verdict}</h2>
-                <span className="pill">{reviewStatusLabel[activeView.reviewStatus] ?? activeView.reviewStatus}</span>
+              <div
+                style={{
+                  borderLeft: `4px solid ${tone.borderColor}`,
+                  background: tone.background,
+                  borderRadius: 8,
+                  padding: '14px 16px',
+                  display: 'grid',
+                  gap: 8,
+                  marginBottom: 12,
+                }}
+              >
+                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <h2 style={{ margin: 0, color: tone.badgeColor }}>{activeView.verdict}</h2>
+                    {activeView.hoaxAssessment && (
+                      <span
+                        style={{
+                          ...hoaxBadgeStyle(activeView.hoaxAssessment.level),
+                          borderRadius: 999,
+                          padding: '3px 10px',
+                          fontSize: 12.5,
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                        }}
+                      >
+                        <ShieldAlert size={13} />
+                        Risiko Hoaks: {activeView.hoaxAssessment.level}
+                      </span>
+                    )}
+                  </div>
+                  <span className="pill">{reviewStatusLabel[activeView.reviewStatus] ?? activeView.reviewStatus}</span>
+                </div>
+
+                <p style={{ margin: 0, fontWeight: 600, fontSize: 15.5, lineHeight: 1.5, color: '#0f172a' }}>
+                  {activeView.directAnswer}
+                </p>
+
+                {activeView.hoaxAssessment && (
+                  <small style={{ color: '#334155' }}>
+                    <strong>{activeView.hoaxAssessment.label}:</strong> {activeView.hoaxAssessment.explanation}
+                  </small>
+                )}
               </div>
 
               <blockquote>{activeView.text}</blockquote>
-              <p>{activeView.reason}</p>
+              {activeView.reason !== activeView.directAnswer && <p>{activeView.reason}</p>}
 
               {activeView.reviewNote && (
                 <p className="notice">
@@ -422,7 +638,7 @@ export default function LiveFactcheck({ account }: { account: Account }) {
 
               {activeView.stages && activeView.stages.length > 0 && (
                 <details className="r-details">
-                  <summary>Jejak 5 tahap pemeriksaan</summary>
+                  <summary>Jejak tahapan pemeriksaan</summary>
                   <ol className="r-steps">
                     {activeView.stages.map((st, idx) => (
                       <li key={`${st.name}-${idx}`}>
@@ -487,11 +703,11 @@ export default function LiveFactcheck({ account }: { account: Account }) {
             </>
           ) : (
             <>
-              <h2>Siap memverifikasi klaim nyata</h2>
+              <h2>Siap memverifikasi klaim & mendeteksi hoaks</h2>
               <p className="muted">
-                Ketik klaim faktual, tempel tautan artikel berita publik, atau masukkan tautan video YouTube di sebelah kiri.
-                Sistem akan mengembalikan <strong>Belum Cukup Bukti</strong> jika belum ada rujukan yang memadai, dan{' '}
-                <strong>Bukan Klaim Faktual</strong> untuk opini subjektif.
+                Masukkan klaim atau pertanyaan di sebelah kiri—opsional sertakan tautan video YouTube atau artikel berita. Sistem
+                akan langsung mencocokkannya dengan <strong>Wikipedia Indonesia</strong>, <strong>Berita Media Indonesia</strong>,
+                serta <strong>Korpus Supabase</strong>, lalu memberikan jawaban ringkas beserta tingkat risiko hoaks.
               </p>
             </>
           )}

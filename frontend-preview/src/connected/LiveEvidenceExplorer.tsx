@@ -6,11 +6,13 @@ import type { EvidenceRelation, FactCheckEvidence } from './factcheckApi'
 const relations: EvidenceRelation[] = ['Pendukung', 'Bertentangan', 'Sebagian', 'Tidak memadai']
 
 const sourceLabels: Record<string, string> = {
+  wikipedia_id: 'Wikipedia Indonesia',
+  berita_web: 'Berita Media Indonesia',
+  factcheck_eksternal: 'Cek Fakta Resmi',
   program: 'Program Pemerintah',
   artikel: 'Informasi Publik',
   aspirasi_publik: 'Aspirasi Publik',
-  factcheck_eksternal: 'Cek Fakta Eksternal',
-  web_eksternal: 'Sumber Web',
+  web_eksternal: 'Sumber Web Terbuka',
   youtube_context: 'Konteks YouTube',
 }
 

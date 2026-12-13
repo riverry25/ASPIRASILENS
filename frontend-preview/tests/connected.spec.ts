@@ -200,8 +200,14 @@ test('AI FactCheck terhubung menjalankan verifikasi dinamis, menampilkan bukti, 
     extracted_source: null,
     claim_type: 'factual_claim',
     verdict: 'Didukung',
+    direct_answer: 'Ya, sejalan dengan bukti yang ditemukan: Register program mencatat realisasi 8 dari 12 ruas pada Semester II.',
     verdict_reason: 'Register program mencatat realisasi 8 dari 12 ruas pada Semester II.',
     limitations: 'Verifikasi terbatas pada korpus publik yang tersedia.',
+    hoax_assessment: {
+      level: 'Rendah',
+      label: 'Sesuai Bukti Rujukan',
+      explanation: 'Tidak ditemukan indikasi hoaks terhadap bukti yang tersedia.',
+    },
     needs_human_review: true,
     verifier_mode: 'local_deterministic',
     nlp_signals: {
@@ -311,10 +317,11 @@ test('AI FactCheck terhubung menjalankan verifikasi dinamis, menampilkan bukti, 
   await page.getByRole('navigation', { name: 'Navigasi data terhubung' }).getByRole('link', { name: 'AI FactCheck', exact: true }).click()
 
   await expect(page.getByText(/tfidf_calibrated_linear_svm/).first()).toBeVisible()
-  await page.getByLabel('Pernyataan atau klaim yang ingin diperiksa').fill(verifyPayload.redacted_input)
+  await page.getByLabel('Pertanyaan atau klaim yang ingin diperiksa').fill(verifyPayload.redacted_input)
   await page.getByRole('button', { name: 'Periksa klaim' }).click()
 
   await expect(page.getByRole('heading', { name: 'Didukung' })).toBeVisible()
+  await expect(page.getByText('Risiko Hoaks: Rendah')).toBeVisible()
   await expect(page.getByText('Register Program AspirasiLens', { exact: true })).toBeVisible()
   await page.getByLabel('Alasan tinjauan (8–1500 karakter)').fill('Sudah cocok dengan register program resmi Semester II.')
   await page.getByRole('button', { name: 'Tandai terverifikasi' }).click()
@@ -333,4 +340,118 @@ test('AI FactCheck tetap stabil dengan pesan jujur saat layanan backend lokal be
   await page.goto('/factcheck')
   await expect(page.getByText(/Backend Python AI FactCheck belum terdeteksi/)).toBeVisible()
   await expect(page.getByText(/002_factcheck\.sql/)).toBeVisible()
+})
+
+test('AI FactCheck menyaring komentar keluhan YouTube via NLP dan mendukung input gabungan teks + URL', async ({ page }) => {
+  let lastVerifyPayload: Record<string, unknown> | undefined
+  await page.route('**/api/factcheck/model-info', async (route) => {
+    await route.fulfill({
+      json: {
+        model_version: '2026.12.13-v2',
+        preprocess_version: 'id-clean-v1',
+        dataset_version: 'seed-id-v1',
+        sample_count: 120,
+        complaints_sample_count: 100,
+        limitations: 'Baseline TF-IDF + Calibrated Linear SVM.',
+        models: {
+          claim_type: { model_id: 'claim-svm', method: 'tfidf_calibrated_linear_svm', metrics: { holdout: { accuracy: 0.77, macro_f1: 0.75 } } },
+          hoax_risk: { model_id: 'hoax-svm', method: 'tfidf_calibrated_linear_svm', metrics: { holdout: { accuracy: 1, macro_f1: 1 } } },
+          comment_intent: { model_id: 'comp-svm', method: 'tfidf_calibrated_linear_svm', metrics: { holdout: { accuracy: 0.88, macro_f1: 0.88 } } },
+        },
+        connectors: { wikipedia_id: true, google_news_id: true, supabase_corpus: true, google_factcheck_api: false, youtube_api: true, gemini_verifier: false },
+      },
+    })
+  })
+  await page.route('**/api/factcheck/youtube-preview', async (route) => {
+    await route.fulfill({
+      json: {
+        video_id: 'dQw4w9WgXcQ',
+        canonical_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        title: 'Kang Dedi Tinjau Jalan Provinsi di Jawa Barat',
+        channel: 'Kanal Jawa Barat',
+        description_excerpt: 'Kunjungan perbaikan infrastruktur.',
+        total_scanned_comments: 20,
+        filtered_complaint_count: 1,
+        used_api_key: true,
+        comments: [
+          {
+            comment_id: 'c1',
+            author_masked: 'Warga #1',
+            text: 'Kang Dedi jalanan di daerah Bandung rusak banyak sudah berbulan-bulan',
+            like_count: 35,
+            is_complaint: true,
+            complaint_score: 0.95,
+            topic_hint: 'Infrastruktur',
+          },
+        ],
+      },
+    })
+  })
+  await page.route('**/api/factcheck/verify', async (route) => {
+    lastVerifyPayload = route.request().postDataJSON()
+    await route.fulfill({
+      json: {
+        id: '88888888-8888-4888-8888-888888888888',
+        persisted: false,
+        input_mode: 'youtube',
+        redacted_input: String(lastVerifyPayload?.selected_comment || lastVerifyPayload?.claim_text || ''),
+        source_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        claim_type: 'factual_claim',
+        verdict: 'Bukti Sebagian',
+        direct_answer: 'Sebagian terkonfirmasi: berdasarkan Kompas.com, perbaikan beberapa ruas jalan di Bandung sedang dikerjakan.',
+        verdict_reason: 'Terdapat 1 berita media terkait kondisi jalan di Bandung.',
+        limitations: 'Perlu verifikasi titik lokasi rinci.',
+        hoax_assessment: {
+          level: 'Sedang',
+          label: 'Sebagian Terkonfirmasi · Perlu Konteks',
+          explanation: 'Berita media mengonfirmasi sebagian laporan jalan rusak di Bandung.',
+        },
+        needs_human_review: true,
+        verifier_mode: 'local_deterministic',
+        nlp_signals: {
+          claim_type: 'factual_claim',
+          claim_confidence: 0.95,
+          hoax_risk_label: 'neutral_claim',
+          hoax_risk_score: 0.04,
+          model_id: 'claim-svm',
+          method: 'tfidf_calibrated_linear_svm',
+          model_version: '2026.12.13-v2',
+          preprocess_version: 'id-clean-v1',
+          dataset_version: 'seed-id-v1',
+          segments: ['Kang Dedi jalanan di daerah Bandung rusak banyak sudah berbulan-bulan'],
+        },
+        evidences: [
+          {
+            source_kind: 'berita_web',
+            title: 'Perbaikan Jalan Rusak Bandung',
+            publisher: 'Kompas.com',
+            url: 'https://kompas.com/contoh',
+            excerpt: 'Sejumlah ruas jalan di Bandung sedang diperbaiki.',
+            relation: 'Sebagian',
+            relevance_score: 0.83,
+            scope_note: 'Indeks Google News Indonesia.',
+          },
+        ],
+        stages: [{ name: 'Penelusuran bukti terbuka & internal', status: 'done', detail: '1 Berita Media Indonesia.' }],
+      },
+    })
+  })
+  await page.route('**/rest/v1/rpc/**', async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop()
+    if (name === 'al_account') return route.fulfill({ json: { role: 'Pengunjung', alias: null, region: null } })
+    return route.fulfill({ json: [] })
+  })
+
+  await page.goto('/factcheck')
+  await page.getByLabel(/Tautan video YouTube/).fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+  await page.getByRole('button', { name: 'Muat video & saring keluhan warga' }).click()
+  await expect(page.getByText(/NLP menyaring 1 keluhan warga dari 20 komentar/)).toBeVisible()
+  await expect(page.getByText(/Infrastruktur/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Cek fakta komentar ini' }).click()
+  await expect(page.getByRole('heading', { name: 'Bukti Sebagian' })).toBeVisible()
+  await expect(page.getByText('Risiko Hoaks: Sedang')).toBeVisible()
+  await expect(page.getByText(/Sebagian terkonfirmasi: berdasarkan Kompas.com/)).toBeVisible()
+  expect(lastVerifyPayload?.source_url).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+  expect(lastVerifyPayload?.selected_comment).toContain('Bandung rusak banyak')
 })

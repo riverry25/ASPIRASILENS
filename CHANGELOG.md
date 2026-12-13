@@ -4,12 +4,16 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
-### Added & Changed · 13 Desember 2026 · AI FactCheck Hybrid Live (F-09)
+### Added & Changed · 13 Desember 2026 · AI FactCheck Hybrid Live v2 (F-09)
 
 - **Migrasi SQL Aditif (`frontend-preview/supabase/002_factcheck.sql`):** Menambahkan 3 tabel privat ber-RLS (`al_core.factcheck_runs`, `al_core.factcheck_evidences`, `al_core.model_registry`), indeks FTS `simple`, dan 5 fungsi RPC (`al_factcheck_search_corpus`, `al_factcheck_save`, `al_factcheck_list`, `al_factcheck_detail`, `al_factcheck_review`). Menunggu eksekusi pemilik di SQL Editor Supabase.
-- **Layanan Backend AI & NLP (`ai-factcheck-service/`):** Menambahkan layanan Python FastAPI dengan preprocessing bahasa Indonesia (redaksi PII + proteksi negasi), pelatihan model reproducible (`TF-IDF + Calibrated Linear SVM`, 120 sampel seed ber-SHA-256 di `models/registry.json`, bukan IndoBERT fine-tuned), ekstraktor URL anti-SSRF, adaptor YouTube Data API v3 (sebagai input klaim), retrieval korpus internal Supabase + Google Fact Check Tools API opsional, dan grounded verifier (Gemini opsional + fallback deterministik lokal dengan aturan abstention & anti-prompt-injection).
-- **Frontend Terhubung (`LiveFactcheck.tsx`, `LiveEvidenceExplorer.tsx`, `factcheckApi.ts`):** Menggantikan tampilan demo pada rute `/factcheck` (`Connected.tsx`) menjadi halaman verifikasi dinamis (Teks / URL / YouTube), panel sinyal NLP, explorer bukti nyata, riwayat persisten Supabase, dan panel tinjauan Moderator/Administrator. Proxy Vite `/api/factcheck` diarahkan ke `http://127.0.0.1:8000`.
-- **Verifikasi:** `npm.cmd run test:database` (PGlite 001+002), `pytest tests -v` (24/24 PASS), `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`, dan Playwright `tests/connected.spec.ts` (6/6 PASS) seluruhnya exit 0.
+- **Layanan Backend AI & NLP v2 (`ai-factcheck-service/`):**
+  - Melatih **3 model NLP reproducible (`TF-IDF + Calibrated Linear SVM`, SHA-256 di `models/registry.json`, bukan IndoBERT fine-tuned)**: `claim_type` (Macro F1 0.7481), `hoax_risk` (Macro F1 1.0), dan **`comment_intent`** (Macro F1 0.8792 pada 100 sampel komentar YouTube untuk menyaring khusus keluhan warga dari sapaan/pujian/spam).
+  - Menambahkan pencarian bukti terbuka gratis tanpa API key (**Wikipedia Indonesia API** & **Google News RSS Indonesia** di `app/retrieval/web_evidence.py`) yang berjalan paralel dengan Google Fact Check Tools API dan Korpus Supabase.
+  - Menambahkan endpoint `POST /api/factcheck/youtube-preview` (pratinjau video + saringan komentar keluhan warga ter-redaksi PII via YouTube Data API v3, dengan fallback `oEmbed` publik) dan input gabungan (`claim_text` + `source_url` + `selected_comment`) pada `POST /api/factcheck/verify`.
+  - Menambahkan `direct_answer`, `hoax_assessment` (`Rendah`/`Sedang`/`Tinggi`/`Tidak Dinilai`), deteksi konflik jabatan publik, anti-SSRF, anti-prompt-injection, dan dukungan Gemini Google Search Grounding (`google_search` tool).
+- **Frontend Terhubung (`LiveFactcheck.tsx`, `LiveEvidenceExplorer.tsx`, `factcheckApi.ts`):** Satu meja pemeriksaan terpadu untuk klaim/pertanyaan + URL YouTube/berita sekaligus, pemilih komentar keluhan warga YouTube 1-klik hasil saringan NLP, kartu Jawaban Langsung + Risiko Hoaks, explorer bukti nyata, riwayat persisten Supabase, dan panel tinjauan Moderator/Administrator.
+- **Verifikasi:** `npm.cmd run test:database` (PGlite 001+002 PASS), `pytest tests -v` (**36/36 PASS**), uji live Wikipedia ID + Google News RSS pada 3 skenario nyata PASS, `typecheck`/`lint`/`build` PASS, dan Playwright `tests/connected.spec.ts` (**7/7 PASS**) seluruhnya exit 0.
 
 - Pilihan sidebar compact atau expanded kini tersimpan di browser dan berlaku di seluruh workspace utama. Tombol panel tersedia di kiri topbar desktop. Drawer tablet dan ponsel memiliki status terpisah.
 

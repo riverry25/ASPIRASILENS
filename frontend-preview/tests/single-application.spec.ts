@@ -47,8 +47,14 @@ async function mock(page: Page, initialRole: Role) {
         extracted_source: null,
         claim_type: 'factual_claim',
         verdict: 'Belum Cukup Bukti',
+        direct_answer: 'Belum cukup bukti untuk memastikan apakah pernyataan ini benar atau hoaks.',
         verdict_reason: 'Belum ditemukan bukti yang relevan pada korpus uji.',
         limitations: 'Pengujian antarmuka sintetis.',
+        hoax_assessment: {
+          level: 'Tidak Dinilai',
+          label: 'Belum Dapat Dipastikan (Bukti Kurang)',
+          explanation: 'Belum ditemukan bukti yang cukup kuat.',
+        },
         needs_human_review: true,
         verifier_mode: 'abstention_no_evidence',
         nlp_signals: {
@@ -136,7 +142,7 @@ test('alur publik, simulasi, katalog, pencarian, history, dan alias tetap kanoni
   await expect(shell).toHaveAttribute('data-test-persisted', 'yes')
   await expect(page.getByRole('button', { name: 'Tutup sidebar' })).toBeVisible()
   const beforeFeature = requests.length
-  await page.getByLabel('Pernyataan atau klaim yang ingin diperiksa').fill('Delapan ruas Jalur Rimbun tercatat selesai pada semester kedua.')
+  await page.getByLabel('Pertanyaan atau klaim yang ingin diperiksa').fill('Delapan ruas Jalur Rimbun tercatat selesai pada semester kedua.')
   await page.getByRole('button', { name: 'Periksa klaim' }).click()
   await expect(page.getByRole('button', { name: 'Periksa klaim' })).toBeEnabled()
   expect(requests).toHaveLength(beforeFeature)
