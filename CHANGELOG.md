@@ -4,6 +4,13 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
+### Added & Changed · 13 Desember 2026 · AI FactCheck Hybrid Live (F-09)
+
+- **Migrasi SQL Aditif (`frontend-preview/supabase/002_factcheck.sql`):** Menambahkan 3 tabel privat ber-RLS (`al_core.factcheck_runs`, `al_core.factcheck_evidences`, `al_core.model_registry`), indeks FTS `simple`, dan 5 fungsi RPC (`al_factcheck_search_corpus`, `al_factcheck_save`, `al_factcheck_list`, `al_factcheck_detail`, `al_factcheck_review`). Menunggu eksekusi pemilik di SQL Editor Supabase.
+- **Layanan Backend AI & NLP (`ai-factcheck-service/`):** Menambahkan layanan Python FastAPI dengan preprocessing bahasa Indonesia (redaksi PII + proteksi negasi), pelatihan model reproducible (`TF-IDF + Calibrated Linear SVM`, 120 sampel seed ber-SHA-256 di `models/registry.json`, bukan IndoBERT fine-tuned), ekstraktor URL anti-SSRF, adaptor YouTube Data API v3 (sebagai input klaim), retrieval korpus internal Supabase + Google Fact Check Tools API opsional, dan grounded verifier (Gemini opsional + fallback deterministik lokal dengan aturan abstention & anti-prompt-injection).
+- **Frontend Terhubung (`LiveFactcheck.tsx`, `LiveEvidenceExplorer.tsx`, `factcheckApi.ts`):** Menggantikan tampilan demo pada rute `/factcheck` (`Connected.tsx`) menjadi halaman verifikasi dinamis (Teks / URL / YouTube), panel sinyal NLP, explorer bukti nyata, riwayat persisten Supabase, dan panel tinjauan Moderator/Administrator. Proxy Vite `/api/factcheck` diarahkan ke `http://127.0.0.1:8000`.
+- **Verifikasi:** `npm.cmd run test:database` (PGlite 001+002), `pytest tests -v` (24/24 PASS), `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`, dan Playwright `tests/connected.spec.ts` (6/6 PASS) seluruhnya exit 0.
+
 - Pilihan sidebar compact atau expanded kini tersimpan di browser dan berlaku di seluruh workspace utama. Tombol panel tersedia di kiri topbar desktop. Drawer tablet dan ponsel memiliki status terpisah.
 
 - Atlas Nusantara (konsep A) kini tampil langsung di beranda `frontend-preview/`. Masuk dan kirim aspirasi mengarah ke ruang terhubung. Arsip atlas diberi label simulasi.

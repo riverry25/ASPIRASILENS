@@ -1,5 +1,7 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+13 Desember 2026 · **AI FactCheck Hybrid Live (F-09) terimplementasi dan terverifikasi lokal.** Fitur `/factcheck` pada ruang terhubung (`LiveFactcheck.tsx`) tidak lagi menggunakan 4 contoh demo hardcoded. Layanan backend Python FastAPI (`ai-factcheck-service/`) menggabungkan model NLP lokal terlatih (`TF-IDF + Calibrated Linear SVM` pada 120 sampel seed ber-SHA-256, bukan IndoBERT fine-tuned), ekstraktor URL anti-SSRF, adaptor YouTube Data API v3, retrieval korpus Supabase + Google Fact Check API opsional, serta grounded verifier dengan abstention. Migrasi SQL aditif `frontend-preview/supabase/002_factcheck.sql` lulus uji PGlite lokal dan menunggu eksekusi pemilik di SQL Editor Supabase. Verifikasi lokal: `test:database` PASS, `pytest` 24/24 PASS, `typecheck`/`lint`/`build` PASS, Playwright `connected.spec.ts` 6/6 PASS (exit 0).
+
 12 Desember 2026 - Preferensi sidebar frontend-preview berlaku lintas sesi dan peran. Data privat tetap dibatasi oleh identitas aktif. [Bukti pengujian sidebar](docs/audits/sidebar-screenshots/)
 
 11 Desember 2026 · **Atlas Nusantara menjadi beranda frontend-preview di `/`.** Rute `/review/atlas/a` membuka edisi yang sama. Halaman sebelumnya tersedia di `/review/atlas/sebelumnya` untuk perbandingan.

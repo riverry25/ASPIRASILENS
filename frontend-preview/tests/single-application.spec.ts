@@ -11,7 +11,7 @@ const record = {
 const roles = ['Pengunjung', 'Masyarakat', 'Instansi', 'Moderator', 'Administrator'] as const
 type Role = typeof roles[number]
 const email = 'akun@example.invalid'
-const demoTitle = { factcheck: 'AI FactCheck · Demo', assistant: 'AI Assistant · Demo' }
+const demoTitle = { factcheck: 'AI FactCheck', assistant: 'AI Assistant · Demo' }
 const shots = '../docs/audits/single-application-screenshots'
 
 async function mock(page: Page, initialRole: Role) {
@@ -19,6 +19,55 @@ async function mock(page: Page, initialRole: Role) {
   let activeId = id
   let signed = false
   const requests: string[] = []
+  await page.route('**/api/factcheck/model-info', async (route) => {
+    await route.fulfill({
+      json: {
+        model_version: '2026.12.13-v1',
+        preprocess_version: 'id-clean-v1',
+        dataset_version: 'seed-id-v1',
+        sample_count: 120,
+        limitations: 'Baseline TF-IDF + Calibrated Linear SVM.',
+        models: {
+          claim_type: { model_id: 'claim-svm', method: 'tfidf_calibrated_linear_svm', metrics: { holdout: { accuracy: 0.77, macro_f1: 0.75 } } },
+          hoax_risk: { model_id: 'hoax-svm', method: 'tfidf_calibrated_linear_svm', metrics: { holdout: { accuracy: 1, macro_f1: 1 } } },
+        },
+        connectors: { supabase_corpus: true, google_factcheck_api: false, youtube_api: false, gemini_verifier: false },
+      },
+    })
+  })
+  await page.route('**/api/factcheck/verify', async (route) => {
+    await route.fulfill({
+      json: {
+        id: '77777777-7777-4777-8777-777777777777',
+        persisted: false,
+        persistence_note: null,
+        input_mode: 'text',
+        redacted_input: 'Delapan ruas Jalur Rimbun tercatat selesai pada semester kedua.',
+        source_url: null,
+        extracted_source: null,
+        claim_type: 'factual_claim',
+        verdict: 'Belum Cukup Bukti',
+        verdict_reason: 'Belum ditemukan bukti yang relevan pada korpus uji.',
+        limitations: 'Pengujian antarmuka sintetis.',
+        needs_human_review: true,
+        verifier_mode: 'abstention_no_evidence',
+        nlp_signals: {
+          claim_type: 'factual_claim',
+          claim_confidence: 0.9,
+          hoax_risk_label: 'neutral_claim',
+          hoax_risk_score: 0.05,
+          model_id: 'claim-svm',
+          method: 'tfidf_calibrated_linear_svm',
+          model_version: '2026.12.13-v1',
+          preprocess_version: 'id-clean-v1',
+          dataset_version: 'seed-id-v1',
+          segments: ['Delapan ruas Jalur Rimbun tercatat selesai pada semester kedua'],
+        },
+        evidences: [],
+        stages: [{ name: 'Verifikasi bukti & putusan', status: 'done', detail: 'Putusan: Belum Cukup Bukti.' }],
+      },
+    })
+  })
   await page.route('https://aspirasilens-test.invalid/**', async (route) => {
     const url = new URL(route.request().url())
     const method = url.pathname.split('/').at(-1)!
@@ -87,6 +136,7 @@ test('alur publik, simulasi, katalog, pencarian, history, dan alias tetap kanoni
   await expect(shell).toHaveAttribute('data-test-persisted', 'yes')
   await expect(page.getByRole('button', { name: 'Tutup sidebar' })).toBeVisible()
   const beforeFeature = requests.length
+  await page.getByLabel('Pernyataan atau klaim yang ingin diperiksa').fill('Delapan ruas Jalur Rimbun tercatat selesai pada semester kedua.')
   await page.getByRole('button', { name: 'Periksa klaim' }).click()
   await expect(page.getByRole('button', { name: 'Periksa klaim' })).toBeEnabled()
   expect(requests).toHaveLength(beforeFeature)

@@ -61,3 +61,14 @@ Gunakan profil browser atau tab terpisah untuk mencoba beberapa akun. Sesi login
 - Jika skrip gagal, transaksinya bersifat atomik. Jika sesi editor masih dalam transaksi gagal, jalankan `rollback;` di sesi yang sama.
 - Untuk kembali ke demonstrasi, buka beranda preview. Untuk menangguhkan akses API setelah migrasi berhasil, cabut hak EXECUTE pada kesembilan fungsi `public.al_*` yang tercantum di skrip dari `anon` dan `authenticated`. Simpan tabel serta riwayatnya. Menghapus tabel atau mengulang migrasi bukan prosedur pemulihan.
 
+## 6. Ekstensi AI FactCheck (`002_factcheck.sql`)
+
+Setelah `001_integrasi.sql` terpasang, buka [002_factcheck.sql](002_factcheck.sql) dan jalankan sekali di **SQL Editor** Supabase. Skrip ini bersifat aditif (tidak mengubah tabel dari `001_integrasi.sql`) dan menambahkan:
+
+- Tabel privat `al_core.factcheck_runs`, `al_core.factcheck_evidences`, dan `al_core.model_registry` (RLS *default-deny*).
+- Indeks pencarian teks penuh (`simple`) untuk `al_core.content` dan `al_core.aspirations`.
+- Lima fungsi RPC publik: `al_factcheck_search_corpus`, `al_factcheck_save`, `al_factcheck_list`, `al_factcheck_detail`, dan `al_factcheck_review` (khusus Moderator/Administrator).
+
+Untuk menonaktifkan ekstensi FactCheck tanpa menghapus data riwayat, cabut hak `EXECUTE` pada kelima fungsi `public.al_factcheck_*` dari `anon` dan `authenticated`.
+
+

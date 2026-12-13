@@ -20,6 +20,12 @@ export default defineConfig({
   server: {
     host: 'localhost',
     port: 5173,
+    proxy: {
+      '/api/factcheck': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
     fs: { strict: true },
     watch: { ignored: ['**/review/**', '**/test-results/**', '**/playwright-report/**', '**/tests/**', '**/*.spec.ts', '**/*.md'] },
   },

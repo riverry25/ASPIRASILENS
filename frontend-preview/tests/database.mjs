@@ -86,8 +86,95 @@ try {
   await assert.rejects(() => db.exec(sql))
   await db.exec('rollback')
   assert.equal((await query('select count(*) n from al_core.aspirations'))[0].n, 1)
+
+  // Task 1: Uji migrasi aditif 002_factcheck.sql
+  const sqlFactcheck = await readFile(new URL('../supabase/002_factcheck.sql', import.meta.url), 'utf8')
+  await db.exec(sqlFactcheck)
+
+  // Tambahkan 1 aspirasi privat (status menunggu) untuk memastikan tidak bocor ke korpus FactCheck
+  const privateAspId = '44444444-4444-4444-8444-444444444444'
+  await as(0)
+  await query('select public.al_submit($1,$2,$3,$4,$5)', [
+    privateAspId,
+    'Rahasia jalur terang privat',
+    'Laporan privat jalur terang yang belum disetujui publikasi tidak boleh muncul.',
+    'Bandung',
+    'Infrastruktur',
+  ])
+
+  // Pencarian korpus oleh pengunjung: harus menemukan program & artikel publik, TIDAK menemukan aspirasi menunggu
+  await as(-1)
+  const corpus = await query("select * from public.al_factcheck_search_corpus('jalur terang lampu penyeberangan', 10)")
+  assert.ok(corpus.some((row) => row.source_kind === 'program' && row.title === 'Jalur terang'))
+  assert.ok(corpus.some((row) => row.source_kind === 'aspirasi_publik' && row.source_ref_id === id))
+  assert.ok(!corpus.some((row) => row.source_ref_id === privateAspId), 'Aspirasi privat tidak boleh bocor ke korpus')
+
+  // Simpan pemeriksaan FactCheck secara atomik dengan 1 bukti
+  const runId = '55555555-5555-4555-8555-555555555555'
+  await as(0)
+  const saved = await query(
+    `select public.al_factcheck_save($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11) as id`,
+    [
+      runId,
+      'text',
+      'Program Jalur terang sudah menyelesaikan tiga dari lima ruas pada Semester II.',
+      null,
+      'factual_claim',
+      'Didukung',
+      'Data register program mencatat realisasi 3 dari 5 ruas pada Semester II.',
+      'Verifikasi terbatas pada korpus internal terpublikasi.',
+      JSON.stringify({ model_id: 'claim-svm-v1', method: 'tfidf_linear_svm' }),
+      JSON.stringify([
+        {
+          source_kind: 'program',
+          source_ref_id: programId,
+          title: 'Jalur terang',
+          publisher: 'Register Program AspirasiLens',
+          url: '/program',
+          published_at: null,
+          excerpt: 'Target 5 ruas, realisasi 3 ruas pada Semester II.',
+          relation: 'Pendukung',
+          relevance_score: 0.91,
+          scope_note: 'Data indikator program pemerintah di Supabase.',
+        },
+      ]),
+      true,
+    ],
+  )
+  assert.equal(saved[0].id, runId)
+
+  // Pengunjung bisa membaca detail & riwayat tanpa UUID pribadi
+  await as(-1)
+  const listFc = await query('select * from public.al_factcheck_list(0, false)')
+  assert.equal(listFc.length, 1)
+  assert.equal(listFc[0].review_status, 'menunggu_tinjauan')
+  const detailFc = (await query('select public.al_factcheck_detail($1) as d', [runId]))[0].d
+  assert.equal(detailFc.verdict, 'Didukung')
+  assert.equal(detailFc.evidences.length, 1)
+  assert.equal(detailFc.requester_id, undefined)
+
+  // Non-moderator ditolak meninjau atau melihat antrean moderasi
+  await assert.rejects(() => query("select public.al_factcheck_review($1,'terverifikasi','Sudah diperiksa publik.')", [runId]))
+  assert.deepEqual(await query('select * from public.al_factcheck_list(0, true)'), [])
+
+  // Moderator dapat melihat antrean tinjauan dan memverifikasi hasil
+  await as(2)
+  assert.equal((await query('select * from public.al_factcheck_list(0, true)')).length, 1)
+  await query("select public.al_factcheck_review($1,'terverifikasi','Cocok dengan register program Semester II.',null)", [runId])
+  const reviewedFc = (await query('select public.al_factcheck_detail($1) as d', [runId]))[0].d
+  assert.equal(reviewedFc.review_status, 'terverifikasi')
+
+  // Akses langsung ke tabel privat al_core.factcheck_runs harus ditolak
+  await assert.rejects(() => query('select * from al_core.factcheck_runs'))
+
+  // Pengulangan migrasi 002_factcheck.sql harus gagal aman (atomik)
+  await db.exec('reset role')
+  await assert.rejects(() => db.exec(sqlFactcheck))
+  await db.exec('rollback')
+  assert.equal((await query('select count(*) n from al_core.factcheck_runs'))[0].n, 1)
+
   console.log(
-    'PASS: migration, grants, identity, publication, jurisdiction, history, catalog, aggregate and safe repeat.',
+    'PASS: migration 001+002, grants, identity, publication, jurisdiction, history, catalog, factcheck corpus/review and safe repeat.',
   )
 } finally {
   await db.close()

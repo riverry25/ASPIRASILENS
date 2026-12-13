@@ -186,3 +186,151 @@ test('register program dan jurnal membuka publikasi tanpa riwayat aspirasi', asy
   await expect(page.locator('article time')).toHaveAttribute('datetime', article.updated_at)
   await expect(page.getByRole('table')).toHaveCount(0)
 })
+
+test('AI FactCheck terhubung menjalankan verifikasi dinamis, menampilkan bukti, riwayat, dan tinjauan moderator', async ({ page }) => {
+  let reviewSubmitted: Record<string, unknown> | undefined
+  const runId = '66666666-6666-4666-8666-666666666666'
+  const verifyPayload = {
+    id: runId,
+    persisted: true,
+    persistence_note: null,
+    input_mode: 'text',
+    redacted_input: 'Delapan dari 12 ruas Jalur Rimbun tercatat selesai pada Semester II.',
+    source_url: null,
+    extracted_source: null,
+    claim_type: 'factual_claim',
+    verdict: 'Didukung',
+    verdict_reason: 'Register program mencatat realisasi 8 dari 12 ruas pada Semester II.',
+    limitations: 'Verifikasi terbatas pada korpus publik yang tersedia.',
+    needs_human_review: true,
+    verifier_mode: 'local_deterministic',
+    nlp_signals: {
+      claim_type: 'factual_claim',
+      claim_confidence: 0.91,
+      hoax_risk_label: 'neutral_claim',
+      hoax_risk_score: 0.08,
+      model_id: 'claim_type-svm-2026.12.13-v1',
+      method: 'tfidf_calibrated_linear_svm',
+      model_version: '2026.12.13-v1',
+      preprocess_version: 'id-clean-v1',
+      dataset_version: 'seed-id-v1',
+      segments: ['Delapan dari 12 ruas Jalur Rimbun tercatat selesai pada Semester II'],
+      model_note: 'Model baseline TF-IDF + Calibrated Linear SVM.',
+    },
+    evidences: [
+      {
+        source_kind: 'program',
+        source_ref_id: '33333333-3333-4333-8333-333333333333',
+        title: 'Jalur Rimbun',
+        publisher: 'Register Program AspirasiLens',
+        url: '/program',
+        published_at: '2026-12-06T00:00:00Z',
+        excerpt: 'Target: 12 ruas, Realisasi: 8 ruas, Periode: Semester II.',
+        relation: 'Pendukung',
+        relevance_score: 0.92,
+        scope_note: 'Indikator program pemerintah terpublikasi.',
+      },
+    ],
+    stages: [{ name: 'Verifikasi bukti & putusan', status: 'done', detail: 'Putusan: Didukung.' }],
+  }
+
+  await page.route('**/api/factcheck/model-info', async (route) => {
+    await route.fulfill({
+      json: {
+        model_version: '2026.12.13-v1',
+        preprocess_version: 'id-clean-v1',
+        dataset_version: 'seed-id-v1',
+        sample_count: 120,
+        limitations: 'Baseline TF-IDF + Linear SVM.',
+        models: {
+          claim_type: { model_id: 'claim_type-svm', method: 'tfidf_calibrated_linear_svm', metrics: { holdout: { accuracy: 0.77, macro_f1: 0.75 } } },
+          hoax_risk: { model_id: 'hoax_risk-svm', method: 'tfidf_calibrated_linear_svm', metrics: { holdout: { accuracy: 1, macro_f1: 1 } } },
+        },
+        connectors: { supabase_corpus: true, google_factcheck_api: false, youtube_api: false, gemini_verifier: false },
+      },
+    })
+  })
+  await page.route('**/api/factcheck/verify', async (route) => {
+    await route.fulfill({ json: verifyPayload })
+  })
+  await page.route('**/auth/v1/**', async (route) => {
+    await route.fulfill({
+      json: {
+        access_token: 'mod-token',
+        refresh_token: 'mod-refresh',
+        token_type: 'bearer',
+        expires_in: 3600,
+        user: { id: '22222222-2222-4222-8222-222222222222', email: 'mod@example.invalid', aud: 'authenticated', app_metadata: {}, user_metadata: {} },
+      },
+    })
+  })
+  let signedIn = false
+  await page.route('**/rest/v1/rpc/**', async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop()
+    if (name === 'al_factcheck_review') {
+      reviewSubmitted = route.request().postDataJSON()
+      return route.fulfill({ json: null })
+    }
+    if (name === 'al_account') return route.fulfill({ json: { role: signedIn ? 'Moderator' : 'Pengunjung', alias: signedIn ? 'Moderator Uji' : null, region: null } })
+    if (name === 'al_factcheck_list') {
+      return route.fulfill({
+        json: [
+          {
+            id: runId,
+            input_mode: 'text',
+            input_text: verifyPayload.redacted_input,
+            claim_type: 'factual_claim',
+            verdict: 'Didukung',
+            review_status: reviewSubmitted ? 'terverifikasi' : 'menunggu_tinjauan',
+            evidence_count: 1,
+            created_at: '2026-12-13T06:00:00Z',
+          },
+        ],
+      })
+    }
+    if (name === 'al_factcheck_detail') {
+      return route.fulfill({
+        json: {
+          ...verifyPayload,
+          input_text: verifyPayload.redacted_input,
+          review_status: reviewSubmitted ? 'terverifikasi' : 'menunggu_tinjauan',
+          review_note: reviewSubmitted?.p_note ?? null,
+          created_at: '2026-12-13T06:00:00Z',
+        },
+      })
+    }
+    return route.fulfill({ json: [] })
+  })
+
+  await page.goto('/akun')
+  await page.getByLabel('Email', { exact: true }).fill('mod@example.invalid')
+  await page.getByLabel('Kata sandi').fill('sandi-moderator-uji')
+  signedIn = true
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click()
+  await expect(page.locator('.user-pill')).toContainText('Moderator Uji')
+  await page.getByRole('navigation', { name: 'Navigasi data terhubung' }).getByRole('link', { name: 'AI FactCheck', exact: true }).click()
+
+  await expect(page.getByText(/tfidf_calibrated_linear_svm/).first()).toBeVisible()
+  await page.getByLabel('Pernyataan atau klaim yang ingin diperiksa').fill(verifyPayload.redacted_input)
+  await page.getByRole('button', { name: 'Periksa klaim' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Didukung' })).toBeVisible()
+  await expect(page.getByText('Register Program AspirasiLens', { exact: true })).toBeVisible()
+  await page.getByLabel('Alasan tinjauan (8–1500 karakter)').fill('Sudah cocok dengan register program resmi Semester II.')
+  await page.getByRole('button', { name: 'Tandai terverifikasi' }).click()
+  await expect(page.getByText('Hasil pemeriksaan ditandai terverifikasi.')).toBeVisible()
+  expect(reviewSubmitted?.p_status).toBe('terverifikasi')
+})
+
+test('AI FactCheck tetap stabil dengan pesan jujur saat layanan backend lokal belum berjalan', async ({ page }) => {
+  await page.route('**/api/factcheck/**', (route) => route.abort('connectionrefused'))
+  await page.route('**/rest/v1/rpc/**', async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop()
+    if (name === 'al_account') return route.fulfill({ json: { role: 'Pengunjung', alias: null, region: null } })
+    if (name === 'al_factcheck_list') return route.fulfill({ status: 404, json: { code: 'PGRST202' } })
+    return route.fulfill({ json: [] })
+  })
+  await page.goto('/factcheck')
+  await expect(page.getByText(/Backend Python AI FactCheck belum terdeteksi/)).toBeVisible()
+  await expect(page.getByText(/002_factcheck\.sql/)).toBeVisible()
+})

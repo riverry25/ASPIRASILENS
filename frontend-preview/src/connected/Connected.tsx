@@ -40,7 +40,7 @@ import './connected.css'
 import './v3-studio.css'
 
 const Assistant = lazy(() => import('../research/Assistant'))
-const Factcheck = lazy(() => import('../research/Factcheck'))
+const LiveFactcheck = lazy(() => import('./LiveFactcheck'))
 const Transparency = lazy(() => import('../research/Transparency'))
 
 type NavItem = {
@@ -144,9 +144,9 @@ const pages: NavItem[] = [
   },
   {
     path: 'factcheck',
-    title: 'AI FactCheck · Demo',
-    section: 'Demonstrasi AI',
-    subtitle: 'Bandingkan klaim dengan dokumen contoh.',
+    title: 'AI FactCheck',
+    section: 'Verifikasi & AI',
+    subtitle: 'Verifikasi klaim berbasis bukti nyata dari korpus publik dan model NLP bahasa Indonesia.',
     icon: ScanSearch,
   },
   {
@@ -186,7 +186,7 @@ function Workspace({
     [cmdQuery, setCmdQuery] = useState(''),
     [error, setError] = useState('')
   const [memory, setMemory] = useState<Memory>({})
-  const simulation = scope === "factcheck" || scope === "assistant"
+  const simulation = scope === 'assistant'
   const { data: profile, error: readError } = useRead<Account>(uid === undefined ? null : 'al_account', {}, version + authRevision)
   const account = uid || !profile ? profile : { role: 'Pengunjung', region: null, alias: null }
   const active = pages.find((p) => p.path === scope)
@@ -414,12 +414,15 @@ function Workspace({
             ) : undefined} />
           ) : scope === 'kebutuhan' ? (
             <LiveNeeds />
+          ) : scope === 'factcheck' ? (
+            <Suspense fallback={<p role="status">Memuat AI FactCheck…</p>}>
+              <LiveFactcheck account={account} />
+            </Suspense>
           ) : simulation ? (
             <section aria-label="Fitur demonstrasi">
               <p className="notice">Fitur ini menggunakan data contoh. Hasilnya bukan verifikasi atau analisis aktual.</p>
               <Suspense fallback={<p role="status">Memuat fitur demonstrasi…</p>}>
-                {scope === 'factcheck' ? <Factcheck key={location.search} store={{ memory, setMemory }} />
-                  : <Assistant embedded store={{ memory, setMemory }} />}
+                <Assistant embedded store={{ memory, setMemory }} />
               </Suspense>
             </section>
           ) : scope === 'transparansi' ? (
