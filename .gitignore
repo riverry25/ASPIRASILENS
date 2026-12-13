@@ -4,6 +4,7 @@ docs/design-quality/
 frontend-preview/public/ref-01/
 frontend-preview/public/ref-02-1/
 frontend-preview/public/ref-02-3/
+frontend-preview/public/preview-selaras/
 
 # Keep only the 2 production NASA SRTM DEM rasters used by the main / atlas
 frontend-preview/public/ref-02-2/*
