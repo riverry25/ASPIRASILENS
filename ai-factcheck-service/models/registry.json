@@ -1,22 +1,25 @@
 {
-  "model_version": "2026.12.13-v1",
+  "model_version": "2026.12.13-v2",
   "preprocess_version": "id-clean-v1",
   "dataset_version": "seed-id-v1",
   "dataset_file": "seed_claim_hoax_id.jsonl",
   "dataset_sha256": "3638834c69e1539363c62227c691e57e940a2d17fbd45522eb37732591e38132",
   "sample_count": 120,
+  "complaints_dataset_file": "seed_youtube_complaints_id.jsonl",
+  "complaints_dataset_sha256": "6d7b74eb80c020875648f6cadab97f1933ea616a50a21f7831d18e604b4ddd0d",
+  "complaints_sample_count": 100,
   "sklearn_version": "1.10.0",
-  "trained_at": "2026-12-13T06:53:22.768855+00:00",
-  "limitations": "Model baseline TF-IDF + Calibrated Linear SVM dilatih pada dataset awal terkurasi (120 sampel bahasa Indonesia). Bukan IndoBERT fine-tuned. Skor hoax_risk hanya mengukur pola bahasa sensasional/clickbait, bukan bukti kebenaran fakta.",
+  "trained_at": "2026-12-13T07:47:38.941303+00:00",
+  "limitations": "Model baseline TF-IDF + Calibrated Linear SVM dilatih pada dataset awal terkurasi bahasa Indonesia (120 sampel klaim/hoaks + 100 sampel komentar keluhan YouTube). Bukan IndoBERT fine-tuned. Skor hoax_risk mengukur pola bahasa sensasional/clickbait, bukan bukti kebenaran fakta.",
   "models": {
     "claim_type": {
-      "model_id": "claim_type-svm-2026.12.13-v1",
+      "model_id": "claim_type-svm-2026.12.13-v2",
       "task": "claim_type",
       "method": "tfidf_calibrated_linear_svm",
-      "model_version": "2026.12.13-v1",
+      "model_version": "2026.12.13-v2",
       "preprocess_version": "id-clean-v1",
-      "artifact_file": "claim_type_svm_2026.12.13-v1.joblib",
-      "artifact_sha256": "02adc89af677622fe5747e709b004f7048f4c5a2ff9096ecf53f00094491706a",
+      "artifact_file": "claim_type_svm_2026.12.13-v2.joblib",
+      "artifact_sha256": "76116e0faeb19ee1a49eda7bc8a3a90b1156c520812f8860ad90bfe2ff294209",
       "labels": [
         "factual_claim",
         "opinion",
@@ -97,13 +100,13 @@
       "status": "approved"
     },
     "hoax_risk": {
-      "model_id": "hoax_risk-svm-2026.12.13-v1",
+      "model_id": "hoax_risk-svm-2026.12.13-v2",
       "task": "hoax_risk",
       "method": "tfidf_calibrated_linear_svm",
-      "model_version": "2026.12.13-v1",
+      "model_version": "2026.12.13-v2",
       "preprocess_version": "id-clean-v1",
-      "artifact_file": "hoax_risk_svm_2026.12.13-v1.joblib",
-      "artifact_sha256": "e51b97f7a536bca1fded25042a111815e41f3ae812e23a77ebd01a21ab2e5ad5",
+      "artifact_file": "hoax_risk_svm_2026.12.13-v2.joblib",
+      "artifact_sha256": "a2b2f18087328ae05fcfe07880a08e6f23a44cb7e9381033afdac38b0f96a59a",
       "labels": [
         "neutral_claim",
         "misinfo_pattern"
@@ -164,6 +167,78 @@
         "tfidf_calibrated_linear_svm": {
           "macro_f1": 1.0,
           "accuracy": 1.0
+        }
+      },
+      "status": "approved"
+    },
+    "comment_intent": {
+      "model_id": "comment_intent-svm-2026.12.13-v2",
+      "task": "comment_intent",
+      "method": "tfidf_calibrated_linear_svm",
+      "model_version": "2026.12.13-v2",
+      "preprocess_version": "id-clean-v1",
+      "artifact_file": "comment_intent_svm_2026.12.13-v2.joblib",
+      "artifact_sha256": "4fd3f0bc138567e2875ee5105ccc8cbc83c9d389404502b2a69421dc3cdde96b",
+      "labels": [
+        "non_complaint_noise",
+        "citizen_complaint"
+      ],
+      "split": {
+        "train_count": 75,
+        "holdout_count": 25,
+        "seed": 42
+      },
+      "metrics": {
+        "holdout": {
+          "accuracy": 0.88,
+          "macro_f1": 0.8792,
+          "weighted_f1": 0.8796,
+          "labels": [
+            "non_complaint_noise",
+            "citizen_complaint"
+          ],
+          "per_class": {
+            "non_complaint_noise": {
+              "precision": 0.9091,
+              "recall": 0.8333,
+              "f1": 0.8696,
+              "support": 12
+            },
+            "citizen_complaint": {
+              "precision": 0.8571,
+              "recall": 0.9231,
+              "f1": 0.8889,
+              "support": 13
+            }
+          },
+          "confusion_matrix": [
+            [
+              10,
+              2
+            ],
+            [
+              1,
+              12
+            ]
+          ]
+        }
+      },
+      "comparisons": {
+        "baseline_majority": {
+          "macro_f1": 0.3243,
+          "accuracy": 0.48
+        },
+        "baseline_lexicon": {
+          "macro_f1": 0.8792,
+          "accuracy": 0.88
+        },
+        "tfidf_multinomial_nb": {
+          "macro_f1": 0.88,
+          "accuracy": 0.88
+        },
+        "tfidf_calibrated_linear_svm": {
+          "macro_f1": 0.8792,
+          "accuracy": 0.88
         }
       },
       "status": "approved"

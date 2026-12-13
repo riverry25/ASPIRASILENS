@@ -124,3 +124,43 @@ def lexicon_hoax_risk_predict(text: str) -> str:
     if score >= 1 or (text.count("!") >= 2 and any(w in low for w in ("gratis", "resmi", "darurat", "awas"))):
         return "misinfo_pattern"
     return "neutral_claim"
+
+
+def lexicon_complaint_predict(text: str) -> str:
+    """Baseline rule-based/lexicon untuk membedakan keluhan layanan warga dari sapaan/noise YouTube."""
+    low = (text or "").lower()
+    complaint_terms = (
+        "rusak", "berlubang", "banjir", "mampet", "tersumbat", "mati", "padam", "retak",
+        "bocor", "ambruk", "sampah", "macet", "pungli", "pungutan liar", "parkir liar",
+        "antrean", "antre", "belum cair", "belum diperbaiki", "mangkrak", "limbah", "keruh",
+        "tolong cek", "tolong perbaiki", "mohon perhatian", "keluhan", "jalan", "pdam",
+        "puskesmas", "bansos", "jembatan", "drainase", "tanggul", "lampu", "sekolah", "pupuk",
+    )
+    if any(t in low for t in complaint_terms):
+        return "citizen_complaint"
+    return "non_complaint_noise"
+
+
+TOPIC_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
+    ("Infrastruktur", ("jalan", "jembatan", "trotoar", "lampu", "gorong", "aspal", "tanggul", "irigasi", "lubang", "tol")),
+    ("Kesehatan", ("puskesmas", "rumah sakit", "rsud", "bpjs", "obat", "bidan", "dokter", "klinik", "vaksin")),
+    ("Pendidikan", ("sekolah", "sd", "smp", "guru", "kelas", "beasiswa", "seragam", "murid", "belajar")),
+    ("Lingkungan", ("sampah", "banjir", "drainase", "limbah", "sungai", "polusi", "pohon", "asap", "tps")),
+    ("Pelayanan Publik", ("ktp", "pdam", "listrik", "air bersih", "antrean", "loket", "pungli", "parkir", "pengaduan", "desa", "kelurahan")),
+    ("Sosial & Bantuan", ("bansos", "bantuan", "sembako", "beras", "bedah rumah", "longsor", "lansia")),
+    ("Ekonomi & Pangan", ("pupuk", "petani", "umkm", "pedagang", "pasar", "harga", "minyak", "panen")),
+]
+
+
+def infer_topic_hint(text: str) -> str | None:
+    """Berikan saran kategori topik layanan publik dari teks keluhan warga."""
+    low = (text or "").lower()
+    best_topic: str | None = None
+    best_hits = 0
+    for topic, kws in TOPIC_KEYWORDS:
+        hits = sum(1 for kw in kws if kw in low)
+        if hits > best_hits:
+            best_hits = hits
+            best_topic = topic
+    return best_topic if best_hits > 0 else None
+

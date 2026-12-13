@@ -56,3 +56,30 @@ def test_train_and_inference_with_hash_integrity(tmp_path: Path):
     artifact_file.write_bytes(artifact_file.read_bytes() + b"tampered")
     with pytest.raises(ValueError, match="hash"):
         NlpInferenceService(tmp_path)
+
+
+def test_complaint_classifier_separates_citizen_complaints_from_youtube_noise(tmp_path: Path):
+    dataset = Path(__file__).resolve().parents[1] / "data" / "seed_claim_hoax_id.jsonl"
+    complaints_ds = Path(__file__).resolve().parents[1] / "data" / "seed_youtube_complaints_id.jsonl"
+    train_and_register(dataset, tmp_path, complaints_dataset_path=complaints_ds)
+
+    svc = NlpInferenceService(tmp_path)
+    complaint = svc.classify_complaint(
+        "Kang Dedi jalanan di daerah Bandung rusak banyak sudah berbulan-bulan belum diperbaiki"
+    )
+    assert complaint.is_complaint is True
+    assert complaint.label == "citizen_complaint"
+    assert complaint.complaint_score >= 0.5
+    assert complaint.topic_hint == "Infrastruktur"
+
+    noise_greeting = svc.classify_complaint("Hadir pak! Sehat selalu kang, mantap banget videonya!")
+    assert noise_greeting.is_complaint is False
+    assert noise_greeting.label == "non_complaint_noise"
+
+    noise_spam = svc.classify_complaint("Pertamax gan, mampir channel saya yuk subrek balik!")
+    assert noise_spam.is_complaint is False
+
+    # Regresi: keluhan lapangan warga tidak boleh salah dianggap opini murni
+    pred_field = svc.predict("kang dedi jalanan di daerah bandung rusak banyak")
+    assert pred_field.claim_type != "opinion"
+

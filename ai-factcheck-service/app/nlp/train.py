@@ -21,11 +21,12 @@ from sklearn.svm import LinearSVC
 from app.nlp.preprocess import (
     PREPROCESS_VERSION,
     lexicon_claim_type_predict,
+    lexicon_complaint_predict,
     lexicon_hoax_risk_predict,
     normalize_id,
 )
 
-MODEL_VERSION = "2026.12.13-v1"
+MODEL_VERSION = "2026.12.13-v2"
 RANDOM_SEED = 42
 
 
@@ -162,7 +163,12 @@ def _train_single_task(
     }
 
 
-def train_and_register(dataset_path: Path, output_dir: Path, dataset_version: str = "seed-id-v1") -> dict[str, Any]:
+def train_and_register(
+    dataset_path: Path,
+    output_dir: Path,
+    dataset_version: str = "seed-id-v1",
+    complaints_dataset_path: Path | None = None,
+) -> dict[str, Any]:
     output_dir.mkdir(parents=True, exist_ok=True)
     rows = load_dataset(dataset_path)
     dataset_hash = sha256_file(dataset_path)
@@ -182,6 +188,30 @@ def train_and_register(dataset_path: Path, output_dir: Path, dataset_version: st
         output_dir=output_dir,
     )
 
+    models_map: dict[str, Any] = {
+        "claim_type": claim_entry,
+        "hoax_risk": hoax_entry,
+    }
+
+    default_complaints = dataset_path.parent / "seed_youtube_complaints_id.jsonl"
+    comp_path = complaints_dataset_path or (default_complaints if default_complaints.exists() else None)
+    complaints_meta: dict[str, Any] = {}
+    if comp_path and comp_path.exists():
+        comp_rows = load_dataset(comp_path)
+        complaint_entry = _train_single_task(
+            rows=comp_rows,
+            target_key="comment_intent",
+            labels=["non_complaint_noise", "citizen_complaint"],
+            lexicon_fn=lexicon_complaint_predict,
+            output_dir=output_dir,
+        )
+        models_map["comment_intent"] = complaint_entry
+        complaints_meta = {
+            "complaints_dataset_file": comp_path.name,
+            "complaints_dataset_sha256": sha256_file(comp_path),
+            "complaints_sample_count": len(comp_rows),
+        }
+
     registry = {
         "model_version": MODEL_VERSION,
         "preprocess_version": PREPROCESS_VERSION,
@@ -189,16 +219,15 @@ def train_and_register(dataset_path: Path, output_dir: Path, dataset_version: st
         "dataset_file": dataset_path.name,
         "dataset_sha256": dataset_hash,
         "sample_count": len(rows),
+        **complaints_meta,
         "sklearn_version": sklearn.__version__,
         "trained_at": datetime.now(timezone.utc).isoformat(),
         "limitations": (
-            "Model baseline TF-IDF + Calibrated Linear SVM dilatih pada dataset awal terkurasi (120 sampel bahasa Indonesia). "
-            "Bukan IndoBERT fine-tuned. Skor hoax_risk hanya mengukur pola bahasa sensasional/clickbait, bukan bukti kebenaran fakta."
+            "Model baseline TF-IDF + Calibrated Linear SVM dilatih pada dataset awal terkurasi bahasa Indonesia "
+            "(120 sampel klaim/hoaks + 100 sampel komentar keluhan YouTube). Bukan IndoBERT fine-tuned. "
+            "Skor hoax_risk mengukur pola bahasa sensasional/clickbait, bukan bukti kebenaran fakta."
         ),
-        "models": {
-            "claim_type": claim_entry,
-            "hoax_risk": hoax_entry,
-        },
+        "models": models_map,
     }
 
     registry_path = output_dir / "registry.json"
@@ -209,19 +238,27 @@ def train_and_register(dataset_path: Path, output_dir: Path, dataset_version: st
 def main() -> None:
     parser = argparse.ArgumentParser(description="Latih model NLP FactCheck AspirasiLens secara reproducible.")
     parser.add_argument("--dataset", type=Path, default=Path(__file__).resolve().parents[2] / "data" / "seed_claim_hoax_id.jsonl")
+    parser.add_argument("--complaints-dataset", type=Path, default=Path(__file__).resolve().parents[2] / "data" / "seed_youtube_complaints_id.jsonl")
     parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parents[2] / "models")
     parser.add_argument("--dataset-version", type=str, default="seed-id-v1")
     args = parser.parse_args()
 
-    result = train_and_register(args.dataset, args.output, args.dataset_version)
+    result = train_and_register(
+        args.dataset,
+        args.output,
+        args.dataset_version,
+        complaints_dataset_path=args.complaints_dataset,
+    )
     print(
         json.dumps(
             {
                 "status": "trained",
                 "model_version": result["model_version"],
                 "sample_count": result["sample_count"],
+                "complaints_sample_count": result.get("complaints_sample_count", 0),
                 "claim_type_macro_f1": result["models"]["claim_type"]["metrics"]["holdout"]["macro_f1"],
                 "hoax_risk_macro_f1": result["models"]["hoax_risk"]["metrics"]["holdout"]["macro_f1"],
+                "comment_intent_macro_f1": result["models"].get("comment_intent", {}).get("metrics", {}).get("holdout", {}).get("macro_f1"),
             },
             indent=2,
         )
