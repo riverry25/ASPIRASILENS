@@ -121,7 +121,8 @@ test('alur publik, simulasi, katalog, pencarian, history, dan alias tetap kanoni
   await page.goto('/')
   await expect(page.getByText('1 dari 1 laporan pada arsip publik')).toBeVisible()
   await expectCanonicalLinks(page)
-  await expect(page.getByRole('link', { name: 'Sampaikan aspirasi', exact: true }).first()).toHaveAttribute('href', '/aspirasi/baru')
+  await expect(page.getByRole('link', { name: /Sampaikan aspirasi/i }).first()).toHaveAttribute('href', '/aspirasi/baru')
+  await page.getByRole('button', { name: 'Buka menu navigasi' }).click()
   await page.getByRole('link', { name: /Dasbor terhubung/ }).click()
   await expect(page.locator('.kpi-val').first()).toHaveText('1')
   const shell = page.locator('[data-app-shell="main"]')
@@ -141,6 +142,7 @@ test('alur publik, simulasi, katalog, pencarian, history, dan alias tetap kanoni
   }
   await expect(shell).toHaveAttribute('data-test-persisted', 'yes')
   await expect(page.getByRole('button', { name: 'Tutup sidebar' })).toBeVisible()
+  await expect.poll(() => requests.includes('al_factcheck_list')).toBe(true)
   const beforeFeature = requests.length
   await page.getByLabel('Pertanyaan atau klaim yang ingin diperiksa').fill('Delapan ruas Jalur Rimbun tercatat selesai pada semester kedua.')
   await page.getByRole('button', { name: 'Periksa klaim' }).click()

@@ -27,8 +27,8 @@ function textContrast(locator: Locator) {
 test('ajakan beranda, filter dasbor, dan navigasi aktif memiliki kontras teks yang cukup', async ({ page }) => {
   await page.route('https://aspirasilens-test.invalid/**', (route) => route.fulfill({ json: [] }))
   await page.goto('/')
-  const primary = page.getByRole('link', { name: 'Sampaikan aspirasi', exact: true }).first()
-  const secondary = page.getByRole('link', { name: 'Jelajahi atlas', exact: true })
+  const primary = page.getByRole('link', { name: /Sampaikan aspirasi/i }).first()
+  const secondary = page.getByRole('button', { name: 'Masuk Mode Eksplorasi', exact: true })
   await expect(primary).toBeVisible()
   expect(await textContrast(primary)).toBeGreaterThanOrEqual(4.5)
   expect(await textContrast(secondary)).toBeGreaterThanOrEqual(4.5)

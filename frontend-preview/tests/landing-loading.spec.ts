@@ -31,10 +31,8 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
     await cdp.send('Network.enable')
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
     let releaseData: () => void = () => {}
-    let releaseModule: () => void = () => {}
     let releaseMap: () => void = () => {}
     let dataGate: Promise<void>
-    let moduleGate: Promise<void>
     let mapGate: Promise<void>
     let outcome: 'success' | 'empty' | 'error' = 'success'
     await page.route('https://aspirasilens-test.invalid/**', async (route) => {
@@ -47,19 +45,15 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
       }
       await route.fulfill({ json: [] })
     })
-    await page.route('**/src/landing-lab/NationalMap.tsx*', async (route) => {
-      await moduleGate
-      await route.continue()
-    })
-    await page.route('**/indonesia-geo.json', async (route) => {
+    await page.route('**/indonesia-dem-lod0.png', async (route) => {
       await mapGate
       await route.abort('failed')
     })
 
-    const hero = page.locator('.ll-map-hero')
-    const mapSpace = hero.locator('.ll-map-space')
+    const hero = page.locator('.ref01-stage')
+    const mapSpace = hero.locator('.ref01-canvas-wrap')
     async function checkLayout() {
-      const opening = await hero.locator('.ll-opening').boundingBox()
+      const opening = await hero.locator('.ref02-presentation-hero').boundingBox()
       const heroBox = await hero.boundingBox()
       const figures = await page.locator('.ll-figures').first().boundingBox()
       const journey = await page.locator('#journey').boundingBox()
@@ -80,7 +74,6 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
     for (const result of ['success', 'empty', 'error'] as const) {
       outcome = result
       dataGate = new Promise((resolve) => { releaseData = resolve })
-      moduleGate = new Promise((resolve) => { releaseModule = resolve })
       mapGate = new Promise((resolve) => { releaseMap = resolve })
       try {
         if (result === 'success') await page.goto('/')
@@ -96,17 +89,16 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
           await expect(hero.getByRole('alert')).toContainText('Permintaan gagal')
         } else {
           if (result === 'success') {
-            await expect(hero.getByRole('status')).toContainText('Memuat atlas')
+            await expect(hero.locator('.ref01-latest')).toContainText(report.title)
             expect(await checkLayout()).toBe(height)
           }
-          releaseModule()
-          await expect(hero.getByRole('status')).toContainText('Memuat garis pantai')
+          await expect(hero.locator('canvas')).toBeVisible()
           expect(await checkLayout()).toBe(height)
           if (result === 'success') {
             await page.screenshot({ path: info.outputPath('after-map-loading.png') })
           }
           releaseMap()
-          await expect(hero.getByText('Daftar wilayah tersedia.')).toBeVisible()
+          await expect(hero.locator('.ref01-fallback img')).toBeVisible()
           await expect(page.locator('#pulse')).toContainText(
             result === 'success' ? '1 dari 1 laporan' : '0 dari 0 laporan',
           )
@@ -121,9 +113,45 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
         expect(cls).toBeLessThanOrEqual(0.1)
       } finally {
         releaseData()
-        releaseModule()
         releaseMap()
       }
     }
+  })
+}
+
+for (const width of [390, 1440]) {
+  test('kontrol peta dan laporan publik di beranda ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    const reports = Array.from({ length: 10 }, (_, index) => ({
+      ...report, id: 'kode-' + index, region: index ? 'Bandung' : 'Jakarta', stage: 'Ditanggapi',
+      history: [
+        { kind: 'disetujui', note: 'Catatan internal', date: report.created_at },
+        { kind: 'Ditanggapi', note: 'Survei dijadwalkan.', date: report.created_at },
+      ],
+    }))
+    await page.route('https://aspirasilens-test.invalid/**', route =>
+      route.fulfill({ json: route.request().url().endsWith('/al_list') ? reports : [] }))
+    await page.goto('/')
+    await page.locator('summary').filter({ hasText: 'Atur peta' }).click()
+    await page.locator('[data-layer="aspirasi"]').click()
+    await expect(page.locator('.ref02-marker[data-city="Bandung"]')).toContainText('9')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.ref02-carto-dock')).toBeHidden()
+    await page.getByRole('link', { name: 'Lihat laporan', exact: true }).click()
+    const cards = page.locator('.ll-report-grid article')
+    await expect(cards).toHaveCount(9)
+    await page.getByText('Tampilkan lebih banyak', { exact: true }).click()
+    await expect(cards).toHaveCount(10)
+    await cards.last().getByRole('button').click()
+    const detail = page.getByRole('dialog')
+    await expect(detail).toContainText('kode-9')
+    await expect(detail).toContainText('17.00 WIB')
+    await expect(detail).toContainText('Survei dijadwalkan.')
+    await expect(page.locator('#pulse')).not.toContainText('Catatan internal')
+    await page.keyboard.press('Escape')
+    await expect(detail).toBeHidden()
+    await page.locator('#pulse select[aria-label="Wilayah"]').selectOption('Jakarta')
+    await expect(cards).toHaveCount(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   })
 }

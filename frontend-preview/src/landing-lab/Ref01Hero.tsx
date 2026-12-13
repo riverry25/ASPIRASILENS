@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { Search, SlidersHorizontal, ArrowDown, ChevronUp } from 'lucide-react'
 import type { AtlasRecord } from './LivingAtlas'
 import {
   CAMERA_PRESETS,
@@ -36,6 +36,8 @@ export default function Ref01Hero({
   status?: ReactNode
   onPickCity: (city: string) => void
 }) {
+  const controls = useRef<HTMLDetailsElement>(null)
+  const latest = useRef({ rows, layer: 'topography' as TerrainLayer })
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const markerLayerRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<TerrainController | null>(null)
@@ -87,16 +89,25 @@ export default function Ref01Hero({
       onProjectMarkers: (markers: ProjectedMarker[]) => {
         const container = markerLayerRef.current
         if (!container) return
-        if (markers.length === 0) {
-          if (container.childElementCount) container.innerHTML = ''
-          return
-        }
-        container.innerHTML = markers
-          .map(
-            (c) =>
-              `<button type="button" class="ref02-marker" data-city="${c.city.replace(/"/g, '&quot;')}" style="left:${c.sx.toFixed(1)}px;top:${c.sy.toFixed(1)}px" aria-label="${c.city}: ${c.count} laporan (${c.category})"><span>${c.city}</span><b>${c.count}</b></button>`,
-          )
-          .join('')
+        markers.forEach(({ city, count, sx, sy }, index) => {
+          let button = container.children[index] as HTMLButtonElement | undefined
+          if (!button) {
+            button = document.createElement('button')
+            button.type = 'button'
+            button.className = 'ref02-marker'
+            button.append(document.createElement('span'), document.createElement('b'))
+            container.append(button)
+          }
+          if (button.dataset.city !== city || button.children[1].textContent !== String(count)) {
+            button.dataset.city = city
+            button.setAttribute('aria-label', city + ': ' + count + ' laporan')
+            button.children[0].textContent = city
+            button.children[1].textContent = String(count)
+          }
+          button.style.left = sx.toFixed(1) + 'px'
+          button.style.top = sy.toFixed(1) + 'px'
+        })
+        while (container.childElementCount > markers.length) container.lastElementChild?.remove()
       },
     })
       .then((ctrl) => {
@@ -109,7 +120,8 @@ export default function Ref01Hero({
           return
         }
         controllerRef.current = ctrl
-        ctrl.setLayer(layer)
+        ctrl.setRows(latest.current.rows)
+        ctrl.setLayer(latest.current.layer)
         window.__REF023_STATS__ = () => ctrl.getStats()
       })
       .catch(() => {
@@ -130,10 +142,12 @@ export default function Ref01Hero({
   }, [mode2D])
 
   useEffect(() => {
+    latest.current.rows = rows
     controllerRef.current?.setRows(rows)
   }, [rows])
 
   useEffect(() => {
+    latest.current.layer = layer
     controllerRef.current?.setLayer(layer)
     if (layer === 'topography' && markerLayerRef.current) {
       markerLayerRef.current.innerHTML = ''
@@ -141,11 +155,23 @@ export default function Ref01Hero({
   }, [layer])
 
   useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (controls.current && !controls.current.contains(event.target as Node)) controls.current.open = false
+    }
+    window.addEventListener('pointerdown', dismiss)
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false)
+      if (e.key !== 'Escape') return
+      setMenuOpen(false)
+      if (controls.current?.open) {
+        controls.current.open = false
+        controls.current.querySelector('summary')?.focus()
+      }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', dismiss)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [])
 
   function handleSearch(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -229,12 +255,6 @@ export default function Ref01Hero({
           </button>
         </div>
       </header>
-
-      {(status || mapError) && (
-        <div className="ref01-status-bar">
-          {status ?? <span role="status">Mode 2D aktif. Daftar wilayah tetap tersedia di bawah.</span>}
-        </div>
-      )}
 
       <div className={'ref02-presentation-hero' + (mode === 'exploration' ? ' is-dismissed' : '')}>
         <h1>
@@ -339,6 +359,12 @@ export default function Ref01Hero({
       )}
 
       <footer className="ref02-dock-stack">
+        {(status || mapError) && (
+          <div className="ref01-status-bar">
+            {status ?? <span role="status">Mode 2D aktif. Daftar wilayah tetap tersedia di bawah.</span>}
+          </div>
+        )}
+
         {layer !== 'topography' && (
           <div className="ref02-layer-legend" role="status" aria-live="polite">
             <strong>{activeLayerDef.label}</strong> · {matchedLayerRows.length} dari {rows.length} laporan aktif cocok —{' '}
@@ -347,66 +373,74 @@ export default function Ref01Hero({
         )}
 
         <div className="ref02-dock-row">
-          <div className="ref02-carto-dock" role="toolbar" aria-label="Kontrol kamera dan lapisan data peta">
-            <div className="ref02-dock-group" role="group" aria-label="Preset kamera">
-              {CAMERA_ORDER.map((ck) => (
+          <div className="ref02-actions">
+            <details ref={controls} className="ref02-settings">
+              <summary className="ref02-btn-ghost">
+                <SlidersHorizontal size={16} /> Atur peta <ChevronUp size={15} />
+              </summary>
+              <div className="ref02-carto-dock" role="toolbar" aria-label="Kontrol kamera dan lapisan data peta">
+                <div className="ref02-dock-group" role="group" aria-label="Preset kamera">
+                  {CAMERA_ORDER.map((ck) => (
+                    <button
+                      key={ck}
+                      type="button"
+                      className="ref02-seg-btn"
+                      data-cam={ck}
+                      aria-pressed={camPreset === ck && mode === 'presentation'}
+                      onClick={() => {
+                        setCamPreset(ck)
+                        controllerRef.current?.setCameraPreset(ck)
+                      }}
+                    >
+                      {CAMERA_PRESETS[ck].label}
+                    </button>
+                  ))}
+                </div>
+
+                <span className="ref02-compass" title="Orientasi Utara Geografis">
+                  U {headingDeg > 0 ? `+${headingDeg}` : headingDeg}°
+                </span>
+
                 <button
-                  key={ck}
                   type="button"
                   className="ref02-seg-btn"
-                  data-cam={ck}
-                  aria-pressed={camPreset === ck && mode === 'presentation'}
-                  onClick={() => {
-                    setCamPreset(ck)
-                    controllerRef.current?.setCameraPreset(ck)
-                  }}
+                  onClick={() => controllerRef.current?.returnToPresentation(camPreset)}
                 >
-                  {CAMERA_PRESETS[ck].label}
+                  Reset
                 </button>
-              ))}
-            </div>
 
-            <span className="ref02-compass" title="Orientasi Utara Geografis">
-              U {headingDeg > 0 ? `+${headingDeg}` : headingDeg}°
-            </span>
+                <span className="ref02-dock-divider" aria-hidden="true" />
 
-            <button
-              type="button"
-              className="ref02-seg-btn"
-              onClick={() => controllerRef.current?.returnToPresentation(camPreset)}
-            >
-              Reset
-            </button>
+                <div className="ref02-dock-group" role="group" aria-label="Lapisan data">
+                  {LAYER_ORDER.map((lk) => (
+                    <button
+                      key={lk}
+                      type="button"
+                      className="ref02-seg-btn ref02-layer-btn"
+                      data-layer={lk}
+                      aria-pressed={layer === lk}
+                      onClick={() => setLayer(lk)}
+                    >
+                      {DATA_LAYERS[lk].label}
+                    </button>
+                  ))}
+                </div>
 
-            <span className="ref02-dock-divider" aria-hidden="true" />
+                <span className="ref02-dock-divider" aria-hidden="true" />
 
-            <div className="ref02-dock-group" role="group" aria-label="Lapisan data">
-              {LAYER_ORDER.map((lk) => (
                 <button
-                  key={lk}
                   type="button"
-                  className="ref02-seg-btn ref02-layer-btn"
-                  data-layer={lk}
-                  aria-pressed={layer === lk}
-                  onClick={() => setLayer(lk)}
+                  className="ref02-seg-btn"
+                  aria-pressed={mode2D}
+                  onClick={() => setMode2D((v) => !v)}
                 >
-                  {DATA_LAYERS[lk].label}
+                  {mode2D ? '3D' : '2D'}
                 </button>
-              ))}
-            </div>
+              </div>
 
-            <span className="ref02-dock-divider" aria-hidden="true" />
-
-            <button
-              type="button"
-              className="ref02-seg-btn"
-              aria-pressed={mode2D}
-              onClick={() => setMode2D((v) => !v)}
-            >
-              {mode2D ? '3D' : '2D'}
-            </button>
+            </details>
+            <a className="ref02-btn-primary" href={status ? "#journey" : "#pulse"}>{status ? "Lanjut membaca" : "Lihat laporan"} <ArrowDown size={16} /></a>
           </div>
-
           <div className="ref02-dock-meta">{lodLabel}</div>
         </div>
       </footer>

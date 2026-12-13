@@ -345,8 +345,26 @@
   align-items: center;
   gap: 12px;
 }
-.ref02-carto-dock {
+.ref02-actions {
   grid-column: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.ref02-settings summary::-webkit-details-marker { display: none; }
+.ref02-settings[open] summary svg:last-child { transform: rotate(180deg); }
+.ref02-carto-dock {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  max-height: 40dvh;
+  overflow: auto;
+  justify-content: center;
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -465,11 +483,7 @@
 }
 
 .ref01-status-bar {
-  position: absolute;
-  top: 62px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 15;
+  text-align: center;
   padding: 5px 13px;
   border-radius: 999px;
   background: rgba(19, 34, 45, 0.88);
@@ -479,7 +493,7 @@
 
 @media (max-width: 960px) {
   .ref02-dock-row { grid-template-columns: 1fr; }
-  .ref02-carto-dock { grid-column: 1; justify-content: center; }
+  .ref02-actions { grid-column: 1; }
   .ref02-dock-meta { display: none; }
 }
 
@@ -501,6 +515,9 @@
   }
   .ref02-geo-inspector h2 { font-size: 14.5px; padding-bottom: 5px; }
   .ref02-insp-section p { font-size: 11px; line-height: 1.4; }
+  .ref02-layer-legend { border-radius: 12px; }
+  .ll .ref01-stage .ref02-actions > a,
+  .ll .ref01-stage .ref02-actions summary { padding-inline: 10px; min-height: 44px; }
   .ref02-dock-stack { left: 10px; right: 10px; bottom: 10px; }
   .ref02-carto-dock { width: 100%; justify-content: center; gap: 5px; padding: 6px; }
   .ref02-dock-group { flex-wrap: wrap; justify-content: center; max-width: 100%; }

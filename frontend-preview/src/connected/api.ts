@@ -16,6 +16,7 @@ export type Row = {
   region: string
   category: string
   publication: string
+  created_at?: string
   stage: string
   history: EventRow[]
 }

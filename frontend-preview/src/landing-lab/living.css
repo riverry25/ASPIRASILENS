@@ -1415,3 +1415,71 @@
 @media (max-width: 360px) {
   .ll-head-submit .ll-submit-object { display: none; }
 }
+
+.ll-report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 20px 32px;
+  margin-block: 16px 28px;
+}
+.ll-report-grid article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 18px;
+  border-block: 1px solid var(--rule);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.ll-report-grid article:hover { border-color: var(--accent); }
+.ll-report-grid h3 { font-size: clamp(27px, 2.3vw, 36px); }
+.ll-report-grid h3 button { text-align: left; padding: 0; letter-spacing: inherit; }
+.ll-report-grid h3 button::after { content: ""; position: absolute; inset: 0; }
+.ll-report-grid p, .ll-report-grid blockquote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.ll-report-grid blockquote {
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  font-size: 14px;
+  color: var(--muted);
+}
+.ll-report-grid footer, .ll-report-grid footer span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.ll-report-grid footer { width: 100%; margin-top: auto; flex-wrap: wrap; }
+.ll-report-grid footer strong { margin-right: auto; color: var(--accent); }
+.ll-report-grid time, .ll-report-detail time {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ll-report-grid small, .ll-report-detail small { text-transform: uppercase; letter-spacing: .08em; }
+.ll-report-detail {
+  margin: auto;
+  width: min(650px, 94vw);
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  border: 1px solid var(--rule);
+  padding: clamp(20px, 4vw, 44px);
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.ll-report-detail::backdrop { background: rgb(15 35 35 / 55%); }
+.ll-report-detail form { float: right; }
+.ll-report-detail form button { width: 44px; height: 44px; }
+.ll-report-detail h2 { font-size: clamp(30px, 4vw, 44px); margin-block: 14px; }
+.ll-report-detail p { margin-block: 12px; white-space: pre-wrap; }
+.ll-report-detail h3 { margin-top: 30px; font-size: 28px; }
+.ll-report-detail ol { border-left: 1px solid var(--rule); padding-left: 22px; margin-left: 6px; }
+.ll-report-detail li { list-style: disc; padding-bottom: 12px; }
+.ll-report-detail li::marker, .ll-report-detail a { color: var(--accent); }

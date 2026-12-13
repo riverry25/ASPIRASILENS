@@ -1,5 +1,5 @@
 import { useAllPublic, useRead } from "../connected/useRead";
-import { type Article } from "../connected/api";
+import type { Article, EventRow } from "../connected/api";
 import { rowDate } from "../connected/geoData";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -15,7 +15,11 @@ import { Figures, Pulse, Photo, Evidence, PublishedEvidence, End, Sources } from
 import Journey from "./Journey";
 import Ref01Hero from "./Ref01Hero";
 import "./living.css";
-export type AtlasRecord = Pick<Aspiration, "id" | "title" | "body" | "region" | "category" | "date"> & { status: string };
+export type AtlasRecord = Pick<Aspiration, "id" | "title" | "body" | "region" | "category" | "date"> & {
+  status: string;
+  createdAt?: string;
+  responses?: EventRow[];
+};
 
 const MapView = lazy(() => import("./NationalMap"));
 const Graph = lazy(() => import("./WordGraph"));
@@ -324,9 +328,10 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
               {status ? <AtlasFallback hero>{status}</AtlasFallback> : map}
             </div>
             )}
+            {content && <div id="pulse" tabIndex={-1}>{!status && pulse}</div>}
             <Figures rows={status ? undefined : rows} live={!!content} programCount={content?.programs?.length} />
             {!status && <>
-              {pulse}
+              {!content && pulse}
               {graph}
             </>}
             {content ? <>
@@ -469,7 +474,11 @@ function LiveEdition() {
   const programs = useRead<Article[]>("al_content", { p_kind: "program" }, version, true);
   const rows = useMemo(() => (reports.data ?? []).map((row) => ({
     id: row.id, title: row.title, body: row.body, region: row.region,
-    category: row.category, date: rowDate(row), status: row.stage,
+    category: row.category, date: rowDate(row), status: row.stage, createdAt: row.created_at,
+    // Owners can also receive private events from al_list. Only service actions are public.
+    responses: (row.history ?? []).filter(event =>
+      ["Ditanggapi", "Ditindaklanjuti", "Diselesaikan"].includes(event.kind)
+    ),
   })), [reports.data]);
   const error = reports.error || articles.error || programs.error;
   const status = reports.error ? <p role="alert">{reports.error}</p>

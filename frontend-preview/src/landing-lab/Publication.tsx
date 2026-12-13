@@ -1,8 +1,8 @@
 import type { AtlasRecord } from "./LivingAtlas";
 import type { Article } from "../connected/api";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, X, MessageCircle } from "lucide-react";
 import { articles, factCases, programs } from "../research/catalog";
 import {
   counts,
@@ -78,6 +78,81 @@ export function Figures({ rows, live, programCount }: { rows?: AtlasRecord[]; li
     </section>
   );
 }
+const stamp = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
+});
+
+function reportTime(value?: string) {
+  if (!value || Number.isNaN(Date.parse(value))) return "Waktu belum tersedia";
+  return stamp.format(new Date(value)) + " WIB";
+}
+
+function ReportGrid({ rows }: { rows: AtlasRecord[] }) {
+  const [limit, setLimit] = useState(9);
+  const [selected, select] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const report = rows.find(row => row.id === selected);
+  return (
+    <>
+      <div className="ll-report-grid">
+        {rows.slice(0, limit).map(row => (
+          <article key={row.id}>
+            <small>{row.region} · {row.category}</small>
+            <h3>
+              <button onClick={() => {
+                select(row.id);
+                dialog.current?.showModal();
+              }}>
+                {row.title}
+              </button>
+            </h3>
+            <time dateTime={row.createdAt}>{reportTime(row.createdAt)}</time>
+            <p>{row.body}</p>
+            {row.responses?.length ? (
+              <blockquote>
+                <strong>Instansi</strong> · {row.responses.at(-1)?.note}
+              </blockquote>
+            ) : null}
+            <footer>
+              <strong>{row.status}</strong>
+              <span><MessageCircle size={15} /> {row.responses?.length || 0} tanggapan</span>
+              <ArrowUpRight size={18} />
+            </footer>
+          </article>
+        ))}
+      </div>
+      {limit < rows.length && (
+        <button className="ll-cta" onClick={() => setLimit(limit + 9)}>Tampilkan lebih banyak</button>
+      )}
+      <dialog className="ll-report-detail" aria-labelledby="report-heading" ref={dialog}
+        onClose={() => select("")}>
+        <form method="dialog"><button aria-label="Tutup laporan"><X size={20} /></button></form>
+        {report && <>
+          <small>{report.region} · {report.category}</small>
+          <h2 id="report-heading">{report.title}</h2>
+          <strong>{report.status}</strong>
+          <p>Kode laporan · {report.id}</p>
+          <p>{report.body}</p>
+          <h3>Riwayat laporan</h3>
+          <ol>
+            <li><strong>Laporan masuk</strong><time>{reportTime(report.createdAt)}</time></li>
+            <li><strong>Disetujui untuk publikasi</strong></li>
+            {report.responses?.map((event, i) => (
+              <li key={i}>
+                <strong>Instansi · {event.kind}</strong>
+                <time>{reportTime(event.date)}</time>
+                <p>{event.note}</p>
+              </li>
+            ))}
+          </ol>
+          {!report.responses?.length && <p>Belum ada tanggapan instansi yang dipublikasikan.</p>}
+          <Link onClick={() => dialog.current?.close()} to={"/aspirasi?id=" + encodeURIComponent(report.id)}>Buka di Aspirasi Publik ↗</Link>
+        </>}
+      </dialog>
+    </>
+  );
+}
+
 export function Pulse({
   rows,
   city,
@@ -103,7 +178,7 @@ export function Pulse({
   if (city) query.set("wilayah", city);
   if (cat) query.set("kategori", cat);
   return (
-    <section id="pulse" className="ll-pulse">
+    <section id={live ? undefined : "pulse"} className="ll-pulse">
       <div className="ll-sect-head">
         <div>
           <div className="ll-kicker">Aspirasi publik{live ? "" : " · simulasi"}</div>
@@ -151,7 +226,7 @@ export function Pulse({
       <p className="ll-count" aria-live="polite">
         {filtered.length} dari {rows.length} laporan pada {live ? "arsip publik" : "arsip simulasi"}
       </p>
-      {first ? (
+      {live && first ? <ReportGrid key={JSON.stringify([city, cat])} rows={filtered} /> : first ? (
         <div className={"ll-stories " + (photo ? "with-photo" : "")}>
           {photo && <Photo bus />}
           <article>

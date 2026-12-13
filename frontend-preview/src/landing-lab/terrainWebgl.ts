@@ -366,7 +366,10 @@ export async function mountIndonesiaTerrain(
 
   loadImage('/ref-02-2/indonesia-dem-lod1.png', signal)
     .then((img) => {
-      if (!signal?.aborted) lod1 = createTexFromImg(img)
+      if (!signal?.aborted) {
+        lod1 = createTexFromImg(img)
+        if (targetCam.dist < 3.65) requestDraw()
+      }
     })
     .catch(() => {})
 
@@ -591,6 +594,7 @@ export async function mountIndonesiaTerrain(
   let explicitExploration = false
   let lastReportedMode: 'presentation' | 'exploration' = 'presentation'
   let lastReportedRegion = ''
+  let lastHeading = 0
 
   let dragging = false
   let dragButton = 0
@@ -606,6 +610,7 @@ export async function mountIndonesiaTerrain(
   }
   const onPointerMove = (e: PointerEvent) => {
     if (!dragging) return
+    requestDraw()
     const dx = e.clientX - lx
     const dy = e.clientY - ly
     lx = e.clientX
@@ -624,8 +629,8 @@ export async function mountIndonesiaTerrain(
   }
   const onContextMenu = (e: MouseEvent) => e.preventDefault()
   const onWheel = (e: WheelEvent) => {
-    // Allow normal page scrolling unless Ctrl/Shift is held or user is already in exploration mode
-    if (!explicitExploration && !e.ctrlKey && targetCam.dist >= 4.9 && e.deltaY > 0) return
+    if (!explicitExploration && !e.ctrlKey) return
+    requestDraw()
     e.preventDefault()
     targetCam.dist = Math.max(1.55, Math.min(6.2, targetCam.dist + e.deltaY * 0.0022))
     if (targetCam.dist < 3.85) explicitExploration = true
@@ -640,17 +645,23 @@ export async function mountIndonesiaTerrain(
 
   const buildMs = Math.round(performance.now() - t0)
   const frameTimes: number[] = []
-  let lastNow = performance.now()
+  let lastNow = 0
   let rafId = 0
   let disposed = false
 
   callbacks?.onLodChange?.('LOD0 · Nasional (1024×400 SRTM)')
 
+  let visible = true
+  function requestDraw() {
+    if (visible && !disposed && !rafId) rafId = requestAnimationFrame(renderFrame)
+  }
+
   function renderFrame(now: number) {
+    rafId = 0
     if (disposed) return
     const dt = Math.min(100, now - lastNow)
+    if (lastNow) frameTimes.push(dt)
     lastNow = now
-    frameTimes.push(dt)
     if (frameTimes.length > 45) frameTimes.shift()
 
     const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
@@ -683,7 +694,8 @@ export async function mountIndonesiaTerrain(
     const regionInfo = isExploring ? inferRegionFromWorld(targetCam.tx, targetCam.tz) : null
     const regionKey = regionInfo ? regionInfo.name : ''
     const headingDeg = Math.round((-cam.yaw * 180) / Math.PI)
-    if (callbacks?.onStateChange && (mode !== lastReportedMode || regionKey !== lastReportedRegion || dragging)) {
+    if (callbacks?.onStateChange && (mode !== lastReportedMode || regionKey !== lastReportedRegion || headingDeg !== lastHeading)) {
+      lastHeading = headingDeg
       lastReportedMode = mode
       lastReportedRegion = regionKey
       callbacks.onStateChange({ mode, region: regionInfo, headingDeg, dist: Number(cam.dist.toFixed(2)), lod: activeLodKey })
@@ -746,14 +758,34 @@ export async function mountIndonesiaTerrain(
       callbacks.onProjectMarkers(Array.from(byCity.values()))
     }
 
-    rafId = requestAnimationFrame(renderFrame)
+    const moving = Math.max(
+      Math.abs(cam.dist - targetCam.dist), Math.abs(cam.pitch - targetCam.pitch),
+      Math.abs(cam.yaw - targetCam.yaw), Math.abs(cam.tx - targetCam.tx),
+      Math.abs(cam.tz - targetCam.tz),
+    ) > 0.00001
+    if (moving) requestDraw()
+    else lastNow = 0
   }
-  rafId = requestAnimationFrame(renderFrame)
+
+  const sizeObserver = new ResizeObserver(requestDraw)
+  sizeObserver.observe(canvas)
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    if (visible) requestDraw()
+    else {
+      cancelAnimationFrame(rafId)
+      rafId = 0
+      lastNow = 0
+    }
+  })
+  visibilityObserver.observe(canvas)
+  requestDraw()
 
   const controller: TerrainController = {
     setCameraPreset(key) {
       const pPreset = CAMERA_PRESETS[key] || CAMERA_PRESETS.overview
       explicitExploration = false
+      requestDraw()
       Object.assign(targetCam, pPreset)
       callbacks?.onStateChange?.({ mode: 'presentation', region: null, headingDeg: 0, dist: pPreset.dist, lod: 'LOD0' })
     },
@@ -764,6 +796,7 @@ export async function mountIndonesiaTerrain(
         Object.values(REGIONS).find((reg) => reg.name.toLowerCase().includes(lower) || reg.matchTerms.some((t) => lower.includes(t)))
       if (!r) return false
       const [wx, wz] = lonLatToWorld(r.lon, r.lat)
+      requestDraw()
       explicitExploration = true
       targetCam.tx = wx
       targetCam.tz = wz
@@ -780,6 +813,7 @@ export async function mountIndonesiaTerrain(
       if (!coords) return this.focusRegion(q)
       const [wx, wz] = lonLatToWorld(coords[0], coords[1])
       const inferred = inferRegionFromWorld(wx, wz)
+      requestDraw()
       explicitExploration = true
       targetCam.tx = wx
       targetCam.tz = wz
@@ -799,6 +833,7 @@ export async function mountIndonesiaTerrain(
       return true
     },
     enterExploration() {
+      requestDraw()
       explicitExploration = true
       if (targetCam.dist > 3.4) targetCam.dist = 3.1
       targetCam.pitch = 1.26
@@ -814,6 +849,7 @@ export async function mountIndonesiaTerrain(
     returnToPresentation(presetKey = initialPreset) {
       explicitExploration = false
       const pPreset = CAMERA_PRESETS[presetKey] || CAMERA_PRESETS.overview
+      requestDraw()
       Object.assign(targetCam, pPreset)
       callbacks?.onStateChange?.({ mode: 'presentation', region: null, headingDeg: 0, dist: pPreset.dist, lod: 'LOD0' })
     },
@@ -821,9 +857,11 @@ export async function mountIndonesiaTerrain(
       this.returnToPresentation(initialPreset)
     },
     setLayer(layer) {
+      requestDraw()
       activeLayer = DATA_LAYERS[layer] ? layer : 'topography'
     },
     setRows(rows) {
+      requestDraw()
       currentRows = rows
     },
     getStats() {
@@ -851,6 +889,8 @@ export async function mountIndonesiaTerrain(
     },
     destroy() {
       disposed = true
+      visibilityObserver.disconnect()
+      sizeObserver.disconnect()
       cancelAnimationFrame(rafId)
       canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('pointermove', onPointerMove)
