@@ -4,6 +4,16 @@ Catatan perubahan nyata. Milestone target ada di ROADMAP.md, bukan riwayat relea
 
 ## [Unreleased]
 
+### Added
+
+- Beranda utama memakai konsep D dengan animasi pembuka sekali per sesi tab, sorotan lima laporan publik terbaru, serta ringkasan wilayah dan tanggapan instansi pada peta.
+
+- Demo beranda D–F dengan kamera pembuka, sorotan laporan, dan cerita enam bab menggunakan data publik. Ilustrasi tetap diberi keterangan.
+
+- Tiga pratinjau beranda khusus pengembangan di /demo/beranda/{a,b,c} dengan animasi pembuka dan peta dari data publik.
+
+- Changed — Jejaring memakai tiga tampilan SVG dengan satu topik utama per ID laporan, pita proporsional, inspektor sumber dan matriks wilayah × tahap. Ekstraksi frasa berbasis aturan berjalan di browser.
+
 - Changed — Analisis Kebutuhan memakai tema terang di Ringkasan, Peta dan Jejaring. Tab Peta menggunakan LightDashboard dengan filter halaman yang sama.
 
 ### Added & Changed · 13 Desember 2026 · AI FactCheck Hybrid Live v2 (F-09)

@@ -1,5 +1,13 @@
 # ASPIRASILENS — Status kerja dan handoff
 
+14 Desember 2026 · Konsep D kini aktif di `/` melalui AtlasHero. Tombol lokasi membuka laporan terpilih dalam ringkasan wilayah. Kontrol perbandingan tetap khusus demo. Untuk kembali ke tampilan sebelumnya, pulihkan impor dan nilai bawaan Hero ke Ref01Hero di LivingAtlas.tsx.
+
+14 Desember 2026 · Demo beranda D, E, F tersedia bersama A–C untuk perbandingan lokal. Belum ada pergantian beranda utama.
+
+14 Desember 2026 · Tiga demo beranda di /demo/beranda/a, /b dan /c menunggu tinjauan. Beranda utama tetap menggunakan Ref01Hero.
+
+13 Desember 2026 · Jejaring Analisis Kebutuhan diperbarui. Uji lokal terpilih Playwright 14/14, termasuk simulasi 0 hingga 1.000 laporan. Lint dan build lulus. Ekstraksi berbasis aturan, tanpa perubahan data atau model server.
+
 13 Desember 2026 · Analisis Kebutuhan (/kebutuhan) memakai tema terang dan renderer terrain Dashboard. Filter wilayah, kategori, tahap dan tanggal menggunakan parameter URL lintas tab.
 
 13 Desember 2026 · **AI FactCheck Hybrid Live v2 (F-09) terimplementasi dan terverifikasi lokal.** Halaman `/factcheck` (`LiveFactcheck.tsx`) menyediakan satu meja input gabungan (pertanyaan/klaim + tautan YouTube/artikel sekaligus), pemilih komentar YouTube 1-klik yang disaring otomatis khusus keluhan warga oleh model NLP `comment_intent` (holdout Macro F1 `0.8792`), serta kartu Jawaban Langsung & Risiko Hoaks. Bukti dicari paralel dari **Wikipedia Indonesia API**, **Google News RSS Indonesia** (gratis tanpa API key), **Google Fact Check Tools API** (opsional), **Gemini Google Search Grounding** (opsional), dan **Korpus Supabase**. Model NLP (`2026.12.13-v2`, `TF-IDF + Calibrated Linear SVM` ber-SHA-256, bukan IndoBERT fine-tuned) dan seluruh suite verifikasi lulus: `test:database` PASS, `pytest` **36/36 PASS**, `typecheck`/`lint`/`build` PASS, Playwright `connected.spec.ts` **7/7 PASS** (exit 0). Migrasi SQL aditif `frontend-preview/supabase/002_factcheck.sql` menunggu eksekusi pemilik di SQL Editor Supabase.
