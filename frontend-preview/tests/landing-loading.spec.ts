@@ -13,6 +13,39 @@ const report = {
 }
 
 for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 }]) {
+  test('sorotan beranda membuka laporan yang dipilih di peta pada ' + viewport.width + ' px', async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const items = [1, 2].map((i) => ({
+      ...report,
+      id: 'kode-' + i,
+      title: 'Laporan ' + i,
+      stage: 'Ditanggapi',
+      history: [
+        { kind: 'disetujui', date: report.created_at, note: 'Catatan internal' },
+        { kind: 'Ditanggapi', date: report.created_at, note: 'Tanggapan ' + i },
+      ],
+    }))
+    await page.route('https://aspirasilens-test.invalid/**', (route) =>
+      route.fulfill({ json: route.request().url().endsWith('/al_list') ? items : [] }),
+    )
+    await page.goto('/')
+    const latest = page.locator('.al-latest')
+    await expect(latest.getByRole('link')).toHaveText('Laporan 1')
+    await expect(page.locator('.ad-review, a[href^="/demo/"]')).toHaveCount(0)
+    await latest.getByRole('button', { name: 'Laporan berikutnya' }).click()
+    await expect(latest.getByRole('link')).toHaveText('Laporan 2')
+    await latest.getByRole('button', { name: 'Lihat di peta wilayah Bandung' }).click()
+    const panel = page.locator('.al-panel')
+    await expect(panel.getByRole('link', { name: 'Laporan 2' })).toHaveAttribute('href', '/laporan/kode-2')
+    await expect(panel).toContainText('Tanggapan 2')
+    await expect(panel).not.toContainText('Catatan internal')
+    await panel.getByRole('button', { name: 'Laporan sebelumnya' }).click()
+    await expect(panel).toContainText('Tanggapan 1')
+    await panel.getByRole('link', { name: 'Laporan Bandung' }).click()
+    await expect(page.locator('#pulse select[aria-label="Wilayah"]')).toHaveValue('Bandung')
+  })
+
   test('layout atlas stabil selama loading pada ' + viewport.width + ' px', async ({ page }, info) => {
     await page.setViewportSize(viewport)
     await page.addInitScript(() => {
@@ -50,10 +83,10 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
       await route.abort('failed')
     })
 
-    const hero = page.locator('.ref01-stage')
-    const mapSpace = hero.locator('.ref01-canvas-wrap')
+    const hero = page.locator('#atlas.al-home')
+    const mapSpace = hero.locator('.ad-map')
     async function checkLayout() {
-      const opening = await hero.locator('.ref02-presentation-hero').boundingBox()
+      const opening = await hero.locator('.ad-copy').boundingBox()
       const heroBox = await hero.boundingBox()
       const figures = await page.locator('.ll-figures').first().boundingBox()
       const journey = await page.locator('#journey').boundingBox()
@@ -89,7 +122,7 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
           await expect(hero.getByRole('alert')).toContainText('Permintaan gagal')
         } else {
           if (result === 'success') {
-            await expect(hero.locator('.ref01-latest')).toContainText(report.title)
+            await expect(hero.locator('.al-latest')).toContainText(report.title)
             expect(await checkLayout()).toBe(height)
           }
           await expect(hero.locator('canvas')).toBeVisible()
@@ -98,7 +131,7 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 
             await page.screenshot({ path: info.outputPath('after-map-loading.png') })
           }
           releaseMap()
-          await expect(hero.locator('.ref01-fallback img')).toBeVisible()
+          await expect(hero.locator('.ad-map img')).toBeVisible()
           await expect(page.locator('#pulse')).toContainText(
             result === 'success' ? '1 dari 1 laporan' : '0 dari 0 laporan',
           )
@@ -133,10 +166,12 @@ for (const width of [390, 1440]) {
       route.fulfill({ json: route.request().url().endsWith('/al_list') ? reports : [] }))
     await page.goto('/')
     await page.locator('summary').filter({ hasText: 'Atur peta' }).click()
-    await page.locator('[data-layer="aspirasi"]').click()
-    await expect(page.locator('.ref02-marker[data-city="Bandung"]')).toContainText('9')
+    await page.getByLabel('Lapisan peta').selectOption('topography')
+    await expect(page.locator('.ad-pin')).toHaveCount(0)
+    await page.getByLabel('Lapisan peta').selectOption('aspirasi')
+    await expect(page.locator('.ad-pin[data-city="Bandung"]')).toContainText('9')
     await page.keyboard.press('Escape')
-    await expect(page.locator('.ref02-carto-dock')).toBeHidden()
+    await expect(page.locator('.ad-tools .ad-pop')).toBeHidden()
     await page.getByRole('link', { name: 'Lihat laporan', exact: true }).click()
     const cards = page.locator('.ll-report-grid article')
     await expect(cards).toHaveCount(9)

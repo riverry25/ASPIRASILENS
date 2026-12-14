@@ -13,8 +13,9 @@ import {
 } from "../community/data";
 import { ReportPage, Figures, Pulse, Photo, Evidence, PublishedEvidence, End, Sources } from "./Publication";
 import Journey from "./Journey";
-import Ref01Hero from "./Ref01Hero";
 import "./living.css";
+import AtlasHero from "./AtlasHero";
+
 export type AtlasRecord = Pick<Aspiration, "id" | "title" | "body" | "region" | "category" | "date"> & {
   status: string;
   createdAt?: string;
@@ -228,7 +229,7 @@ function AtlasFallback({ hero, children }: { hero: boolean; children: React.Reac
   );
 }
 
-function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord[]; content?: AtlasContent; status?: React.ReactNode }) {
+function Edition({ kind, rows, content, status, Hero = AtlasHero }: { Hero?: typeof AtlasHero; kind: Key; rows: AtlasRecord[]; content?: AtlasContent; status?: React.ReactNode }) {
   const [city, pick] = useState(""),
     [story, selectStory] = useState(0),
     [mapOpen, openMap] = useState(kind === "a");
@@ -297,7 +298,7 @@ function Edition({ kind, rows, content, status }: { kind: Key; rows: AtlasRecord
         {kind === "a" ? (
           <>
             {content ? (
-              <Ref01Hero rows={rows} status={status} onPickCity={pick} />
+              <Hero rows={rows} status={status} onPickCity={pick} />
             ) : (
             <div className="ll-map-hero">
               <div className="ll-opening">
@@ -467,7 +468,7 @@ function DemoJourney() {
   return <Journey rows={publicItems(items)} />;
 }
 
-function LiveEdition({ reportId }: { reportId?: string }) {
+export function LiveEdition({ reportId, Hero }: { reportId?: string; Hero?: typeof AtlasHero }) {
   const [version, retry] = useState(0);
   const reports = useAllPublic(version);
   const articles = useRead<Article[]>(reportId ? null : "al_content", { p_kind: "artikel" }, version, true);
@@ -488,7 +489,7 @@ function LiveEdition({ reportId }: { reportId?: string }) {
     {reportId && <ReportPage brand={<Brand />} report={rows.find(row => row.id === reportId)}
       status={status} retry={reports.error ? () => retry(value => value + 1) : undefined} />}
     <Activity mode={reportId ? "hidden" : "visible"}>
-      <Edition kind="a" rows={rows} status={status}
+      <Edition Hero={Hero} kind="a" rows={rows} status={status}
         content={{ articles: articles.data, programs: programs.data, error: articles.error || programs.error || "" }} />
       {error && <button className="btn" onClick={() => retry((value) => value + 1)}>Muat ulang</button>}
     </Activity>

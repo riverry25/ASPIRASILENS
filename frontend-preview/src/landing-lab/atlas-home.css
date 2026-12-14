@@ -1,0 +1,338 @@
+.al-home .ad-pop {
+  max-height: min(64svh, 490px);
+  overflow: auto;
+}
+.al-home .ad-tools {
+  z-index: 4;
+}
+.al-home .ad-tools summary {
+  padding: 0 15px;
+}
+.al-home .ad-pin[aria-pressed='true'] span {
+  background: var(--deep);
+  color: white;
+}
+.al-home header {
+  z-index: 5;
+}
+.al-home .ad-map {
+  isolation: isolate;
+}
+.al-home .ad-pin:focus-visible,
+.al-home .ad-pin:hover {
+  z-index: 3;
+}
+.al-home .ad-pin span {
+  max-width: 125px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #fffcf3;
+  color: #173c35;
+}
+.al-home .ad-actions button {
+  min-height: 44px;
+}
+.al-home .ad-source {
+  letter-spacing: 0.03em;
+}
+.al-home button.ad-island {
+  pointer-events: auto;
+  padding: 7px;
+  font:
+    650 11px 'Inter Variable',
+    sans-serif;
+  letter-spacing: 0.13em;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 6px #fff,
+    0 0 8px #fff;
+}
+.al-home button.ad-island:is(:hover, :focus-visible) {
+  background: var(--ground);
+  border-radius: 20px;
+  text-decoration: none;
+}
+.al-home .ad-foot > a {
+  gap: 18px;
+}
+.al-home .ad-foot > a:hover svg {
+  translate: 0 2px;
+}
+.al-home .ad-stats b {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.al-home .al-spot {
+  position: absolute;
+  left: var(--edge);
+  bottom: 22px;
+  z-index: 1;
+  min-width: 0;
+}
+.al-latest,
+.al-reader,
+.al-browse {
+  display: flex;
+  align-items: center;
+}
+.al-latest {
+  gap: 12px;
+}
+.al-latest > div:first-child {
+  display: grid;
+  min-width: 0;
+  max-width: min(26vw, 360px);
+  gap: 3px;
+}
+.al-latest small {
+  font: 600 10px/1.35 monospace;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #27514d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.al-latest a {
+  font-size: 16px;
+  font-weight: 650;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.al-latest a span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.al-latest a span::first-letter,
+.al-reading a span::first-letter {
+  text-transform: uppercase;
+}
+.al-latest svg,
+.al-panel svg {
+  flex: none;
+}
+.al-reader {
+  gap: 4px;
+  flex: none;
+  font: 12px monospace;
+  color: #204c46;
+}
+.al-home .al-locate,
+.al-home .al-reader button {
+  position: static;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #1a4b483b;
+  color: var(--deep);
+}
+.al-reader span {
+  white-space: nowrap;
+}
+.al-home .al-locate {
+  background: #f8fcf89c;
+}
+.al-home .al-locate:hover,
+.al-home .al-reader button:hover {
+  background: var(--deep);
+  color: white;
+}
+.al-home .al-panel {
+  width: clamp(290px, 24vw, 398px);
+  background: #fffdf6;
+  box-shadow: 0 12px 40px #18312b22;
+  gap: 12px;
+  top: 35%;
+  max-height: 62%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--rule);
+  padding: 20px;
+}
+.al-panel > small {
+  font-weight: 650;
+  color: #335952;
+}
+.al-reading {
+  display: grid;
+  gap: 9px;
+}
+.al-reading a span {
+  font:
+    400 28px/1.08 Georgia,
+    serif;
+  color: var(--deep);
+  letter-spacing: -0.04em;
+}
+.al-reading p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.al-reply {
+  padding: 10px 0 10px 14px;
+  border-left: 2px solid #a64726;
+  display: grid;
+  gap: 4px;
+}
+.al-reply strong {
+  color: #8d3f23;
+}
+.al-browse {
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.al-panel .al-browse a {
+  font:
+    650 13px 'Inter Variable',
+    sans-serif;
+  text-transform: capitalize;
+}
+.al-panel details {
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+}
+.al-panel details summary {
+  display: list-item;
+  font-weight: 600;
+  list-style: revert;
+}
+.al-panel details p {
+  margin: 10px 0;
+}
+.al-panel select {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+}
+.al-home .ad-tools input::placeholder {
+  color: #49605b;
+}
+.al-home .ad-stats > p {
+  max-width: 60vw;
+}
+@media (min-width: 901px) {
+  .al-home .ad-map {
+    top: max(24%, 156px);
+    bottom: 16px;
+  }
+  .al-home .ad-copy {
+    z-index: 2;
+  }
+  .al-home .ad-actions {
+    width: clamp(372px, 29vw, 485px);
+  }
+  .al-home .ad-copy p {
+    width: clamp(372px, 29vw, 485px);
+  }
+  .al-home .ad-tools {
+    width: clamp(372px, 29vw, 485px);
+  }
+  .al-home .ad-tools form {
+    flex: 1;
+  }
+  .ll .al-home .ad-tools form input[name='q'] {
+    width: 100%;
+    min-width: 0;
+  }
+  .al-home .ad-tools details {
+    margin-left: auto;
+  }
+  .al-home .ad-map.exploring canvas {
+    mask-image: linear-gradient(transparent 12%, black 28%, black 81%, transparent);
+  }
+}
+@media (max-width: 900px) {
+  .al-home .ad-stage {
+    grid-template-rows: auto 44px auto auto;
+    gap: 10px;
+  }
+  .al-home .ad-copy p {
+    margin-bottom: 12px;
+  }
+  .al-home .ad-map {
+    height: clamp(255px, 53vw, 440px);
+    grid-column: 1;
+  }
+  .al-home .ad-source {
+    position: relative;
+    justify-self: end;
+    right: var(--edge);
+    bottom: auto;
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    margin-bottom: 4px;
+  }
+  .al-home .al-spot {
+    position: relative;
+    inset: auto;
+    grid-row: 4;
+    min-height: 48px;
+    margin: 0 var(--edge);
+  }
+  .al-home .al-latest {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .al-latest > div:first-child {
+    flex: 1;
+    max-width: none;
+  }
+  .al-home .ad-stage:has(.al-panel) {
+    grid-template-rows: auto auto auto;
+  }
+  .al-home:has(.al-panel) .al-spot {
+    display: none;
+  }
+  .al-home .al-panel {
+    width: 90%;
+    max-height: none;
+  }
+  .al-home .ad-stats > p {
+    max-width: 100%;
+  }
+  .al-home .ad-foot {
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .al-home .ad-tools .ad-pop {
+    max-height: 45svh;
+  }
+  .al-home .ad-map.exploring canvas {
+    touch-action: pan-y;
+  }
+  .al-home .ad-tools form small {
+    width: 100%;
+  }
+}
+@media (max-width: 1200px) {
+  .al-home button.ad-island {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .al-home .ad-actions {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .al-home .ad-actions a:first-child {
+    padding-inline: 10px;
+  }
+  .al-home .ad-tools summary {
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .al-home .ad-foot > a:hover svg {
+    translate: none;
+  }
+}

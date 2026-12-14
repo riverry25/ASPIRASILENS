@@ -82,12 +82,12 @@ const stamp = new Intl.DateTimeFormat("id-ID", {
   day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
 });
 
-function reportTime(value?: string) {
+export function reportTime(value?: string) {
   if (!value || Number.isNaN(Date.parse(value))) return "Waktu belum tersedia";
   return stamp.format(new Date(value)) + " WIB";
 }
 
-function ReportImage({ report, eager = false }: { report: AtlasRecord; eager?: boolean }) {
+export function ReportImage({ report, eager = false }: { report: AtlasRecord; eager?: boolean }) {
   if (!/\b(jalan|aspal|lubang)\b/i.test(report.title + " " + report.body)) {
     return <Photo bus={report.category === "Infrastruktur"} lazy={!eager} />;
   }

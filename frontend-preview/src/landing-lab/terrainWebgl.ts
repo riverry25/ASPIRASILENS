@@ -61,6 +61,8 @@ export interface TerrainStats {
 }
 
 export interface TerrainController {
+  playIntro: () => void
+  stopIntro: () => void
   setCameraPreset: (key: CameraPresetKey) => void
   focusRegion: (key: string) => boolean
   focusCity: (query: string) => boolean
@@ -325,9 +327,11 @@ export async function mountIndonesiaTerrain(
   initialRows: AtlasRecord[],
   signal?: AbortSignal,
   callbacks?: {
+    palette?: 'a' | 'b' | 'c' | 'd' | 'e' | 'f'
     initialPreset?: CameraPresetKey
     onStateChange?: (state: TerrainStateEvent) => void
     onLodChange?: (label: string) => void
+    onIslands?: (points: {name: string; x: number; y: number}[]) => void
     onProjectMarkers?: (markers: ProjectedMarker[]) => void
   },
 ): Promise<TerrainController | null> {
@@ -335,6 +339,14 @@ export async function mountIndonesiaTerrain(
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, preserveDrawingBuffer: true })
   if (!gl) return null
 
+  const palette = callbacks?.palette && {
+    d: { sea: '.79,.892,.895', land: '.37,.58,.45', hills: '.91,.82,.64' },
+    e: { sea: '.912,.918,.85', land: '.33,.53,.45', hills: '.77,.74,.53' },
+    f: { sea: '.73,.86,.86', land: '.24,.52,.43', hills: '.88,.81,.63' },
+    a: { sea: '.87,.93,.92', land: '.44,.64,.53', hills: '.88,.83,.67' },
+    b: { sea: '.66,.82,.88', land: '.24,.53,.39', hills: '.78,.75,.52' },
+    c: { sea: '.966,.966,.95', land: '.65,.72,.70', hills: '.92,.92,.89' },
+  }[callbacks.palette]
   const initialPreset: CameraPresetKey = callbacks?.initialPreset ?? 'overview'
   const exaggeration = 1.25
   let currentRows = initialRows
@@ -522,6 +534,7 @@ export async function mountIndonesiaTerrain(
         getMask(vUv + vec2(0.0, uTexel.y * 16.0)) + getMask(vUv - vec2(0.0, uTexel.y * 16.0))
       ) * 0.25;
 
+      ${palette ? `oceanDeep = vec3(${palette.sea}); oceanShallow = mix(oceanDeep, vec3(1.), .6); oceanShadow = oceanDeep * .75;` : ''}
       vec3 oceanCol = mix(oceanDeep, oceanShallow, shelf * 0.36);
       float coastalBand = smoothstep(0.02, 0.32, coastContact);
       float waterShadow = clamp((coastContact * 0.58 + softShadow * coastalBand * 0.22) * (1.0 - mask * 0.7), 0.0, 0.52);
@@ -567,6 +580,7 @@ export async function mountIndonesiaTerrain(
       vec3 colMidtone   = vec3(0.772, 0.718, 0.632);
       vec3 colShadow    = vec3(0.576, 0.529, 0.463);
 
+      ${palette ? `colBase = vec3(${palette.land}); colMidtone = vec3(${palette.hills});` : ''}
       vec3 albedo = mix(colBase, colMidtone, smoothstep(0.08, 0.58, slope * 0.95 + hRel * 0.35));
       albedo = mix(albedo, colHighlight, smoothstep(0.42, 0.92, hRel) * (0.45 + 0.55 * ndotl));
 
@@ -589,6 +603,7 @@ export async function mountIndonesiaTerrain(
   const initCam = CAMERA_PRESETS[initialPreset]
   const cam = { yaw: initCam.yaw, pitch: initCam.pitch, dist: initCam.dist, tx: initCam.tx, tz: initCam.tz }
   const targetCam = { ...cam }
+  let introStart: number | undefined
 
   let activeLayer: TerrainLayer = 'topography'
   let explicitExploration = false
@@ -629,7 +644,8 @@ export async function mountIndonesiaTerrain(
   }
   const onContextMenu = (e: MouseEvent) => e.preventDefault()
   const onWheel = (e: WheelEvent) => {
-    if (!explicitExploration && !e.ctrlKey) return
+    // Keep native scrolling through the narrative, including city close-ups.
+    if (callbacks?.palette === 'f' || ((!explicitExploration || callbacks?.palette === 'd') && !e.ctrlKey)) return
     requestDraw()
     e.preventDefault()
     targetCam.dist = Math.max(1.55, Math.min(6.2, targetCam.dist + e.deltaY * 0.0022))
@@ -680,6 +696,14 @@ export async function mountIndonesiaTerrain(
     cam.tx += (targetCam.tx - cam.tx) * lerp
     cam.tz += (targetCam.tz - cam.tz) * lerp
 
+    if (introStart !== undefined) {
+      const t = Math.min(1, (now - introStart) / 1400)
+      const offset = (1 - t) ** 3
+      cam.dist = targetCam.dist + 2.7 * offset
+      cam.pitch = targetCam.pitch - .42 * offset
+      cam.yaw = targetCam.yaw + .14 * offset
+      if (t >= 1) introStart = undefined
+    }
     const wantLod1 = Boolean(lod1 && cam.dist < 3.65)
     const activeTex = wantLod1 && lod1 ? lod1 : lod0
     const nextLodKey: 'LOD0' | 'LOD1' = wantLod1 ? 'LOD1' : 'LOD0'
@@ -702,7 +726,7 @@ export async function mountIndonesiaTerrain(
     }
 
     const aspect = canvas.width / Math.max(1, canvas.height)
-    const responsiveDist = aspect < 1 ? cam.dist * (1.22 / Math.max(0.56, aspect)) : cam.dist
+    const responsiveDist = palette ? cam.dist * Math.max(.95, 2.04 / aspect) : aspect < 1 ? cam.dist * (1.22 / Math.max(0.56, aspect)) : cam.dist
     const ex = cam.tx + Math.sin(cam.yaw) * Math.cos(cam.pitch) * responsiveDist
     const ey = Math.sin(cam.pitch) * responsiveDist
     const ez = cam.tz + Math.cos(cam.yaw) * Math.cos(cam.pitch) * responsiveDist
@@ -737,6 +761,13 @@ export async function mountIndonesiaTerrain(
       const matched = def.filter(currentRows)
       const cw = canvas.clientWidth || window.innerWidth
       const ch = canvas.clientHeight || window.innerHeight
+      if (callbacks.onIslands && !isExploring) {
+        callbacks.onIslands(Object.values(REGIONS).flatMap(({name, lon, lat}) => {
+          const [x, z] = lonLatToWorld(lon, lat)
+          const pt = projectPoint([x, .035, z], mvp, cw, ch)
+          return pt ? [{ name, x: pt.x, y: pt.y }] : []
+        }))
+      }
       const padX = 60
       const padY = 44
       const byCity = new Map<string, ProjectedMarker>()
@@ -745,7 +776,7 @@ export async function mountIndonesiaTerrain(
         if (!coords) continue
         const [wx, wz] = lonLatToWorld(coords[0], coords[1])
         const pt = projectPoint([wx, 0.035, wz], mvp, cw, ch)
-        if (!pt) continue
+        if (!pt || (palette && (pt.x < 0 || pt.x > cw || pt.y < 0 || pt.y > ch))) continue
         const sx = Math.max(padX, Math.min(Math.max(padX, cw - padX), pt.x))
         const sy = Math.max(padY, Math.min(Math.max(padY, ch - padY), pt.y))
         const existing = byCity.get(r.region)
@@ -782,6 +813,17 @@ export async function mountIndonesiaTerrain(
   requestDraw()
 
   const controller: TerrainController = {
+    playIntro() {
+      if (reducedMotion) return
+      introStart = performance.now()
+      requestDraw()
+    },
+    stopIntro() {
+      if (introStart === undefined) return
+      introStart = undefined
+      Object.assign(cam, targetCam)
+      requestDraw()
+    },
     setCameraPreset(key) {
       const pPreset = CAMERA_PRESETS[key] || CAMERA_PRESETS.overview
       explicitExploration = false

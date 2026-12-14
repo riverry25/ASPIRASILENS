@@ -7,6 +7,7 @@ const Guide = lazy(() => import('./Reviewer').then((module) => ({ default: modul
 const Community = lazy(() => import('./community/Community'))
 const Research = lazy(() => import('./research/Research'))
 const Operations = lazy(() => import('./operations/Operations'))
+const AtlasDemo = lazy(() => import('./landing-lab/AtlasDemo'))
 const LivingAtlas = lazy(() => import('./landing-lab/LivingAtlas'))
 const PreviousLanding = lazy(() => import('./landing/Landing'))
 const PublicDatabase = lazy(() => import('./community/PublicDatabase'))
@@ -18,6 +19,7 @@ const groups = [
 const authDemo = ['login', 'registrasi', 'lupa-sandi', 'reset-sandi']
 
 export default function DeveloperRoutes({ path, notFound }: { path: string; notFound: ReactNode }) {
+  if (/^\/demo\/beranda(?:\/[a-f])?$/.test(path)) return <AtlasDemo key={path} />
   if (path === '/review/dashboard') return <Connected scope="dashboard" />
   if (path === '/uji/aspirasi-uji') return <main className="workspace"><PublicDatabase /></main>
   if (path === '/review/atlas/sebelumnya') return <PreviewProvider key="review-previous"><PreviousLanding /></PreviewProvider>
