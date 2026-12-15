@@ -181,6 +181,16 @@ def _connectors_status() -> dict[str, bool]:
     }
 
 
+@app.get("/")
+def root() -> dict[str, Any]:
+    return {
+        "service": "aspirasilens-factcheck",
+        "status": "ok",
+        "health": "/health",
+        "model_info": "/api/factcheck/model-info",
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
