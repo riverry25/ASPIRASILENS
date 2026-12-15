@@ -1,0 +1,10 @@
+# Production dependencies for AspirasiLens AI FactCheck Service (Render Free)
+# scikit-learn is pinned to match models/registry.json (sklearn_version: 1.10.0)
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+httpx>=0.27.0,<1.0.0
+beautifulsoup4>=4.12.3,<5.0.0
+scikit-learn==1.10.0
+joblib>=1.4.2,<2.0.0
+python-dotenv>=1.0.1,<2.0.0

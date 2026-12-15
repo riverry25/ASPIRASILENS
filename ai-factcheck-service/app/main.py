@@ -45,11 +45,20 @@ def _resolve_supabase_config() -> tuple[str | None, str | None]:
 
 
 def _ensure_nlp_service() -> NlpInferenceService:
+    allow_autotrain = os.getenv("FACTCHECK_ALLOW_AUTOTRAIN", "true").strip().lower() not in ("0", "false", "no")
     reg_path = MODELS_DIR / "registry.json"
     if not reg_path.exists():
+        if not allow_autotrain:
+            raise RuntimeError(
+                "Artefak model terlatih (models/registry.json) tidak ditemukan dan training otomatis dinonaktifkan di produksi."
+            )
         train_and_register(DEFAULT_DATASET, MODELS_DIR, complaints_dataset_path=DEFAULT_COMPLAINTS_DATASET)
     svc = NlpInferenceService(MODELS_DIR)
     if svc.complaint_model is None and DEFAULT_COMPLAINTS_DATASET.exists():
+        if not allow_autotrain:
+            raise RuntimeError(
+                "Model comment_intent tidak ditemukan pada registry dan training otomatis dinonaktifkan di produksi."
+            )
         train_and_register(DEFAULT_DATASET, MODELS_DIR, complaints_dataset_path=DEFAULT_COMPLAINTS_DATASET)
         svc = NlpInferenceService(MODELS_DIR)
     return svc
@@ -61,6 +70,15 @@ nlp_service = _ensure_nlp_service()
 _RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
 RATE_LIMIT_MAX = 30
 RATE_LIMIT_WINDOW_SEC = 60.0
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        first_ip = forwarded.split(",")[0].strip()
+        if first_ip:
+            return first_ip
+    return request.client.host if request.client else "local"
 
 
 def _check_rate_limit(client_ip: str) -> None:
@@ -127,7 +145,7 @@ class VerifyResponse(BaseModel):
 
 
 allowed_origins = [
-    o.strip()
+    o.strip().rstrip("/")
     for o in os.getenv("FACTCHECK_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
     if o.strip()
 ]
@@ -137,9 +155,17 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+
+@app.middleware("http")
+async def _no_store_dynamic_responses(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/factcheck") or request.url.path == "/health":
+        response.headers.setdefault("Cache-Control", "no-store, no-cache, must-revalidate")
+    return response
 
 
 def _connectors_status() -> dict[str, bool]:
@@ -174,7 +200,7 @@ def model_info() -> dict[str, Any]:
 
 @app.post("/api/factcheck/youtube-preview", response_model=YoutubePreview)
 async def youtube_preview(req: YoutubePreviewRequest, request: Request) -> YoutubePreview:
-    _check_rate_limit(request.client.host if request.client else "local")
+    _check_rate_limit(_client_ip(request))
     try:
         return await fetch_youtube_preview(
             url=req.url.strip(),
@@ -193,7 +219,7 @@ async def verify(
     request: Request,
     authorization: str | None = Header(default=None),
 ) -> VerifyResponse:
-    _check_rate_limit(request.client.host if request.client else "local")
+    _check_rate_limit(_client_ip(request))
 
     # Normalisasi input v1 & v2 menjadi (claim_text, source_url, resolved_mode)
     claim_text = (req.selected_comment or req.claim_text or "").strip()

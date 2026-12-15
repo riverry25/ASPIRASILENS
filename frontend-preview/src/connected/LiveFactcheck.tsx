@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import type { Account } from './api'
 import {
+  FactCheckApiError,
   fetchModelInfo,
   fetchYoutubePreview,
   getFactcheckDetail,
@@ -27,6 +28,7 @@ import {
   listFactcheckHistory,
   submitFactcheckReview,
   verifyClaimLive,
+  type BackendHealthStatus,
   type FactCheckDetail,
   type FactCheckHistoryItem,
   type FactCheckVerifyResponse,
@@ -87,7 +89,9 @@ export default function LiveFactcheck({ account }: { account: Account }) {
   const [onlyComplaints, setOnlyComplaints] = useState(true)
 
   const [modelInfo, setModelInfo] = useState<ModelInfoResponse | null>(null)
-  const [backendOffline, setBackendOffline] = useState(false)
+  const [backendStatus, setBackendStatus] = useState<BackendHealthStatus>('warming')
+  const [backendMessage, setBackendMessage] = useState('')
+  const [warmingNote, setWarmingNote] = useState('')
 
   const [liveResult, setLiveResult] = useState<FactCheckVerifyResponse | null>(null)
   const [selectedDetail, setSelectedDetail] = useState<FactCheckDetail | null>(null)
@@ -105,13 +109,31 @@ export default function LiveFactcheck({ account }: { account: Account }) {
   const ytUrlDetected = isYoutubeUrl(sourceUrl)
 
   const loadBackendStatus = useCallback(async () => {
+    setBackendStatus('warming')
+    setBackendMessage('')
+    setWarmingNote('Memeriksa ketersediaan layanan AI FactCheck…')
     try {
-      const info = await fetchModelInfo()
+      const info = await fetchModelInfo({
+        maxAttempts: 2,
+        onWarming: () => {
+          setBackendStatus('warming')
+          setWarmingNote('Layanan AI FactCheck sedang dipersiapkan (cold start), mencoba menyambung ulang…')
+        },
+      })
       setModelInfo(info)
-      setBackendOffline(false)
-    } catch {
+      setBackendStatus('ready')
+      setBackendMessage('')
+      setWarmingNote('')
+    } catch (err) {
       setModelInfo(null)
-      setBackendOffline(true)
+      setWarmingNote('')
+      if (err instanceof FactCheckApiError) {
+        setBackendStatus(err.kind === 'timeout' ? 'timeout' : 'offline')
+        setBackendMessage(err.message)
+      } else {
+        setBackendStatus('offline')
+        setBackendMessage('Layanan AI FactCheck sedang tidak dapat dijangkau.')
+      }
     }
   }, [])
 
@@ -145,10 +167,22 @@ export default function LiveFactcheck({ account }: { account: Account }) {
     setYtError('')
     setYtLoading(true)
     try {
-      const preview = await fetchYoutubePreview(cleanedUrl, filterComplaints)
+      const preview = await fetchYoutubePreview(cleanedUrl, filterComplaints, {
+        onWarming: () => {
+          setBackendStatus('warming')
+          setWarmingNote('Server AI FactCheck sedang dipersiapkan, mohon tunggu sebentar…')
+        },
+      })
       setYtPreview(preview)
-      setBackendOffline(false)
+      setBackendStatus('ready')
+      setBackendMessage('')
+      setWarmingNote('')
     } catch (err) {
+      setWarmingNote('')
+      if (err instanceof FactCheckApiError && (err.kind === 'timeout' || err.kind === 'offline' || err.kind === 'not_configured')) {
+        setBackendStatus(err.kind === 'timeout' ? 'timeout' : 'offline')
+        setBackendMessage(err.message)
+      }
       setYtError(err instanceof Error ? err.message : 'Gagal memuat informasi video YouTube.')
     } finally {
       setYtLoading(false)
@@ -183,20 +217,35 @@ export default function LiveFactcheck({ account }: { account: Account }) {
     setSelectedDetail(null)
     setRunning(true)
     try {
-      const res = await verifyClaimLive({
-        claimText: activeClaim || undefined,
-        sourceUrl: activeUrl || undefined,
-        selectedComment: overrideClaim || undefined,
-      })
+      const res = await verifyClaimLive(
+        {
+          claimText: activeClaim || undefined,
+          sourceUrl: activeUrl || undefined,
+          selectedComment: overrideClaim || undefined,
+        },
+        {
+          onWarming: () => {
+            setBackendStatus('warming')
+            setWarmingNote('Layanan AI FactCheck sedang bangun dari mode tidur (cold start), mencoba ulang…')
+          },
+        },
+      )
       setLiveResult(res)
       if (res.youtube_context && !ytPreview) {
         setYtPreview(res.youtube_context)
       }
-      setBackendOffline(false)
+      setBackendStatus('ready')
+      setBackendMessage('')
+      setWarmingNote('')
       if (res.persisted) {
         void loadHistory()
       }
     } catch (err) {
+      setWarmingNote('')
+      if (err instanceof FactCheckApiError && (err.kind === 'timeout' || err.kind === 'offline' || err.kind === 'not_configured')) {
+        setBackendStatus(err.kind === 'timeout' ? 'timeout' : 'offline')
+        setBackendMessage(err.message)
+      }
       setError(err instanceof Error ? err.message : 'Pemeriksaan gagal dijalankan.')
     } finally {
       setRunning(false)
@@ -292,7 +341,12 @@ export default function LiveFactcheck({ account }: { account: Account }) {
             <div className="r-kicker">
               <Cpu size={16} /> Pendeteksi Hoaks & Cek Fakta Hybrid · Bukti Terbuka + NLP Indonesia
             </div>
-            {modelInfo ? (
+            {running || ytLoading ? (
+              <p role="status" className="muted" style={{ margin: 0 }}>
+                <RefreshCw size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+                {warmingNote || 'Sedang memproses permintaan verifikasi & penelusuran bukti…'}
+              </p>
+            ) : modelInfo && backendStatus === 'ready' ? (
               <p className="muted" style={{ margin: 0 }}>
                 <Globe size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
                 Sumber aktif: <strong>Wikipedia ID</strong> · <strong>Berita Media Indonesia</strong>
@@ -302,16 +356,20 @@ export default function LiveFactcheck({ account }: { account: Account }) {
                 {modelInfo.connectors.gemini_verifier ? ' · Gemini Search Grounding' : ''}
                 {' · '}Model NLP: <strong>{modelInfo.models.claim_type.method}</strong> (<code>{modelInfo.model_version}</code>)
               </p>
-            ) : backendOffline ? (
+            ) : backendStatus === 'warming' ? (
+              <p role="status" className="muted" style={{ margin: 0 }}>
+                <RefreshCw size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+                {warmingNote || 'Layanan AI FactCheck sedang dipersiapkan…'}
+              </p>
+            ) : backendStatus === 'timeout' ? (
               <p role="status" className="muted" style={{ margin: 0 }}>
                 <AlertTriangle size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-                Backend Python AI FactCheck belum terdeteksi di <code>127.0.0.1:8000</code>. Jalankan{' '}
-                <code>uvicorn app.main:app --host 127.0.0.1 --port 8000</code> di folder <code>ai-factcheck-service</code> untuk
-                menjalankan pemeriksaan baru. Riwayat tersimpan tetap dapat dibaca.
+                {backendMessage || 'Layanan AI FactCheck mengalami timeout saat bersiap (cold start).'} Riwayat tersimpan tetap dapat dibaca.
               </p>
             ) : (
-              <p className="muted" style={{ margin: 0 }}>
-                Memeriksa status layanan AI FactCheck…
+              <p role="status" className="muted" style={{ margin: 0 }}>
+                <AlertTriangle size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+                {backendMessage || 'Layanan AI FactCheck sedang tidak tersedia.'} Riwayat tersimpan tetap dapat dibaca.
               </p>
             )}
           </div>

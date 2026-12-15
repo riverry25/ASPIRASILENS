@@ -177,10 +177,61 @@ export function isYoutubeUrl(raw: string): boolean {
   }
 }
 
-export async function fetchModelInfo(): Promise<ModelInfoResponse> {
-  const resp = await fetch('/api/factcheck/model-info')
-  if (!resp.ok) throw new Error(`Backend AI FactCheck belum tersedia (HTTP ${resp.status}).`)
-  return (await resp.json()) as ModelInfoResponse
+export type BackendHealthStatus = 'warming' | 'ready' | 'offline' | 'timeout'
+
+export type FactCheckErrorKind = 'timeout' | 'offline' | 'not_configured' | 'http'
+
+export class FactCheckApiError extends Error {
+  readonly kind: FactCheckErrorKind
+  readonly status?: number
+
+  constructor(message: string, kind: FactCheckErrorKind, status?: number) {
+    super(message)
+    this.name = 'FactCheckApiError'
+    this.kind = kind
+    this.status = status
+  }
+}
+
+const HEALTH_TIMEOUT_MS = 22_000
+const ACTION_TIMEOUT_MS = 60_000
+const COLD_START_RETRY_DELAY_MS = 2_500
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function isTransientColdStartStatus(status: number, body: unknown): boolean {
+  if (body && typeof body === 'object' && 'code' in body && (body as { code?: unknown }).code === 'BACKEND_NOT_CONFIGURED') {
+    return false
+  }
+  return status === 502 || status === 503 || status === 504
+}
+
+function offlineHint(): string {
+  if (import.meta.env.DEV) {
+    return 'Backend Python AI FactCheck belum terdeteksi di 127.0.0.1:8000. Jalankan `uvicorn app.main:app --host 127.0.0.1 --port 8000` di folder `ai-factcheck-service`.'
+  }
+  return 'Layanan AI FactCheck sedang tidak dapat dijangkau. Coba tekan "Segarkan status" beberapa saat lagi.'
+}
+
+function timeoutHint(): string {
+  return 'Permintaan melebihi batas waktu respons. Layanan backend mungkin sedang bangun dari mode tidur (cold start) — silakan coba ulangi sebentar lagi.'
+}
+
+async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(input, { ...init, signal: controller.signal })
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new FactCheckApiError(timeoutHint(), 'timeout')
+    }
+    throw new FactCheckApiError(offlineHint(), 'offline')
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 function extractErrorDetail(body: unknown, fallback: string): string {
@@ -196,36 +247,128 @@ function extractErrorDetail(body: unknown, fallback: string): string {
   return fallback
 }
 
-export async function fetchYoutubePreview(url: string, onlyComplaints = true): Promise<YoutubePreview> {
-  let resp: Response
-  try {
-    resp = await fetch('/api/factcheck/youtube-preview', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: url.trim(), only_complaints: onlyComplaints, max_comments: 30 }),
-    })
-  } catch {
-    throw new Error(
-      'Layanan AI FactCheck lokal belum berjalan. Jalankan `uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload` di folder `ai-factcheck-service`.',
-    )
-  }
-  const body = await resp.json().catch(() => null)
-  if (!resp.ok) {
-    if (resp.status === 404) {
-      throw new Error(
-        'Endpoint YouTube v2 belum aktif pada backend port 8000. Restart server backend (`Ctrl + C` lalu jalankan ulang uvicorn dengan `--reload`).',
-      )
-    }
-    throw new Error(extractErrorDetail(body, `Gagal memuat informasi video YouTube (HTTP ${resp.status}).`))
-  }
-  return body as YoutubePreview
+function extractErrorCode(body: unknown): string | undefined {
+  if (!body || typeof body !== 'object' || !('code' in body)) return undefined
+  const code = (body as { code: unknown }).code
+  return typeof code === 'string' ? code : undefined
 }
 
-export async function verifyClaimLive(params: {
-  claimText?: string
-  sourceUrl?: string
-  selectedComment?: string
-}): Promise<FactCheckVerifyResponse> {
+export async function fetchModelInfo(options?: {
+  maxAttempts?: number
+  onWarming?: (attempt: number) => void
+}): Promise<ModelInfoResponse> {
+  const maxAttempts = Math.max(1, Math.min(options?.maxAttempts ?? 2, 3))
+  let lastError: FactCheckApiError | null = null
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const resp = await fetchWithTimeout('/api/factcheck/model-info', { method: 'GET' }, HEALTH_TIMEOUT_MS)
+      const body = await resp.json().catch(() => null)
+      if (resp.ok && body && typeof body === 'object' && 'model_version' in body) {
+        return body as ModelInfoResponse
+      }
+
+      const code = extractErrorCode(body)
+      if (code === 'BACKEND_NOT_CONFIGURED') {
+        throw new FactCheckApiError(
+          extractErrorDetail(body, 'Layanan AI FactCheck belum dihubungkan pada konfigurasi server.'),
+          'not_configured',
+          resp.status,
+        )
+      }
+      if (resp.status === 504 || code === 'UPSTREAM_TIMEOUT') {
+        lastError = new FactCheckApiError(extractErrorDetail(body, timeoutHint()), 'timeout', resp.status)
+      } else {
+        lastError = new FactCheckApiError(
+          extractErrorDetail(body, `Backend AI FactCheck belum tersedia (HTTP ${resp.status}).`),
+          'offline',
+          resp.status,
+        )
+      }
+
+      if (attempt < maxAttempts && isTransientColdStartStatus(resp.status, body)) {
+        options?.onWarming?.(attempt + 1)
+        await sleep(COLD_START_RETRY_DELAY_MS)
+        continue
+      }
+      throw lastError
+    } catch (err) {
+      if (err instanceof FactCheckApiError) {
+        lastError = err
+        const shouldRetry = err.kind === 'timeout' || (err.kind === 'offline' && !import.meta.env.DEV)
+        if (attempt < maxAttempts && shouldRetry) {
+          options?.onWarming?.(attempt + 1)
+          await sleep(COLD_START_RETRY_DELAY_MS)
+          continue
+        }
+        throw err
+      }
+      throw new FactCheckApiError(offlineHint(), 'offline')
+    }
+  }
+
+  throw lastError ?? new FactCheckApiError(offlineHint(), 'offline')
+}
+
+export async function fetchYoutubePreview(
+  url: string,
+  onlyComplaints = true,
+  options?: { onWarming?: () => void },
+): Promise<YoutubePreview> {
+  const payload = JSON.stringify({ url: url.trim(), only_complaints: onlyComplaints, max_comments: 30 })
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const resp = await fetchWithTimeout(
+      '/api/factcheck/youtube-preview',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      },
+      ACTION_TIMEOUT_MS,
+    )
+    const body = await resp.json().catch(() => null)
+    if (resp.ok) return body as YoutubePreview
+
+    const code = extractErrorCode(body)
+    if (code === 'BACKEND_NOT_CONFIGURED') {
+      throw new FactCheckApiError(
+        extractErrorDetail(body, 'Layanan AI FactCheck belum dihubungkan pada konfigurasi server.'),
+        'not_configured',
+        resp.status,
+      )
+    }
+    if (attempt < 2 && isTransientColdStartStatus(resp.status, body) && resp.status !== 504) {
+      options?.onWarming?.()
+      await sleep(COLD_START_RETRY_DELAY_MS)
+      continue
+    }
+    if (resp.status === 504 || code === 'UPSTREAM_TIMEOUT') {
+      throw new FactCheckApiError(extractErrorDetail(body, timeoutHint()), 'timeout', resp.status)
+    }
+    if (resp.status === 404 && import.meta.env.DEV) {
+      throw new FactCheckApiError(
+        'Endpoint YouTube v2 belum aktif pada backend lokal. Restart server uvicorn dengan `--reload`.',
+        'http',
+        404,
+      )
+    }
+    throw new FactCheckApiError(
+      extractErrorDetail(body, `Gagal memuat informasi video YouTube (HTTP ${resp.status}).`),
+      resp.status >= 500 ? 'offline' : 'http',
+      resp.status,
+    )
+  }
+  throw new FactCheckApiError(offlineHint(), 'offline')
+}
+
+export async function verifyClaimLive(
+  params: {
+    claimText?: string
+    sourceUrl?: string
+    selectedComment?: string
+  },
+  options?: { onWarming?: () => void },
+): Promise<FactCheckVerifyResponse> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   try {
     const { data } = await database().auth.getSession()
@@ -236,28 +379,49 @@ export async function verifyClaimLive(params: {
     // Tetap izinkan pemeriksaan publik tanpa sesi login
   }
 
-  let resp: Response
-  try {
-    resp = await fetch('/api/factcheck/verify', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        claim_text: params.claimText?.trim() || null,
-        source_url: params.sourceUrl?.trim() || null,
-        selected_comment: params.selectedComment?.trim() || null,
-      }),
-    })
-  } catch {
-    throw new Error(
-      'Layanan AI FactCheck lokal belum berjalan. Jalankan `uvicorn app.main:app --host 127.0.0.1 --port 8000` di folder `ai-factcheck-service`.',
+  const payload = JSON.stringify({
+    claim_text: params.claimText?.trim() || null,
+    source_url: params.sourceUrl?.trim() || null,
+    selected_comment: params.selectedComment?.trim() || null,
+  })
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const resp = await fetchWithTimeout(
+      '/api/factcheck/verify',
+      {
+        method: 'POST',
+        headers,
+        body: payload,
+      },
+      ACTION_TIMEOUT_MS,
+    )
+    const body = await resp.json().catch(() => null)
+    if (resp.ok) return body as FactCheckVerifyResponse
+
+    const code = extractErrorCode(body)
+    if (code === 'BACKEND_NOT_CONFIGURED') {
+      throw new FactCheckApiError(
+        extractErrorDetail(body, 'Layanan AI FactCheck belum dihubungkan pada konfigurasi server.'),
+        'not_configured',
+        resp.status,
+      )
+    }
+    if (attempt < 2 && isTransientColdStartStatus(resp.status, body) && resp.status !== 504) {
+      options?.onWarming?.()
+      await sleep(COLD_START_RETRY_DELAY_MS)
+      continue
+    }
+    if (resp.status === 504 || code === 'UPSTREAM_TIMEOUT') {
+      throw new FactCheckApiError(extractErrorDetail(body, timeoutHint()), 'timeout', resp.status)
+    }
+    throw new FactCheckApiError(
+      extractErrorDetail(body, `Permintaan verifikasi gagal (HTTP ${resp.status}).`),
+      resp.status >= 500 ? 'offline' : 'http',
+      resp.status,
     )
   }
 
-  const body = await resp.json().catch(() => null)
-  if (!resp.ok) {
-    throw new Error(extractErrorDetail(body, `Permintaan verifikasi gagal (HTTP ${resp.status}).`))
-  }
-  return body as FactCheckVerifyResponse
+  throw new FactCheckApiError(offlineHint(), 'offline')
 }
 
 export async function listFactcheckHistory(
