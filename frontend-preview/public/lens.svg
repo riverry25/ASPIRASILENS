@@ -1,1 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="1" y="1" width="46" height="46" rx="13" fill="#0F766E"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="21.5" cy="21.5" r="12.5"/><path d="m31 31 8 8M14.5 22v2m4.6-8v12m4.7-9v8m4.7-7v3"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="56" y1="6" x2="8" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B8B73"/>
+      <stop offset="100%" stop-color="#054F44"/>
+    </linearGradient>
+    <clipPath id="lens-clip">
+      <circle cx="29.5" cy="29.5" r="16.3"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
+
+  <!-- Inner Topographic & Community Scene (clipped inside lens) -->
+  <g clip-path="url(#lens-clip)">
+    <!-- Upper terrain band -->
+    <path d="M11 27.5C17 22.2 23 22.2 28.5 26.6C33.5 30.6 39.5 30.4 47.5 27.2V48H11V27.5Z" fill="#0B7E58"/>
+    <!-- Lower emerald terrain band -->
+    <path d="M11 34C17.5 28.8 24.5 28.6 30.8 33.2C35.8 36.8 41.5 36.6 47.5 34V48H11V34Z" fill="#076348"/>
+    <!-- Soft mint topographic highlight crest (clear of community figures) -->
+    <path d="M20.2 35.8C23.4 33.1 28.4 33.1 32.8 36.1C29.8 36.7 26.6 37.9 22.4 37.7C21 37.6 19.8 36.8 20.2 35.8Z" fill="#86EFAC"/>
+
+    <!-- Topographic Contour Wave 1 -->
+    <path d="M12 27.5C17.2 22.5 23.2 22.5 28.5 26.8C33.8 31 39.8 30.6 47 27.2" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Topographic Contour Wave 2 -->
+    <path d="M12 33.6C17.5 28.6 23.8 28.6 29.5 32.6C34.2 35.9 39.2 36 42.8 40.2" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+    <!-- Subtle Inner Contour Accent -->
+    <path d="M20 36C24 32.8 29.8 33.2 34.4 37" stroke="#A7F3D0" stroke-width="1.4" stroke-linecap="round"/>
+
+    <!-- Location Pin (Top-Right) -->
+    <path d="M36.8 15.8C34.2 15.8 32.1 17.8 32.1 20.4C32.1 23.8 36.8 27.8 36.8 27.8C36.8 27.8 41.5 23.8 41.5 20.4C41.5 17.8 39.4 15.8 36.8 15.8Z" fill="#FFFFFF"/>
+    <circle cx="36.8" cy="20.3" r="1.75" fill="#076B59"/>
+
+    <!-- Community Signals (Bottom-Center: 3 figures) -->
+    <circle cx="29.5" cy="40.1" r="2.15" fill="#FFFFFF"/>
+    <circle cx="23.5" cy="41.9" r="1.6" fill="#FFFFFF"/>
+    <circle cx="35.5" cy="41.9" r="1.6" fill="#FFFFFF"/>
+    <path d="M23.6 47C23.6 44.1 26.2 42.6 29.5 42.6C32.8 42.6 35.4 44.1 35.4 47Z" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Magnifying Lens Ring & Handle -->
+  <circle cx="29.5" cy="29.5" r="17.8" stroke="#FFFFFF" stroke-width="3.8"/>
+  <path d="M43 43L52.2 52.2" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round"/>
+</svg>
